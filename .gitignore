@@ -1,0 +1,8 @@
+# Private to this Mac: never published
+CLAUDE.local.md
+tools/local_settings.json
+
+# Clutter
+.DS_Store
+__pycache__/
+*.pyc

@@ -2,8 +2,8 @@
 //
 // Wording is copied exactly from "Website text.md", links included; scores, stances and
 // justifications are copied from each tool's background mapping, and the sources list too
-// (all in the project's "4. Drafting" folder). Some mapping text is deliberately left out;
-// tools/validate_data.py says which.
+// (kept in the project's private drafting folder, not in this repository). Some mapping
+// text is deliberately left out; the validator's local settings list which.
 // Do not edit by hand without also changing the source: run
 //     python3 tools/validate_data.py
 // afterwards. It fails if anything here differs from its source.
