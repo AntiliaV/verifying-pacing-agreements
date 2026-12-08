@@ -62,14 +62,6 @@ window.PACING_GLOSSARY = [
     "definition": "Building an AI model by running very large computations over data. A training run is one such computation, and training frontier models requires very large numbers of chips."
   },
   {
-    "term": "Inference",
-    "match": [
-      "inference-only",
-      "inference"
-    ],
-    "definition": "Running an AI model that has already been trained, for example to answer requests. Data centres limited to inference can run existing models but cannot train new ones."
-  },
-  {
     "term": "AI chip",
     "match": [
       "AI chips",
