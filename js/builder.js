@@ -386,14 +386,14 @@
           return (dependent.dependsOnWhy && dependent.dependsOnWhy[layer.id]) ||
             (dependent.name + " cannot work without it.");
         });
-        out.notes.push(iv.name + ": not selected on fit, but needed as a supporting measure. " + reasons.join(" "));
+        out.notes.push(iv.name + " is included as a supporting measure, although its fit with the priorities would not select it. " + reasons.join(" "));
       }
     });
     var inv = criterionById(method, "invasiveness");
     result.excluded.forEach(function (ex) {
       var iv = map[ex.id];
       if (ex.reason === "invasiveness") {
-        out.notes.push(iv.name + ": left out. Invasiveness for AI labs (" +
+        out.notes.push(iv.name + " is left out: its invasiveness for AI labs (" +
           wordFor(inv, iv.scores.invasiveness.score, method) + ") is above the limit.");
       } else if (ex.reason === "supportingMeasure") {
         var named = ex.blockedBy.map(function (id) {
@@ -406,7 +406,7 @@
         if (!ex.meetsThreshold) { sentence += " Its overall fit with the priorities is also below " + threshold + " out of 5."; }
         out.notes.push(sentence);
       } else {
-        out.notes.push(iv.name + ": left out. Overall fit with the priorities is below " + threshold + " out of 5.");
+        out.notes.push(iv.name + " is left out: its overall fit with the priorities is below " + threshold + " out of 5.");
       }
     });
 

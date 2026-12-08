@@ -140,7 +140,7 @@
     check("(d) synthetic: a ledger that fails on fit is still added, as a supporting measure",
       layer(s, "ledger") && layer(s, "ledger").role === "supporting" && s.selected.indexOf("ledger") === -1);
     var notes = B.explain(s, altered, METHOD).notes.join(" ");
-    check("(d) synthetic: the note says the ledger is needed as a supporting measure", /Chip production ledger: not selected on fit, but needed as a supporting measure/.test(notes), notes);
+    check("(d) synthetic: the note says the ledger is needed as a supporting measure", /Chip production ledger is included as a supporting measure, although its fit with the priorities would not select it\./.test(notes), notes);
     check("(d) synthetic: the note gives the reason from the data", notes.indexOf(tool(DATA, "inspections").dependsOnWhy.ledger) !== -1, notes);
   })();
 

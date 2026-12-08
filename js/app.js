@@ -734,7 +734,7 @@
     if (text.notes.length) {
       box.appendChild(h("ul", { class: "notes" }, text.notes.map(function (n) {
         var conflict = result.excluded.some(function (ex) {
-          return ex.reason === "supportingMeasure" && n.indexOf(byId[ex.id].name + " is left out:") === 0;
+          return ex.reason === "supportingMeasure" && n.indexOf(byId[ex.id].name + " is left out: its supporting measure") === 0;
         });
         return h("li", { class: conflict ? "note-conflict" : null }, rich(n, ctx));
       })));
