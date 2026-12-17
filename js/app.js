@@ -302,9 +302,10 @@
   // THE MAIN PAGE
   // =====================================================================
 
-  var homeOrder = ["introduction", "proposals", "ranking", "rules", "tools", "builder", "appendix"];
+  var homeOrder = ["introduction", "proposals", "ranking", "tools", "builder", "appendix"];
   var homeLabels = { introduction: L.introduction, proposals: T.proposals, ranking: T.ranking,
-    rules: T.rules, tools: T.tools, builder: T.builder, appendix: T.appendix };
+    tools: T.tools, builder: T.builder, appendix: T.appendix };
+  var TOP_N = METHOD.topN || 5;
 
   function sectionHead(id, title) {
     var index = homeOrder.indexOf(id) + 1;
@@ -399,7 +400,7 @@
     ]);
   }
 
-  // The rules section: one table. A cell that lists tools becomes a bulleted list of links.
+  // A cell that lists names ("; "-separated) becomes a bulleted list; tool names link to their page.
   function toolList(cell) {
     if (cell === "\u2014") { return "\u2014"; }
     var idByName = {};
@@ -409,16 +410,20 @@
     }));
   }
 
-  function renderRules(ctx) {
+  // The rules summary: the rules imposed by most proposals first, the most popular shown.
+  function rulesSummary(ctx) {
     var ru = DATA.rules;
-    var s = h("section", { id: "rules", "aria-labelledby": "rules-title" }, [sectionHead("rules", T.rules)]);
-    s.appendChild(para(ru.intro, ctx));
-    s.appendChild(caption("rules", L.rulesTable));
-    s.appendChild(table(ru.header, ru.rows.map(function (row) {
-      return [h("span", { class: "rule-name", id: "rule-" + ru.items[ru.rows.indexOf(row)].id }, row[0]), rich(row[1], ctx), toolList(row[2]), toolList(row[3])];
-    }), "rules-table", true, T.rules));
-    ru.closing.forEach(function (ptext) { s.appendChild(para(ptext, ctx)); });
-    return s;
+    var counted = ru.rows.map(function (row, i) {
+      return { row: row, item: ru.items[i], count: row[2] === "\u2014" ? 0 : row[2].split("; ").length, order: i };
+    });
+    counted.sort(function (a, b) { return b.count - a.count || a.order - b.order; });
+    var shown = counted.slice(0, TOP_N);
+    var block = h("div", { class: "rules-block", id: "rules-summary" }, [h("h3", null, L.rulesSummary), para(ru.intro, ctx), caption("rules", L.rulesTable)]);
+    block.appendChild(table(ru.header, shown.map(function (c) {
+      return [h("span", { class: "rule-name", id: "rule-" + c.item.id }, c.row[0]), rich(c.row[1], ctx), toolList(c.row[2]), toolList(c.row[3]), toolList(c.row[4])];
+    }), "rules-table", true, L.rulesTable));
+    ru.closing.forEach(function (ptext) { block.appendChild(para(ptext, ctx)); });
+    return block;
   }
 
   function renderProposals(ctx) {
@@ -471,35 +476,78 @@
     }));
   }
 
-  function renderRanking(ctx) {
-    var rk = DATA.ranking;
-    var s = h("section", { id: "ranking", "aria-labelledby": "ranking-title" }, [sectionHead("ranking", T.ranking)]);
-    // What each proposal says, and leaves unsaid.
-    var sm = rk.summary;
-    s.appendChild(h("div", { class: "summary-block", id: "what-each-says" }, [
-      h("h3", null, L.whatEachSays),
-      sm.intro ? para(sm.intro, ctx) : null,
-      caption("proposalsTable", L.saysTable),
-      table(sm.header, sm.rows.map(function (row) {
-        return row.map(function (cell, i) { return i === 0 ? cell : cellList(cell, ctx); });
-      }), "summary-table", true, L.whatEachSays)
-    ]));
-    // How much each proposal relies on each tool.
-    var relies = h("div", { class: "relies-block", id: "relies-on" }, [h("h3", null, L.reliesOn), rk.intro ? para(rk.intro, ctx) : null, caption("ranking", L.reliesTable)]);
-    relies.appendChild(table(rk.header, rk.rows.map(function (row) {
-      return row.map(function (cell, i) {
-        if (i === 1) { var iv = byName[cell]; return iv ? h("a", { href: toolHref(iv.id) }, cell) : cell; }
-        return i >= 2 ? rankBadge(cell) : cell;
+  // What each proposal says and leaves unsaid: a grid. Each rule points to the verification
+  // the proposal names, or on to "Checks?" when it names none.
+  function saysGrid(ctx) {
+    var sm = DATA.ranking.summary;
+    var grid = h("div", { class: "says", role: "table", "aria-label": L.saysTable });
+    grid.appendChild(h("div", { class: "says-head", role: "row" }, [sm.header[0], L.saysRule, L.saysNamed, L.saysLeft].map(function (c) {
+      return h("div", { class: "says-h", role: "columnheader" }, c);
+    })));
+    sm.rows.forEach(function (row) {
+      var items = row[1].split("; ");
+      var cells = [h("div", { class: "says-name", role: "rowheader", style: "grid-row: span " + items.length }, row[0])];
+      items.forEach(function (item) {
+        if (item.slice(-1) === ":") {
+          cells.push(h("div", { class: "says-group", role: "cell" }, item.slice(0, -1)));
+          return;
+        }
+        var parts = item.split(" \u2192 ");
+        var rule = parts[0], named = parts.slice(1).join(" \u2192 ");
+        var unsaid = !named || named === "?";
+        cells.push(h("div", { class: "says-rule", role: "cell" }, rich(rule, ctx)));
+        cells.push(h("div", { class: "says-link" + (unsaid ? " is-unsaid" : ""), role: "cell" }, [
+          h("span", { class: "says-line", "aria-hidden": "true" }),
+          unsaid ? null : h("span", { class: "says-named" }, rich(named, ctx))
+        ]));
+        cells.push(h("div", { class: "says-left", role: "cell" }, unsaid ? [h("span", { class: "says-line says-line-end", "aria-hidden": "true" }), h("span", { class: "says-checks" }, L.checks)] : null));
       });
-    }), "ranking-table", true, T.ranking));
+      grid.appendChild(h("div", { class: "says-row", role: "row" }, cells));
+    });
+    return h("div", { class: "table-scroll", tabindex: "0", role: "region", "aria-label": L.saysTable }, grid);
+  }
+
+  // The centrality matrix, ranked by a weighted count (Core 1, Partial 0.5, Option 0.2; ties to
+  // more Core entries), the most core shown.
+  function coreSummary(ctx) {
+    var rk = DATA.ranking;
+    var weight = { Core: 1, Partial: 0.5, Option: 0.2 };
+    var scored = rk.rows.map(function (row, i) {
+      var cells = row.slice(1);
+      return { row: row, order: i,
+        total: cells.reduce(function (s, c) { return s + (weight[c] || 0); }, 0),
+        cores: cells.filter(function (c) { return c === "Core"; }).length };
+    });
+    scored.sort(function (a, b) { return b.total - a.total || b.cores - a.cores || a.order - b.order; });
+    var shown = scored.slice(0, TOP_N);
+    var block = h("div", { class: "relies-block", id: "relies-on" }, [h("h3", null, L.reliesOn), rk.intro ? para(rk.intro, ctx) : null, caption("ranking", L.reliesTable)]);
+    block.appendChild(table(["Rank"].concat(rk.header), shown.map(function (s, i) {
+      return [String(i + 1)].concat(s.row.map(function (cell, j) {
+        if (j === 0) { var iv = byName[cell]; return iv ? h("a", { href: toolHref(iv.id) }, cell) : cell; }
+        return rankBadge(cell);
+      }));
+    }), "ranking-table", false, L.reliesTable));
     var legend = h("ul", { class: "rank-legend" });
     var re = /\*\*([^*]+?):\*\*\s*([^*]+)/g;
     var m;
     while ((m = re.exec(rk.legend)) !== null) {
       legend.appendChild(h("li", null, [rankBadge(m[1]), " ", m[2].trim()]));
     }
-    relies.appendChild(legend);
-    s.appendChild(relies);
+    block.appendChild(legend);
+    return block;
+  }
+
+  function renderRanking(ctx) {
+    var rk = DATA.ranking;
+    var s = h("section", { id: "ranking", "aria-labelledby": "ranking-title" }, [sectionHead("ranking", T.ranking)]);
+    s.appendChild(h("div", { class: "summary-block", id: "what-each-says" }, [
+      h("h3", null, L.whatEachSays),
+      rk.summary.intro ? para(rk.summary.intro, ctx) : null,
+      caption("proposalsTable", L.saysTable),
+      saysGrid(ctx)
+    ]));
+    s.appendChild(rulesSummary(ctx));
+    s.appendChild(coreSummary(ctx));
     return s;
   }
 
@@ -563,7 +611,6 @@
     view.appendChild(contents(homeOrder.map(function (id) { return { id: id, label: homeLabels[id] }; })));
     view.appendChild(renderProposals(ctx));
     view.appendChild(renderRanking(ctx));
-    view.appendChild(renderRules(ctx));
     view.appendChild(renderCards(ctx));
     view.appendChild(renderBuilder(ctx));
     view.appendChild(renderAppendix(ctx));
@@ -587,20 +634,14 @@
     var costs = METHOD.criteria.filter(function (c) { return c.kind === "cost"; });
 
     var crumbs = h("p", { class: "crumbs" }, h("a", { href: "index.html#tools" }, L.allTools));
-    var switcher = h("select", { id: "tool-switcher", "aria-label": "Choose a verification tool", onchange: function (e) {
-      location.hash = e.target.value;
-    } }, interventions.map(function (item) { return h("option", { value: item.id, selected: item.id === iv.id }, item.name); }));
-    view.appendChild(h("div", { class: "tool-toolbar" }, [crumbs,
-      h("div", { class: "tool-switch" }, [h("label", { for: "tool-switcher" }, "Verification interventions"), switcher])
-    ]));
+    view.appendChild(h("div", { class: "tool-toolbar" }, [crumbs]));
     view.appendChild(h("header", { class: "tool-head" }, [
-      h("p", { class: "eyebrow" }, "Tool " + (index + 1) + " of " + interventions.length),
       h("h1", { tabindex: "-1" }, iv.name)
     ]));
     var sections = [
       { key: "introduction", label: L.introduction }, { key: "overview", label: L.overview },
-      { key: "contribution", label: "Contribution to pacing" }, { key: "failures", label: L.failures },
-      { key: "burden", label: L.burden }, { key: "sources", label: L.sources }
+      { key: "contribution", label: "Contribution to pacing" }, { key: "behaviours", label: L.behaviours },
+      { key: "failures", label: L.failures }, { key: "burden", label: L.burden }, { key: "sources", label: L.sources }
     ];
     view.appendChild(contents(sections.map(function (item) {
       return { id: "tool-" + item.key, label: item.label, href: "#" + iv.id + "/" + item.key };
@@ -636,8 +677,7 @@
         h("div", { class: "ov ov-costs" }, [
           h("h3", null, L.costs),
           h("ul", { class: "meters" }, costs.map(function (c) { return meterRow(c, iv.scores[c.id], "j-" + c.id); }))
-        ]),
-        h("div", { class: "ov ov-behaviours" }, [h("h3", null, L.behaviours), behaviours])
+        ])
       ])
     ]));
 
@@ -650,6 +690,12 @@
           block.items ? h("ul", { class: "bullets" }, block.items.map(function (it) { return h("li", null, rich(it, ctx)); })) : null
         ];
       })
+    ]));
+
+    // Expected behaviours
+    view.appendChild(h("section", { id: "tool-behaviours", "aria-labelledby": "t-behaviours" }, [
+      h("h2", { id: "t-behaviours" }, L.behaviours),
+      behaviours
     ]));
 
     // Failure scenarios
@@ -991,7 +1037,7 @@
     var ruleField = h("div", { class: "field field-rule" }, [
       h("label", { for: "rule-select", class: "field-label" }, "Rule to verify"),
       ruleSelect,
-      h("p", { class: "field-hint" }, [h("a", { href: "#rules", onclick: function () { scrollToSection("rules", true); } }, "What the rules mean \u2191")])
+      h("p", { class: "field-hint" }, [h("a", { href: "#rules-summary", onclick: function () { scrollToSection("ranking", true); } }, "What the rules mean \u2191")])
     ]);
 
     var form = h("form", { class: "builder-form", "aria-label": "Choices", onsubmit: function (e) { e.preventDefault(); } }, [

@@ -675,3 +675,32 @@ p.caption { margin: 1.2rem 0 .5rem; max-width: none; text-align: center; font: 6
 .strategic-table td { font-size: .76rem; line-height: 1.6; vertical-align: top; }
 .strategic-block { margin-top: 2.5rem; }
 .strategic-block > p { max-width: var(--measure); }
+
+/* ---------- Tool pages: flat, full-width overview boxes; no switcher, no "Tool n of N" ---------- */
+.overview-grid, .overview-grid { grid-template-columns: 1fr; }
+@media (max-width: 1000px) and (min-width: 761px) { .overview-grid { grid-template-columns: 1fr; } }
+.ov-achieves .meters, .ov-costs .meters { max-width: var(--measure); }
+#tool-behaviours .table-scroll { margin-top: 0; }
+
+/* ---------- What each proposal says and leaves unsaid: rules pointing to the verification named ---------- */
+.says { display: grid; grid-template-columns: 10rem minmax(16rem, 1.4fr) minmax(14rem, 1.2fr) 9rem; min-width: 52rem; font-size: .78rem; line-height: 1.6; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); overflow: hidden; }
+.says-head { display: contents; }
+.says-h { padding: .8rem 1rem; background: #eef2ec; font-weight: 650; font-size: .76rem; border-bottom: 1px solid var(--line); }
+.says-row { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; border-top: 1px solid var(--line); }
+.says-row:first-of-type { border-top: 0; }
+.says-name { grid-column: 1; padding: .9rem 1rem; font-weight: 650; border-right: 1px solid var(--line); }
+.says-group { grid-column: 2 / -1; padding: .7rem 1rem .1rem; font-size: .68rem; font-weight: 650; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.says-rule { grid-column: 2; padding: .55rem 0 .55rem 1.8rem; position: relative; }
+.says-rule::before { content: ""; position: absolute; left: .95rem; top: 1.05rem; width: .3rem; height: .3rem; border-radius: 50%; background: #8aa08c; }
+.says-link { grid-column: 3; display: flex; align-items: center; gap: 0; padding: .55rem 0; min-height: 2.6rem; }
+.says-line { flex: 0 0 1.6rem; height: 0; border-top: 1.5px solid var(--ink); position: relative; margin-right: .55rem; }
+.says-line::after { content: ""; position: absolute; right: -1px; top: -.3rem; border: .3rem solid transparent; border-left: .42rem solid var(--ink); border-right: 0; }
+.says-named { display: inline-block; padding: .4rem .7rem; border-radius: 6px; background: #1e513c; color: #fff; font-weight: 600; font-size: .74rem; line-height: 1.4; max-width: 100%; }
+.says-link.is-unsaid .says-line { flex: 1 1 auto; margin-right: 0; }
+.says-link.is-unsaid .says-line::after { display: none; }
+.says-left { grid-column: 4; display: flex; align-items: center; padding: .55rem 1rem .55rem 0; }
+.says-line-end { flex: 0 0 1rem; margin-right: .4rem; }
+.says-checks { display: inline-block; padding: .4rem .8rem; border: 1.5px dashed #5f8a6c; border-radius: 4px; color: #3f6a4c; font-weight: 650; font-size: .74rem; background: #f7faf6; }
+@media (max-width: 760px) {
+  .says { min-width: 40rem; grid-template-columns: 7.5rem minmax(12rem, 1.4fr) minmax(11rem, 1.2fr) 6.5rem; font-size: .72rem; }
+}

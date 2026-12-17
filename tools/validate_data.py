@@ -93,20 +93,24 @@ TOOL_KEYWORDS = {"ledger": ["ledger"], "inspections": ["inspection"], "evaluatio
 # Top-level fields of data/interventions.js (anything else is left over from an older version).
 DATA_KEYS = ["siteTitle", "introduction", "summary", "proposals", "ranking", "rules", "toolsIntro", "builder", "interventions"]
 # Section titles in data/method.js.
-TITLE_KEYS = ["summary", "proposals", "ranking", "rules", "tools", "builder", "appendix", "howWeScore", "glossary"]
+TITLE_KEYS = ["summary", "proposals", "ranking", "tools", "builder", "appendix", "howWeScore", "glossary"]
 # The four routes to more capable AI (Agenda section 3.2), as the "routes" field of each tool names them,
 # and the values it may hold.
 ROUTES = ["compute", "algorithms", "postTraining", "elicitation"]
 ROUTE_VALUES = ["yes", "partly", "no"]
 # The rules table (section 5): rule, what it means, tools to directly verify, complementary tools.
-RULES_HEADER = ["Rule", "What it means", "Tools to directly verify", "Complementary tools"]
+RULES_HEADER = ["Rule", "What it means", "Proposals that impose it", "Tools to directly verify", "Complementary tools"]
+# The proposals table (section 4): each cell item is "rule → verification named" or "rule → ?"
+# (nothing named), and an item ending in ":" is a group label ("Part 1:").
+SAYS_HEADER = ["Proposal", "Rules it would impose → verification it names"]
 # The h3 titles inside section 3.
 CONSIDERED_TITLE = "Pacing proposals considered"
 STRATEGIC_TITLE = "Strategic differences between proposals"
 INVASIVENESS_TITLE = "Invasiveness differences between proposals"
 # The h3 titles inside section 4.
-SAYS_TITLE = "What each proposal says, and leaves unsaid"
-RELIES_TITLE = "How much each proposal relies on each tool"
+SAYS_TITLE = "What each proposal says and leaves unsaid"
+RULES_TITLE = "Summary: verification tools implied by the most popular pacing rules"
+RELIES_TITLE = "Summary: verification tools most core across proposals"
 # Wording the site must not show, and what to leave out of the mappings when comparing
 # (both read from tools/local_settings.json).
 FORBIDDEN = []
@@ -298,20 +302,20 @@ def parse_website(path):
             web["map"] = paras
         elif h2.startswith("4.") and h3 == SAYS_TITLE:
             web.setdefault("ranking", {}).update({"summary_intro": paras[0] if paras else None, "summary": [b[1] for b in blocks if b[0] == "table"][0]})
+        elif h2.startswith("4.") and h3 == RULES_TITLE:
+            web["rules"] = {"intro": paras[0], "table": [b[1] for b in blocks if b[0] == "table"][0], "closing": paras[1]}
         elif h2.startswith("4.") and h3 == RELIES_TITLE:
             web.setdefault("ranking", {}).update({"intro": paras[0] if len(paras) > 1 else None, "table": [b[1] for b in blocks if b[0] == "table"][0], "legend": paras[-1]})
         elif h2.startswith("5."):
-            web["rules"] = {"intro": paras[0], "table": [b[1] for b in blocks if b[0] == "table"][0], "closing": paras[1]}
-        elif h2.startswith("6."):
             web["tools_intro"] = [p for p in paras if not p.startswith("**")]
             web["tool_descriptions"] = paras
-        elif h2.startswith("7."):
+        elif h2.startswith("6."):
             web["builder"] = parse_builder(blocks)
         elif h2 == "Intervention pages" and h3:
             web["tools"][h3] = parse_tool(blocks)
-        elif h2.startswith("8.") and h3 == "How we score":
+        elif h2.startswith("7.") and h3 == "How we score":
             web["how_we_score"] = {"blocks": blocks}
-        elif h2.startswith("8.") and h3 == "Glossary":
+        elif h2.startswith("7.") and h3 == "Glossary":
             terms = []
             for kind, value in blocks:
                 m = re.fullmatch(r"\*\*(.+?):\*\* (.+)", value) if kind == "li" else None
@@ -584,8 +588,18 @@ def check_structure(data, method, glossary):
                         error("data.proposals.map.points (%r).%s: must be 1, 2 or 3" % ((pt or {}).get("name"), key))
     sm = data.get("ranking", {}).get("summary")
     if present("data.ranking.summary", sm, dict):
-        present("data.ranking.summary.header", sm.get("header"), list)
-        present("data.ranking.summary.rows", sm.get("rows"), list)
+        if sm.get("header") != SAYS_HEADER:
+            error("data.ranking.summary.header: must be %s" % SAYS_HEADER)
+        rows = sm.get("rows")
+        if present("data.ranking.summary.rows", rows, list):
+            for r in rows:
+                if len(r) != 2:
+                    error("data.ranking.summary.rows (%r): expected 2 cells" % r[0]); continue
+                for item in r[1].split("; "):
+                    if item.endswith(":"):
+                        continue
+                    if " \u2192 " not in item:
+                        error("data.ranking.summary.rows (%r): item %r needs 'rule \u2192 verification' or 'rule \u2192 ?'" % (r[0], item))
     ru = data.get("rules")
     if present("data.rules", ru, dict):
         present("data.rules.intro", ru.get("intro"))
@@ -607,8 +621,8 @@ def check_structure(data, method, glossary):
             if [r[1] for r in rows] != [(r or {}).get("text") for r in rule_items]:
                 error("data.rules.rows: the second column must repeat the definitions in data.rules.items")
             for r in rows:
-                if len(r) != 4:
-                    error("data.rules.rows (%r): expected 4 cells" % r[0])
+                if len(r) != 5:
+                    error("data.rules.rows (%r): expected 5 cells" % r[0])
     bd = data.get("builder")
     if present("data.builder", bd, dict):
         for key in ("intro", "supporting", "closing"):
@@ -676,10 +690,10 @@ def check_structure(data, method, glossary):
     names = [iv.get("name") for iv in items]
     if isinstance(data.get("rules"), dict):
         for r in data["rules"].get("rows", []):
-            if len(r) != 4:
+            if len(r) != 5:
                 continue
             listed = []
-            for cell in r[2:]:
+            for cell in r[3:]:
                 for name in (cell.split("; ") if cell != "\u2014" else []):
                     if name not in names:
                         error("data.rules.rows (%r): %r is not a tool name (tools are matched by name)" % (r[0], name))
@@ -807,10 +821,13 @@ def check_site_text(data, method, glossary, web):
         eq("%s: failure scenarios" % n, iv.get("failures"), src["failures"])
         eq("%s: regulatory burden" % n, iv.get("burden"), src["burden"])
 
-    # Ranking rows name the same tools as the cards.
+    # The centrality matrix has one row per tool, in card order; the page ranks them.
+    if [row[0] for row in rk.get("rows", [])] != names:
+        error("ranking: the rows must name the tools in card order: %s" % names)
     for row in rk.get("rows", []):
-        if len(row) > 1 and row[1] not in names:
-            error("ranking: %r is not the name of any tool" % row[1])
+        for cell in row[1:]:
+            if cell not in ("Core", "Partial", "Option", "\u2014"):
+                error("ranking (%r): cell %r is not Core, Partial, Option or \u2014" % (row[0], cell))
 
     # Section headings: the headings of Website text.md without numbers and bracketed notes.
     wanted = {}
@@ -823,10 +840,9 @@ def check_site_text(data, method, glossary, web):
         "summary": next(v for k, v in wanted.items() if k.startswith("2.")),
         "proposals": next(v for k, v in wanted.items() if k.startswith("3.")),
         "ranking": next(v for k, v in wanted.items() if k.startswith("4.")),
-        "rules": next(v for k, v in wanted.items() if k.startswith("5.")),
-        "tools": next(v for k, v in wanted.items() if k.startswith("6.")),
-        "builder": next(v for k, v in wanted.items() if k.startswith("7.")),
-        "appendix": next(v for k, v in wanted.items() if k.startswith("8.")),
+        "tools": next(v for k, v in wanted.items() if k.startswith("5.")),
+        "builder": next(v for k, v in wanted.items() if k.startswith("6.")),
+        "appendix": next(v for k, v in wanted.items() if k.startswith("7.")),
         "howWeScore": "How we score",
     }
     for key, want in expect.items():

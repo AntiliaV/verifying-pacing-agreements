@@ -11,6 +11,11 @@
 // Each tool's "routes" (yes / partly / no for compute, algorithms, postTraining, elicitation)
 // records which routes to more capable AI the rule it verifies reaches, read from its
 // "Under ideal conditions" text; the package builder lists the routes a package misses.
+// "ranking.summary" is the proposals table: each cell item is "rule → verification named" or
+// "rule → ?" when the proposal names none; an item ending in ":" labels a group ("Part 1:").
+// "ranking" is the centrality matrix, one row per tool in card order; the page ranks the rows
+// and shows the most core (method.js "topN"). "rules" lists the rules with the proposals that
+// impose them; the page orders them by that count and shows the most popular.
 // "proposals.strategic" is the strategic-differences table (four choices per proposal).
 // "summary" holds the executive summary (paragraphs and the three questions, each with the
 // section it opens). The rules table lists, per rule, the tools that verify it directly and
@@ -213,56 +218,42 @@ window.PACING_DATA = {
       "intro": null,
       "header": [
         "Proposal",
-        "Rules it would impose",
-        "Verification it names",
-        "Left to be worked out"
+        "Rules it would impose → verification it names"
       ],
       "rows": [
         [
           "MIRI agreement",
-          "Register every chip cluster above 16 H100-equivalents, in monitored facilities; ban training runs above 10²⁴ FLOP; approve runs between 10²² and 10²⁴ FLOP, with inspectors present; limit which training techniques may be used; approve every chip transfer",
-          "Chip production ledger (core); physical chip inspection (core); cloud workload metering (partial); independent capability evaluation (partial); interconnect bandwidth cap (option)",
-          "Checks on which training techniques a run uses"
+          "Register every chip cluster above 16 H100-equivalents, in monitored facilities → A chip register, with declared facilities under monitoring; Ban training runs above 10²⁴ FLOP → Treaty-body monitoring of how chips are used; Approve runs between 10²² and 10²⁴ FLOP → Inspectors present during approved runs; Approve every chip transfer → Treaty-body approval of each transfer; Limit which training techniques may be used → ?"
         ],
         [
           "AI 2040: Plan A",
-          "Pause frontier training after a joint US–China declaration; convert data centres above 10,000 H100-equivalents to run existing models only; smaller sites report and face spot checks; verified evaluations before any release",
-          "Chip production ledger (core); physical chip inspection (core); interconnect bandwidth cap (core); independent capability evaluation (partial); cloud workload metering (partial)",
-          "Each rule has a tool named against it"
+          "Pause frontier training after a joint US–China declaration → Chip tracking from the start, so that each side is confident the other hides less than about 1% of computing power; Convert data centres above 10,000 H100-equivalents to run existing models only → Network taps that copy traffic, and recomputation of samples of the work; Smaller sites report → Spot checks; No release without verified evaluations → Third-party assessors chosen by both governments"
         ],
         [
           "Building the Pause Button",
-          "Pause once a computing-power threshold is crossed; track chips from factory to user, with identity checks on cloud customers; limit how chips connect, later in the chips themselves; cut violators off from firmware updates, design software, cloud access and chipmaking tools",
-          "Chip production ledger (core); interconnect bandwidth cap (core); independent capability evaluation (partial); physical chip inspection (option); cloud workload metering (option)",
-          "How a pause, once triggered, would be checked"
+          "Pause once a computing-power threshold is crossed → ?; Limit how chips connect, later in the chips themselves → ?; Track chips from the factory to the final user → Identity checks on cloud customers; Legal rules, with violators cut off from firmware updates, design software, cloud access and chipmaking tools → ?"
         ],
         [
           "Hardwired Pause",
-          "Count every chip able to train frontier models, registered at licensed factories until verified destruction; during the pause, licensed operators separate from AI companies run approved models only, eventually on chips that cannot train; buybacks and an amnesty for past export-control evasion",
-          "Chip production ledger (core); physical chip inspection (core); independent capability evaluation (core); interconnect bandwidth cap (partial); cloud workload metering (partial)",
-          "Each rule has a tool named against it"
+          "Count every chip able to train frontier models → A global census, or registration at licensed factories; Chips leave the count only through destruction → Verified destruction; Unaccounted chips are presumed hidden and charged to the host country → ?; During the pause, licensed operators separate from AI companies run approved models only → Chips that cannot train, eventually; The pause lasts only while the census is complete enough → The census itself"
         ],
         [
-          "Amodei",
-          "Part 1: independent evaluators with employee-like access; common limits among companies in democratic countries, based on capabilities; agreements sought with China; export controls meanwhile; Part 2: risk assessments before training or internal use; mandatory testing with the power to block releases and internal training; a waiting period of about 60 to 90 days before a new model may be used to improve the next; capability thresholds set by an agency that can block training or deployment",
-          "Independent capability evaluation (core), with evaluators embedded in companies; export controls, which this comparison does not cover",
-          "The other tools are not discussed; how a waiting period on using models for AI research would be verified, beyond evaluators' access"
+          "We Must Pace the Frontier",
+          "Part 1:; Each frontier company opens its safety practices to independent review → Embedded evaluators with employee-like access; Common limits among companies in democratic countries, backed by regulation and based on capabilities → ?; Global agreements with China, from bans on narrow dangerous uses to a full pause → ?; Part 2:; Risk assessments before each frontier model is trained or used internally, with serious incidents disclosed → Key content shared with independent evaluators or regulators; Mandatory testing of frontier models for biology, cyber, loss-of-control and national-security risks → Government agencies or licensed third parties, with the power to block releases and internal training; A waiting period before a more capable model may be used to improve future models → ?; Capability thresholds, with training or deployment blocked unless safety and security requirements are met → Testing and auditing by a qualified agency"
         ]
       ]
     },
     "intro": null,
     "header": [
-      "Rank",
       "Tool",
       "MIRI agreement",
       "AI 2040: Plan A",
       "Building the Pause Button",
       "Hardwired Pause",
-      "Amodei"
+      "We Must Pace the Frontier"
     ],
     "rows": [
       [
-        "1",
         "Chip production ledger",
         "Core",
         "Core",
@@ -271,16 +262,6 @@ window.PACING_DATA = {
         "—"
       ],
       [
-        "2",
-        "Independent capability evaluation",
-        "Partial",
-        "Partial",
-        "Partial",
-        "Core",
-        "Core"
-      ],
-      [
-        "3",
         "Physical chip inspection",
         "Core",
         "Core",
@@ -289,7 +270,14 @@ window.PACING_DATA = {
         "—"
       ],
       [
-        "4",
+        "Independent capability evaluation",
+        "Partial",
+        "Partial",
+        "Partial",
+        "Core",
+        "Core"
+      ],
+      [
         "Interconnect bandwidth cap",
         "Option",
         "Core",
@@ -298,7 +286,6 @@ window.PACING_DATA = {
         "—"
       ],
       [
-        "5",
         "Cloud workload metering",
         "Partial",
         "Partial",
@@ -310,7 +297,7 @@ window.PACING_DATA = {
     "legend": "**Core:** central or required. **Partial:** a broader or closely related check is discussed. **Option:** described as a possibility, without commitment. **—:** not discussed."
   },
   "rules": {
-    "intro": "A proposal is a bundle of rules, and each rule sets its own verification task. For each rule, the table shows which tools could establish compliance directly and which supply supporting evidence.",
+    "intro": "A proposal is a bundle of rules, and each rule sets its own verification task. For each rule, the table shows which proposals impose it, which tools could establish compliance directly and which supply supporting evidence.",
     "items": [
       {
         "id": "compute-cap",
@@ -346,6 +333,7 @@ window.PACING_DATA = {
     "header": [
       "Rule",
       "What it means",
+      "Proposals that impose it",
       "Tools to directly verify",
       "Complementary tools"
     ],
@@ -353,36 +341,42 @@ window.PACING_DATA = {
       [
         "Compute cap",
         "A limit on the computing power that may be used for frontier training or AI research, as a share or as an amount.",
+        "MIRI agreement; We Must Pace the Frontier",
         "Chip production ledger; Cloud workload metering",
         "Physical chip inspection; Interconnect bandwidth cap"
       ],
       [
         "Training pause",
         "No frontier training runs above a threshold, for a set period or until conditions are met.",
+        "AI 2040: Plan A; Building the Pause Button; Hardwired Pause",
         "Physical chip inspection; Interconnect bandwidth cap",
         "Chip production ledger; Independent capability evaluation; Cloud workload metering"
       ],
       [
         "Approved training",
         "Training above a threshold needs prior approval and may be subject to conditions, such as inspectors present or limits on techniques.",
+        "MIRI agreement",
         "Physical chip inspection",
         "Chip production ledger; Independent capability evaluation; Cloud workload metering"
       ],
       [
         "Release gating",
         "A new model may not be released, or used, until it has passed agreed tests or a waiting period.",
+        "AI 2040: Plan A; Hardwired Pause; We Must Pace the Frontier",
         "Independent capability evaluation",
         "—"
       ],
       [
         "Limits on AI improving AI",
         "Restrictions on using frontier models for AI research, such as a waiting period before a new model may be used to build the next, or a cap on AI's share of research.",
+        "We Must Pace the Frontier",
         "—",
         "Independent capability evaluation"
       ],
       [
         "Price-based measures",
         "A tax on research compute or on model use, instead of a quantity limit.",
+        "—",
         "Cloud workload metering",
         "Chip production ledger"
       ]

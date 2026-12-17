@@ -102,8 +102,9 @@
   // ---------- rule 4: constraints ----------
 
   // The rules table, as {ruleId: {toolId: "Verifies" | "Helps" | "—"}}. A row names, by
-  // tool name, the tools that verify the rule directly (third column) and the complementary
-  // tools (fourth column); every other tool has no bearing on the rule.
+  // tool name, the tools that verify the rule directly (fourth column) and the complementary
+  // tools (fifth column); every other tool has no bearing on the rule. The builder offers
+  // every rule, whether or not the page's summary shows it.
   function ruleCells(data) {
     var out = {};
     var rules = data.rules;
@@ -116,8 +117,8 @@
       if (!rule) { return; }
       out[rule.id] = {};
       data.interventions.forEach(function (iv) { out[rule.id][iv.id] = "\u2014"; });
-      names(row[2]).forEach(function (n) { if (idByName[n]) { out[rule.id][idByName[n]] = "Verifies"; } });
-      names(row[3]).forEach(function (n) { if (idByName[n]) { out[rule.id][idByName[n]] = "Helps"; } });
+      names(row[3]).forEach(function (n) { if (idByName[n]) { out[rule.id][idByName[n]] = "Verifies"; } });
+      names(row[4]).forEach(function (n) { if (idByName[n]) { out[rule.id][idByName[n]] = "Helps"; } });
     });
     return out;
   }
