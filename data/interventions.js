@@ -118,8 +118,8 @@ window.PACING_DATA = {
         "Proposal",
         "What continues while society buys time",
         "Trust in safety evidence",
-        "Software progress",
-        "Physical capacity to accelerate"
+        "How to handle software progress",
+        "Keep or remove the physical capacity to accelerate"
       ],
       "rows": [
         [
