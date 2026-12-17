@@ -376,7 +376,11 @@
     var altered = clone(DATA);
     altered.interventions.forEach(function (iv) { Object.keys(iv.stances).forEach(function (a) { iv.stances[a] = ["cooperate"]; }); });
     var calm = B.explain(B.buildPackage(altered, METHOD, {}), altered, METHOD);
-    check("(k) synthetic: when every actor cooperates, the blind spots say so", /Every actor is expected to cooperate/.test(calm.blindSpots.join(" ")), calm.blindSpots.join(" "));
+    check("(k) synthetic: when every actor cooperates, there is nothing to work around", calm.workarounds.length === 0, JSON.stringify(calm.workarounds));
+    check("(k) training pause: who would work around it lists the trailing state with reasons",
+      pt.workarounds.some(function (g) { return /trailing/i.test(g.actor) && g.tools.length === 4 && g.tools.every(function (w) { return w.note; }); }),
+      JSON.stringify(pt.workarounds.map(function (g) { return g.actor + ":" + g.tools.length; })));
+    check("(k) the plain-text copy lists who would work around it", /Who would work around it:/.test(plain) && /trailing state, Chip production ledger/.test(plain), plain.slice(-300));
   })();
 
   // ---------- report ----------

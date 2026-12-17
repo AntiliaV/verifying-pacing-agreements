@@ -368,9 +368,9 @@
 
   // "Where the proposals sit": a 3 x 3 grid, one cell per combination of the two axes.
   // A caption: the table or figure number, then its title.
-  function caption(key, title, tag) {
+  function caption(key, title) {
     var num = (METHOD.captions || {})[key];
-    return h(tag || "h3", { class: "caption" }, num ? [h("span", { class: "caption-number" }, num), " \u00b7 ", title] : title);
+    return h("p", { class: "caption" }, num ? [h("span", { class: "caption-number" }, num), " \u00b7 ", title] : title);
   }
 
   function renderMap(ctx) {
@@ -390,9 +390,10 @@
       h("div", { class: "map-x-steps" }, mp.slowAxis.steps.map(function (s) { return h("span", null, s); })),
       h("div", { class: "map-x-label" }, mp.slowAxis.label)
     ]);
-    return h("div", { class: "map-block", id: "where-they-sit" }, [
-      caption("map", L.whereTheySit),
+    return h("div", { class: "map-block", id: "invasiveness-differences" }, [
+      h("h3", null, L.invasivenessDifferences),
       para(mp.paragraphs[0], ctx),
+      caption("map", L.whereTheySit),
       grid,
       mp.paragraphs.slice(1).map(function (ptext) { return para(ptext, ctx); })
     ]);
@@ -412,7 +413,7 @@
     var ru = DATA.rules;
     var s = h("section", { id: "rules", "aria-labelledby": "rules-title" }, [sectionHead("rules", T.rules)]);
     s.appendChild(para(ru.intro, ctx));
-    s.appendChild(caption("rules", L.rulesTable, "p"));
+    s.appendChild(caption("rules", L.rulesTable));
     s.appendChild(table(ru.header, ru.rows.map(function (row) {
       return [h("span", { class: "rule-name", id: "rule-" + ru.items[ru.rows.indexOf(row)].id }, row[0]), rich(row[1], ctx), toolList(row[2]), toolList(row[3])];
     }), "rules-table", true, T.rules));
@@ -443,9 +444,20 @@
       expand.setAttribute("aria-expanded", String(allOpen));
       expand.textContent = allOpen ? "Collapse all" : "Expand all";
     }, true);
+    var sg = DATA.proposals.strategic;
+    var strategic = h("div", { class: "strategic-block", id: "strategic-differences" }, [
+      h("h3", null, L.strategicDifferences),
+      para(sg.intro, ctx),
+      caption("strategic", L.strategicTable),
+      table(sg.header, sg.rows.map(function (row) {
+        return row.map(function (cell, i) { return i === 0 ? cell : cellList(cell, ctx); });
+      }), "strategic-table", true, L.strategicTable)
+    ]);
     return h("section", { id: "proposals", "aria-labelledby": "proposals-title" }, [
-      sectionHead("proposals", T.proposals), para(DATA.proposals.intro, ctx),
+      sectionHead("proposals", T.proposals),
+      h("h3", { id: "proposals-considered" }, L.proposalsConsidered), para(DATA.proposals.intro, ctx),
       h("div", { class: "section-actions" }, expand), list,
+      strategic,
       renderMap(ctx)
     ]);
   }
@@ -465,14 +477,15 @@
     // What each proposal says, and leaves unsaid.
     var sm = rk.summary;
     s.appendChild(h("div", { class: "summary-block", id: "what-each-says" }, [
-      caption("proposalsTable", L.whatEachSays),
+      h("h3", null, L.whatEachSays),
       sm.intro ? para(sm.intro, ctx) : null,
+      caption("proposalsTable", L.saysTable),
       table(sm.header, sm.rows.map(function (row) {
         return row.map(function (cell, i) { return i === 0 ? cell : cellList(cell, ctx); });
       }), "summary-table", true, L.whatEachSays)
     ]));
     // How much each proposal relies on each tool.
-    var relies = h("div", { class: "relies-block", id: "relies-on" }, [caption("ranking", L.reliesOn), rk.intro ? para(rk.intro, ctx) : null]);
+    var relies = h("div", { class: "relies-block", id: "relies-on" }, [h("h3", null, L.reliesOn), rk.intro ? para(rk.intro, ctx) : null, caption("ranking", L.reliesTable)]);
     relies.appendChild(table(rk.header, rk.rows.map(function (row) {
       return row.map(function (cell, i) {
         if (i === 1) { var iv = byName[cell]; return iv ? h("a", { href: toolHref(iv.id) }, cell) : cell; }
@@ -870,16 +883,18 @@
       ]));
     });
 
-    if (result.rivalNotes.length) {
-      box.appendChild(h(page === "package" ? "h2" : "h4", { id: "expected-response" }, "What to expect from the other side"));
-      box.appendChild(h("p", null, "How a trailing state is expected to respond to each tool:"));
-      box.appendChild(h("ul", { class: "notes" }, result.rivalNotes.map(function (n) {
-        return h("li", null, [
-          h("strong", null, byId[n.id].name + ": "),
-          stanceBadges(n.stances), " ",
-          rich(n.note, ctx)
-        ]);
-      })));
+    // Who would work around it: every actor expected to circumvent or undermine a tool in
+    // the package, with the tool, the stance and the reason from the tool page.
+    box.appendChild(h(page === "package" ? "h2" : "h4", { id: "workarounds" }, L.workarounds));
+    if (text.workarounds.length) {
+      text.workarounds.forEach(function (group) {
+        box.appendChild(h("p", { class: "field-hint" }, group.actor));
+        box.appendChild(h("ul", { class: "notes" }, group.tools.map(function (w) {
+          return h("li", null, [h("strong", null, byId[w.id].name + ": "), stanceBadges(w.stances), " ", rich(w.note, ctx)]);
+        })));
+      });
+    } else {
+      box.appendChild(h("p", null, L.noWorkarounds));
     }
 
     // What it asks for: one row per tool, invasiveness and burden.
@@ -1030,7 +1045,7 @@
     var sections = [
       { id: "package-report", label: "Suggested package" },
       { id: "why-package", label: "Why this package" },
-      { id: "expected-response", label: "What to expect from the other side" },
+      { id: "workarounds", label: L.workarounds },
       { id: "what-it-asks", label: "What it asks for" },
       { id: "blind-spots", label: "Blind spots" },
       { id: "package-method", label: "How this was worked out" }

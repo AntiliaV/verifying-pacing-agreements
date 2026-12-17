@@ -45,12 +45,20 @@ window.PACING_METHOD = {
     "burden": "Regulatory burden",
     "sources": "Sources",
     "readMore": "Read the long-form article →",
-    "whereTheySit": "Where the proposals sit",
+    "whereTheySit": "Proposals by how far they would slow the frontier and who they would bind",
     "whatEachSays": "What each proposal says, and leaves unsaid",
     "onThisScale": "On this scale",
     "policyQuestions": "Three practical policy questions",
     "reliesOn": "How much each proposal relies on each tool",
-    "rulesTable": "Which tools verify each rule"
+    "rulesTable": "Tools that verify each rule",
+    "proposalsConsidered": "Pacing proposals considered",
+    "strategicDifferences": "Strategic differences between proposals",
+    "invasivenessDifferences": "Invasiveness differences between proposals",
+    "strategicTable": "Four strategic choices, by proposal",
+    "saysTable": "Rules, verification named and gaps, by proposal",
+    "reliesTable": "Reliance of each proposal on each tool",
+    "workarounds": "Who would work around it",
+    "noWorkarounds": "Every actor is expected to cooperate with every tool in this package."
   },
   "howWeScore": {
     "intro": "We score each tool on six criteria, shown on five-point meters (dots for what a tool achieves, squares for what it costs). A verification tool does not itself slow AI development; what matters is whether the rule it lets us check would slow it if fully respected. \"Relevance to pacing\" therefore asks how many routes to more capable AI the verified rule would close. We distinguish four routes: more computing power for training, better algorithms, more training after the main run, and better ways of drawing out what a model can already do.",
@@ -94,7 +102,7 @@ window.PACING_METHOD = {
       ]
     },
     "expected": "**Expected behaviours.** For four actors (AI labs, chip and cloud firms, a leading state, a trailing state), we state whether we expect them to *cooperate*, *circumvent* (comply on paper while evading in practice) or *undermine* (work to weaken the rule).",
-    "classifications": "**Our classifications.** In the table of how much each proposal relies on each tool, tools are ranked by a weighted count (Core = 1, Partial = 0.5, Option = 0.2), with ties going to the tool with more Core entries. The scores, the rules table, each proposal's position on the chart and the routes to more capable AI that each tool reaches are our reading of the proposals and of the sources listed on each tool's page."
+    "classifications": "**Our classifications.** In the table of how much each proposal relies on each tool, tools are ranked by a weighted count (Core = 1, Partial = 0.5, Option = 0.2), with ties going to the tool with more Core entries. The scores, the strategic differences table, the rules table, each proposal's position on the chart and the routes to more capable AI that each tool reaches are our reading of the proposals and of the sources listed on each tool's page."
   },
   "criteria": [
     {
@@ -207,9 +215,10 @@ window.PACING_METHOD = {
     "elicitation": "better ways of drawing out what a model can already do"
   },
   "captions": {
-    "proposalsTable": "Table 1",
-    "ranking": "Table 2",
-    "rules": "Table 3",
-    "map": "Figure 1"
+    "strategic": "Table 1",
+    "map": "Figure 1",
+    "proposalsTable": "Table 2",
+    "ranking": "Table 3",
+    "rules": "Table 4"
   }
 };

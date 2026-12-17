@@ -124,7 +124,7 @@ details[open] > summary .disclosure-icon { transform: rotate(225deg) translate(-
 /* Tables have clear labels, generous spacing, and responsive reading layouts. */
 .table-scroll { position: relative; overflow-x: auto; max-width: 100%; margin: 1.8rem 0 1.1rem; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); -webkit-overflow-scrolling: touch; scrollbar-color: #718b7c #eaf0e9; scrollbar-width: thin; }
 .table-scroll.is-scrollable { box-shadow: inset -12px 0 12px -12px #1b303955; }
-.table-scroll.is-scrollable::after { content: "Scroll to compare →"; position: sticky; left: 0; display: block; width: min(100%, 100vw); padding: .6rem 1rem; border-top: 1px solid var(--line); color: var(--muted); background: #f0f4ee; font-size: .7rem; }
+.table-scroll.is-scrollable::after { content: "Scroll →"; position: sticky; left: 0; display: block; width: min(100%, 100vw); padding: .6rem 1rem; border-top: 1px solid var(--line); color: var(--muted); background: #f0f4ee; font-size: .7rem; }
 .data-table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: .78rem; line-height: 1.6; }
 .data-table th, .data-table td { padding: 1.1rem .85rem; border-bottom: 1px solid var(--line); vertical-align: top; text-align: left; }
 .data-table thead th { background: #eef2ec; color: #465c50; font-size: .7rem; font-weight: 650; line-height: 1.5; }
@@ -666,7 +666,12 @@ button.term:hover, button.term[aria-expanded="true"] { background: #dfeada; }
   .card, .card:last-child { display: grid; }
 }
 
-/* Captions: "Table 1 · Title". */
-.caption { font-weight: 650; }
-p.caption { margin: 1.4rem 0 .6rem; font-size: .92rem; color: var(--ink); }
+/* Captions: "Table 1 · Title", small and centred, just above the table or figure. */
+p.caption { margin: 1.2rem 0 .5rem; max-width: none; text-align: center; font: 600 .74rem/1.5 var(--sans); letter-spacing: .02em; color: var(--muted); }
 .caption-number { color: var(--link); }
+.strategic-table { min-width: 48rem; }
+.strategic-table th:first-child, .strategic-table td:first-child { width: 9rem; min-width: 8rem; position: sticky; left: 0; background: var(--paper); box-shadow: 1px 0 var(--line); z-index: 1; }
+.strategic-table thead th:first-child { background: #eef2ec; }
+.strategic-table td { font-size: .76rem; line-height: 1.6; vertical-align: top; }
+.strategic-block { margin-top: 2.5rem; }
+.strategic-block > p { max-width: var(--measure); }

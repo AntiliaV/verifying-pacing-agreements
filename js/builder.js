@@ -24,8 +24,10 @@
 //                   and reason are listed (always, whatever the other choices).
 //   9. Wording      the explanation is generated from templates and the scores only.
 //  10. Blind spots  the routes to more capable AI (data/method.js "routes") that no tool in
-//                   the package reaches ("routes" field of each tool), and every actor
-//                   expected to circumvent or undermine any tool in it.
+//                   the package reaches ("routes" field of each tool), and, listed
+//                   separately by actor, every actor expected to circumvent or undermine
+//                   any tool in it, with the reason from the tool page (this list absorbs
+//                   rule 8, which the pages no longer show on its own).
 //  11. Asks         for each tool in the package, its invasiveness and burden words.
 //
 // The numbers (1, 3, 3.0, the invasiveness limits) live in data/method.js.
@@ -518,21 +520,15 @@
     if (bs.partlyRoutes.length) {
       out.blindSpots.push("Reached only in part: " + joinList(bs.partlyRoutes.map(routeLabel)) + ".");
     }
-    var actorLabel = function (a) { return method.actors[a] || a; };
-    if (bs.workarounds.length) {
-      var byActor = {};
-      bs.workarounds.forEach(function (w) {
-        var key = actorLabel(w.actor);
-        if (!byActor[key]) { byActor[key] = []; }
-        byActor[key].push(inText(map[w.id]) + " (" + w.stances.map(function (s) { return method.stances[s].toLowerCase(); }).join(", ") + ")");
-      });
-      out.blindSpots.push("Expected to work around it: " + Object.keys(byActor).map(function (k) {
-        var label = /^A [a-z]/.test(k) ? "a" + k.slice(1) : k;
-        return label + " on " + joinList(byActor[k]);
-      }).join("; ") + ".");
-    } else {
-      out.blindSpots.push("Every actor is expected to cooperate with every tool in this package.");
-    }
+    // Who would work around it: grouped by actor, in the order of method.actors, each tool
+    // with its stance and the reason from the tool page.
+    out.workarounds = [];
+    Object.keys(method.actors).forEach(function (actor) {
+      var tools = bs.workarounds.filter(function (w) { return w.actor === actor; });
+      if (tools.length) {
+        out.workarounds.push({ actor: method.actors[actor], tools: tools.map(function (w) { return { id: w.id, stances: w.stances, note: w.note }; }) });
+      }
+    });
 
     return out;
   }
@@ -567,6 +563,17 @@
       lines.push("- " + map[a.id].name + ": invasiveness for AI labs " + wordFor(criterionById(method, "invasiveness"), a.invasiveness, method).toLowerCase() +
         ", burden on government " + wordFor(criterionById(method, "burden"), a.burden, method).toLowerCase());
     });
+    lines.push("");
+    lines.push("Who would work around it:");
+    if (text.workarounds.length) {
+      text.workarounds.forEach(function (g) {
+        g.tools.forEach(function (w) {
+          lines.push("- " + g.actor + ", " + map[w.id].name + " (" + w.stances.map(function (s) { return method.stances[s].toLowerCase(); }).join(", ") + "): " + w.note);
+        });
+      });
+    } else {
+      lines.push("- Every actor is expected to cooperate with every tool in this package.");
+    }
     lines.push("");
     lines.push("Blind spots:");
     text.blindSpots.forEach(function (b) { lines.push("- " + b); });

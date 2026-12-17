@@ -100,6 +100,10 @@ ROUTES = ["compute", "algorithms", "postTraining", "elicitation"]
 ROUTE_VALUES = ["yes", "partly", "no"]
 # The rules table (section 5): rule, what it means, tools to directly verify, complementary tools.
 RULES_HEADER = ["Rule", "What it means", "Tools to directly verify", "Complementary tools"]
+# The h3 titles inside section 3.
+CONSIDERED_TITLE = "Pacing proposals considered"
+STRATEGIC_TITLE = "Strategic differences between proposals"
+INVASIVENESS_TITLE = "Invasiveness differences between proposals"
 # The h3 titles inside section 4.
 SAYS_TITLE = "What each proposal says, and leaves unsaid"
 RELIES_TITLE = "How much each proposal relies on each tool"
@@ -286,9 +290,11 @@ def parse_website(path):
             web["introduction"] = paras
         elif h2.startswith("2."):
             web["summary"] = {"paragraphs": paras, "doors": [b[1] for b in blocks if b[0] == "li"]}
-        elif h2.startswith("3.") and h3 is None:
+        elif h2.startswith("3.") and h3 == CONSIDERED_TITLE:
             web["proposals"] = parse_proposals(blocks)
-        elif h2.startswith("3.") and h3 == "Where the proposals sit":
+        elif h2.startswith("3.") and h3 == STRATEGIC_TITLE:
+            web["strategic"] = {"intro": paras[0], "table": [b[1] for b in blocks if b[0] == "table"][0]}
+        elif h2.startswith("3.") and h3 == INVASIVENESS_TITLE:
             web["map"] = paras
         elif h2.startswith("4.") and h3 == SAYS_TITLE:
             web.setdefault("ranking", {}).update({"summary_intro": paras[0] if paras else None, "summary": [b[1] for b in blocks if b[0] == "table"][0]})
@@ -558,6 +564,11 @@ def check_structure(data, method, glossary):
                 href = (d or {}).get("href", "")
                 if not isinstance(href, str) or not href.startswith("#"):
                     error("data.summary.doors[%d].href: must point into the main page (start with #), found %r" % (i, href))
+    sg = data.get("proposals", {}).get("strategic")
+    if present("data.proposals.strategic", sg, dict):
+        present("data.proposals.strategic.intro", sg.get("intro"))
+        present("data.proposals.strategic.header", sg.get("header"), list)
+        present("data.proposals.strategic.rows", sg.get("rows"), list)
     mp = data.get("proposals", {}).get("map")
     if present("data.proposals.map", mp, dict):
         present("data.proposals.map.paragraphs", mp.get("paragraphs"), list)
@@ -734,9 +745,13 @@ def check_site_text(data, method, glossary, web):
     prop = data.get("proposals", {})
     eq("proposals: intro", prop.get("intro"), web["proposals"]["intro"])
     eq("proposals: the five proposals (paragraphs, lists and links)", prop.get("items"), web["proposals"]["items"])
-    eq("proposals: 'Where the proposals sit' paragraphs", prop.get("map", {}).get("paragraphs"), web["map"])
-    point_names = [p.get("name") for p in prop.get("map", {}).get("points", [])]
     proposal_names = [re.match(r"\[\*\*([^*]+)\*\*\]", g[0]["text"]).group(1) for g in web["proposals"]["items"]]
+    eq("proposals: strategic differences, intro", prop.get("strategic", {}).get("intro"), web["strategic"]["intro"])
+    eq("proposals: strategic differences, table header", prop.get("strategic", {}).get("header"), web["strategic"]["table"][0])
+    eq("proposals: strategic differences, table rows", prop.get("strategic", {}).get("rows"), web["strategic"]["table"][1:])
+    eq("proposals: the strategic table names every proposal, in order", [r[0] for r in prop.get("strategic", {}).get("rows", [])], proposal_names)
+    eq("proposals: 'Invasiveness differences' paragraphs", prop.get("map", {}).get("paragraphs"), web["map"])
+    point_names = [p.get("name") for p in prop.get("map", {}).get("points", [])]
     eq("proposals: the map places every proposal, in order", point_names, proposal_names)
 
     rk = data.get("ranking", {})
@@ -858,6 +873,7 @@ def check_glossary(glossary, web):
     corpus = " ".join(
         [web["site_title"]] + web["introduction"] + web["summary"]["paragraphs"] + web["summary"]["doors"]
         + [web["proposals"]["intro"]] + [flatten_text(g) for g in web["proposals"]["items"]] + web["map"]
+        + [web["strategic"]["intro"]] + [" ".join(r) for r in web["strategic"]["table"]]
         + [x for x in (web["ranking"]["intro"], web["ranking"]["legend"], web["ranking"]["summary_intro"]) if x] + [" ".join(r) for r in web["ranking"]["summary"]]
         + [web["rules"]["intro"], web["rules"]["closing"]] + [" ".join(r) for r in web["rules"]["table"]]
         + web["tool_descriptions"] + web["tools_intro"]
