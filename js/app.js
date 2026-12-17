@@ -249,7 +249,7 @@
   }
 
   function rankBadge(value) {
-    var kind = { Core: "core", Partial: "partial", Option: "option" }[value] || "none";
+    var kind = { Core: "core", Partial: "partial", Option: "option", Verifies: "core", Helps: "partial" }[value] || "none";
     return h("span", { class: "rank rank-" + kind }, value);
   }
 
@@ -262,10 +262,22 @@
   }
 
   // One row: label, five marks, word. Activate with a click, Enter, or Space to read the justification.
+  function rubricRow(c) {
+    return (METHOD.howWeScore.table.rows || []).filter(function (r) { return r[0] === c.label; })[0];
+  }
+
   function meterRow(c, scoreObj, id) {
     var score = scoreObj.score;
     var pinned = false;
-    var note = h("p", { class: "justification", id: id, hidden: true }, rich(scoreObj.justification, null));
+    var rubric = rubricRow(c);
+    var note = h("div", { class: "justification", id: id, hidden: true }, [
+      h("p", null, rich(scoreObj.justification, null)),
+      rubric ? h("p", { class: "rubric" }, [
+        h("span", { class: "rubric-lead" }, L.onThisScale + ": "),
+        "1 means \u201c" + rubric[1] + "\u201d; 5 means \u201c" + rubric[2] + "\u201d. ",
+        h("a", { href: "index.html#how-we-score" }, T.howWeScore + " \u2197")
+      ]) : null
+    ]);
     var row = h("button", { type: "button", class: "meter-row", "aria-expanded": "false", "aria-controls": id }, [
       h("span", { class: "meter-label" }, c.label),
       h("span", { class: "meter-reading" }, [
@@ -290,9 +302,9 @@
   // THE MAIN PAGE
   // =====================================================================
 
-  var homeOrder = ["introduction", "proposals", "ranking", "tools", "builder", "appendix"];
+  var homeOrder = ["introduction", "proposals", "ranking", "rules", "tools", "builder", "appendix"];
   var homeLabels = { introduction: L.introduction, proposals: T.proposals, ranking: T.ranking,
-    tools: T.tools, builder: T.builder, appendix: T.appendix };
+    rules: T.rules, tools: T.tools, builder: T.builder, appendix: T.appendix };
 
   function sectionHead(id, title) {
     var index = homeOrder.indexOf(id);
@@ -336,6 +348,72 @@
     ), document.getElementById("main"));
   }
 
+  // "Start here": one line of purpose and three doors, each a question a visitor might bring.
+  function renderStart(ctx) {
+    var st = DATA.start;
+    return h("section", { class: "start", id: "start", "aria-labelledby": "start-title" }, [
+      h("h2", { id: "start-title", class: "start-title" }, T.start),
+      h("p", { class: "start-lead" }, rich(st.lead, ctx)),
+      h("ul", { class: "doors" }, st.doors.map(function (d) {
+        var m = /^\*\*(.+?)\*\*\s*(.*)$/.exec(d.text);
+        return h("li", { class: "door" }, h("a", { href: d.href, onclick: function () { scrollToSection(d.href.slice(1), true); } }, [
+          h("span", { class: "door-question" }, m ? m[1] : d.text),
+          m && m[2] ? h("span", { class: "door-text" }, rich(m[2], ctx)) : null,
+          h("span", { class: "door-arrow", "aria-hidden": "true" }, "\u2193")
+        ]));
+      }))
+    ]);
+  }
+
+  // "Where the proposals sit": a 3 x 3 grid, one cell per combination of the two axes.
+  function renderMap(ctx) {
+    var mp = DATA.proposals.map;
+    var cells = [];
+    for (var scope = 3; scope >= 1; scope--) {
+      for (var slow = 1; slow <= 3; slow++) {
+        var here = mp.points.filter(function (pt) { return pt.slow === slow && pt.scope === scope; });
+        cells.push(h("div", { class: "map-cell" + (here.length ? " has-points" : ""), role: "cell" },
+          here.length ? h("ul", { class: "map-points" }, here.map(function (pt) { return h("li", null, pt.name); })) : null));
+      }
+    }
+    var grid = h("div", { class: "map", role: "table", "aria-label": L.whereTheySit }, [
+      h("div", { class: "map-y-label" }, h("span", null, mp.scopeAxis.label)),
+      h("div", { class: "map-y-steps" }, mp.scopeAxis.steps.slice().reverse().map(function (s) { return h("span", null, s); })),
+      h("div", { class: "map-grid" }, cells),
+      h("div", { class: "map-x-steps" }, mp.slowAxis.steps.map(function (s) { return h("span", null, s); })),
+      h("div", { class: "map-x-label" }, mp.slowAxis.label)
+    ]);
+    return h("div", { class: "map-block", id: "where-they-sit" }, [
+      h("h3", null, L.whereTheySit),
+      para(mp.paragraphs[0], ctx),
+      grid,
+      mp.paragraphs.slice(1).map(function (ptext) { return para(ptext, ctx); })
+    ]);
+  }
+
+  // The rules section: what each rule is, and which tools verify it, help, or have no bearing.
+  function renderRules(ctx) {
+    var ru = DATA.rules;
+    var s = h("section", { id: "rules", "aria-labelledby": "rules-title" }, [sectionHead("rules", T.rules)]);
+    s.appendChild(para(ru.intro, ctx));
+    s.appendChild(h("dl", { class: "rules-list" }, ru.items.map(function (r) {
+      return h("div", { class: "rule", id: "rule-" + r.id }, [h("dt", null, r.name), h("dd", null, rich(r.text, ctx))]);
+    })));
+    var idByName = {};
+    interventions.forEach(function (iv) { idByName[iv.name] = iv.id; });
+    s.appendChild(table(ru.header.map(function (c, i) { return i === 0 ? c : (idByName[c] ? h("a", { href: toolHref(idByName[c]) }, c) : c); }),
+      ru.rows.map(function (row) {
+        return row.map(function (cell, i) { return i === 0 ? cell : rankBadge(cell); });
+      }), "rules-table", true, T.rules));
+    var legend = h("ul", { class: "rank-legend" });
+    var re = /\*\*([^*]+?):\*\*\s*([^*]+)/g;
+    var m;
+    while ((m = re.exec(ru.legend)) !== null) { legend.appendChild(h("li", null, [rankBadge(m[1]), " ", m[2].trim()])); }
+    s.appendChild(legend);
+    ru.closing.forEach(function (ptext) { s.appendChild(para(ptext, ctx)); });
+    return s;
+  }
+
   function renderProposals(ctx) {
     var list = h("ul", { class: "proposal-list" }, DATA.proposals.items.map(function (blocks, i) {
       var match = /^\[\*\*([^*]+)\*\*\]/.exec(blocks[0].text);
@@ -361,7 +439,8 @@
     }, true);
     return h("section", { id: "proposals", "aria-labelledby": "proposals-title" }, [
       sectionHead("proposals", T.proposals), para(DATA.proposals.intro, ctx),
-      h("div", { class: "section-actions" }, expand), list
+      h("div", { class: "section-actions" }, expand), list,
+      renderMap(ctx)
     ]);
   }
 
@@ -386,6 +465,15 @@
       legend.appendChild(h("li", null, [rankBadge(m[1]), " ", m[2].trim()]));
     }
     s.appendChild(legend);
+    // What each proposal says, and leaves unsaid.
+    var sm = rk.summary;
+    s.appendChild(h("div", { class: "summary-block", id: "what-each-says" }, [
+      h("h3", null, L.whatEachSays),
+      para(sm.intro, ctx),
+      table(sm.header, sm.rows.map(function (row) {
+        return row.map(function (cell, i) { return i === 0 ? cell : rich(cell, ctx); });
+      }), "summary-table", true, L.whatEachSays)
+    ]));
     return s;
   }
 
@@ -443,10 +531,12 @@
     view.appendChild(h("header", { class: "site-head", id: "introduction" }, [
       h("h1", { tabindex: "-1" }, DATA.siteTitle)
     ]));
+    view.appendChild(renderStart(ctx));
     view.appendChild(h("div", { class: "intro" }, DATA.introduction.map(function (p) { return para(p, ctx); })));
     view.appendChild(contents(homeOrder.map(function (id) { return { id: id, label: homeLabels[id] }; })));
     view.appendChild(renderProposals(ctx));
     view.appendChild(renderRanking(ctx));
+    view.appendChild(renderRules(ctx));
     view.appendChild(renderCards(ctx));
     view.appendChild(renderBuilder(ctx));
     view.appendChild(renderAppendix(ctx));
@@ -489,10 +579,12 @@
       return { id: "tool-" + item.key, label: item.label, href: "#" + iv.id + "/" + item.key };
     }), h("a", { class: "toc-method", href: "index.html#how-we-score" }, T.howWeScore + " ↗")));
 
-    // Introduction
+    // Introduction (and, when the data has one, a link to a long-form article)
     view.appendChild(h("section", { id: "tool-introduction", "aria-labelledby": "t-intro" }, [
       h("h2", { id: "t-intro" }, L.introduction),
-      para(iv.introduction, ctx)
+      para(iv.introduction, ctx),
+      iv.article ? h("p", { class: "read-more" }, h("a", { href: iv.article.url, target: "_blank", rel: "noopener noreferrer" },
+        [L.readMore, " ", h("span", { class: "read-more-label" }, "(" + iv.article.label + ")")])) : null
     ]));
 
     // Overview
@@ -573,8 +665,14 @@
     var params = new URLSearchParams(location.search);
     return B.normaliseChoices({
       priorities: (params.get("priorities") || "").split(",").filter(Boolean),
-      maxInvasiveness: params.get("limit")
+      maxInvasiveness: params.get("limit"),
+      rule: params.get("rule")
     }, METHOD);
+  }
+
+  function ruleName(id) {
+    var r = DATA.rules.items.filter(function (item) { return item.id === id; })[0];
+    return r ? r.name : "Any rule";
   }
 
   var builderState = readBuilderChoices();
@@ -583,6 +681,7 @@
     var params = new URLSearchParams();
     if (builderState.priorities.length) { params.set("priorities", builderState.priorities.join(",")); }
     params.set("limit", builderState.maxInvasiveness);
+    if (builderState.rule && builderState.rule !== "any") { params.set("rule", builderState.rule); }
     return "?" + params.toString();
   }
 
@@ -658,6 +757,11 @@
           h("td", null, ""),
           result.rows.map(function (row) { return h("td", null, row.meetsThreshold ? "Yes" : "No"); })
         ]),
+        result.choices.rule !== "any" ? h("tr", null, [
+          h("th", { scope: "row" }, "Bears on the rule (" + ruleName(result.choices.rule) + ")?"),
+          h("td", null, ""),
+          result.rows.map(function (row) { return h("td", null, row.bearsOnRule ? "Yes (" + row.ruleCell + ")" : "No"); })
+        ]) : null,
         h("tr", null, [
           h("th", { scope: "row" }, "Within the invasiveness limit?"),
           h("td", null, ""),
@@ -691,7 +795,8 @@
           h("li", null, "The invasiveness limit (" +
             (limit >= 5 ? "no limit was set" : "scores up to " + limit + " out of 5 were allowed") +
             ") applies to each tool together with every supporting measure it requires, directly or through another supporting measure. If any of them is above the limit, the tool is left out, and the explanation names the supporting measure that caused this."),
-          h("li", null, "A tool that passes this check is included if its fit is at least " + threshold + "."),
+          h("li", null, "If a rule to verify is chosen, a tool with no bearing on it (\u201c\u2014\u201d in the rules table) is left out."),
+          h("li", null, "A tool that passes these checks is included if its fit is at least " + threshold + "."),
           h("li", null, "If no tool qualifies, the single best tool that passes the check is shown, with a note that it falls short. If no tool passes the check, there is no package."),
           h("li", null, "The supporting measures of each included tool are added, even if they did not qualify on fit by themselves. Supporting measures are never added above the invasiveness limit.")
         ]),
@@ -729,6 +834,7 @@
 
     // Why this package, and what it gives up.
     box.appendChild(h(page === "package" ? "h2" : "h4", { id: "why-package" }, "Why this package"));
+    if (text.rule) { box.appendChild(h("p", { class: "why" }, rich(text.rule, ctx))); }
     box.appendChild(h("p", { class: "why" }, rich(text.priorities + " " + text.why.join(" "), ctx)));
     box.appendChild(h("p", { class: "why" }, rich(text.givesUp, ctx)));
     if (text.notes.length) {
@@ -762,7 +868,38 @@
       })));
     }
 
+    // What it asks for: one row per tool, invasiveness and burden.
+    var inv = criterion("invasiveness");
+    var bur = criterion("burden");
+    box.appendChild(h(page === "package" ? "h2" : "h4", { id: "what-it-asks" }, "What it asks for"));
+    box.appendChild(table(["Tool", inv.label, bur.label], result.asks.map(function (a) {
+      return [h("a", { href: toolHref(a.id) }, byId[a.id].name),
+        h("span", { class: "meter-reading" }, [dots(inv, a.invasiveness), h("span", { class: "meter-word" }, B.wordFor(inv, a.invasiveness, METHOD))]),
+        h("span", { class: "meter-reading" }, [dots(bur, a.burden), h("span", { class: "meter-word" }, B.wordFor(bur, a.burden, METHOD))])];
+    }), "asks-table", true, "What it asks for"));
+
+    // Blind spots.
+    box.appendChild(h(page === "package" ? "h2" : "h4", { id: "blind-spots" }, "Blind spots"));
+    box.appendChild(h("ul", { class: "notes" }, text.blindSpots.map(function (b) { return h("li", null, rich(b, ctx)); })));
+
     box.appendChild(workedOut(result));
+
+    // Copy the package as plain text.
+    var copyStatus = h("span", { class: "copy-status", role: "status" });
+    var copyBtn = h("button", { type: "button", class: "btn btn-copy", onclick: function () {
+      var plain = B.asText(result, DATA, METHOD);
+      function done(ok) { copyStatus.textContent = ok ? "Copied." : "Could not copy; select the text and copy it instead."; }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(plain).then(function () { done(true); }, function () { done(false); });
+      } else {
+        var area = h("textarea", { class: "visually-hidden", "aria-hidden": "true" }, plain);
+        document.body.appendChild(area); area.select();
+        var ok = false;
+        try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+        document.body.removeChild(area); done(ok);
+      }
+    } }, "Copy this package as text");
+    box.appendChild(h("p", { class: "copy-row" }, [copyBtn, " ", copyStatus]));
     status.textContent = "Package updated: " + chain.map(function (c) { return c.name; }).join(", ") + ".";
   }
 
@@ -819,16 +956,27 @@
       pickStatus
     ]);
 
+    var ruleSelect = h("select", { id: "rule-select", onchange: function (e) { builderState.rule = e.target.value; refresh(); } },
+      [h("option", { value: "any", selected: builderState.rule === "any" }, "Any rule")].concat(
+        DATA.rules.items.map(function (r) { return h("option", { value: r.id, selected: builderState.rule === r.id }, r.name); })));
+    var ruleField = h("div", { class: "field field-rule" }, [
+      h("label", { for: "rule-select", class: "field-label" }, "Rule to verify"),
+      ruleSelect,
+      h("p", { class: "field-hint" }, [h("a", { href: "#rules", onclick: function () { scrollToSection("rules", true); } }, "What the rules mean \u2191")])
+    ]);
+
     var form = h("form", { class: "builder-form", "aria-label": "Choices", onsubmit: function (e) { e.preventDefault(); } }, [
+      ruleField,
       priorityField,
       radioGroup("Maximum acceptable invasiveness for AI labs", "limit",
         [{ value: "any", label: "Any" }, { value: "medium", label: "Medium" }, { value: "low", label: "Low" }],
         builderState.maxInvasiveness, function (v) { builderState.maxInvasiveness = v; refresh(); }),
       h("button", { type: "button", class: "btn", onclick: function () {
-        builderState = { priorities: [], maxInvasiveness: "any" };
+        builderState = { priorities: [], maxInvasiveness: "any", rule: "any" };
         Array.prototype.forEach.call(form.querySelectorAll("input"), function (input) {
           input.checked = input.name === "limit" && input.value === "any";
         });
+        ruleSelect.value = "any";
         pickStatus.textContent = pickText();
         refresh();
       } }, "Reset choices")
@@ -852,6 +1000,7 @@
     ]));
     var limitLabels = { any: "Any", medium: "Medium", low: "Low" };
     view.appendChild(h("dl", { class: "package-choices" }, [
+      h("div", null, [h("dt", null, "Rule to verify"), h("dd", null, ruleName(builderState.rule))]),
       h("div", null, [h("dt", null, "What matters most?"),
         h("dd", null, builderState.priorities.length
           ? builderState.priorities.map(function (id) { return criterion(id).priorityLabel; }).join(", ")
@@ -868,6 +1017,8 @@
       { id: "package-report", label: "Suggested package" },
       { id: "why-package", label: "Why this package" },
       { id: "expected-response", label: "What to expect from the other side" },
+      { id: "what-it-asks", label: "What it asks for" },
+      { id: "blind-spots", label: "Blind spots" },
       { id: "package-method", label: "How this was worked out" }
     ].filter(function (entry) { return document.getElementById(entry.id); });
     view.appendChild(contents(sections, h("a", { class: "toc-method", href: editHref }, "Edit choices →")));

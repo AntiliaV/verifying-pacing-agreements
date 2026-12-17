@@ -541,3 +541,88 @@ button.term:hover, button.term[aria-expanded="true"] { background: #dfeada; }
   button.term { text-decoration: none; }
   .rank, .pip, .badge-stance, input, .choice { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* ---------- Start here: one line of purpose and three doors ---------- */
+.wrap > section.start { margin: 0 0 2.5rem; padding: 0; border: 0; scroll-margin-top: 6rem; }
+.start-title { font: 650 .69rem/1.5 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--link); margin: 0 0 .8rem; }
+.start-lead { max-width: var(--measure); margin: 0 0 1.4rem; font-size: .95rem; line-height: 1.75; color: var(--ink); }
+.doors { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8rem; list-style: none; padding: 0; margin: 0; }
+.door a { display: flex; flex-direction: column; gap: .55rem; height: 100%; padding: 1.2rem 1.25rem 1.1rem; background: var(--paper); border: 1px solid var(--line); border-radius: 7px; color: var(--ink); text-decoration: none; transition: border-color .18s, box-shadow .18s, transform .18s; }
+.door a:hover { border-color: #88a18d; box-shadow: 0 5px 20px #19362809; transform: translateY(-2px); }
+.door-question { font-weight: 650; font-size: .9rem; line-height: 1.45; }
+.door-text { font-size: .78rem; line-height: 1.7; color: var(--muted); }
+.door-arrow { margin-top: auto; font-size: .8rem; color: var(--link); }
+
+/* ---------- Where the proposals sit: a 3 x 3 grid ---------- */
+.map-block { max-width: var(--measure); margin-top: 2.5rem; }
+.map-block > h3 { margin-top: 0; }
+.map { display: grid; grid-template-columns: auto auto minmax(0, 1fr); grid-template-rows: auto auto auto; gap: .5rem .6rem; margin: 1.5rem 0; font-size: .74rem; line-height: 1.5; }
+.map-y-label { grid-column: 1; grid-row: 1; writing-mode: vertical-rl; transform: rotate(180deg); text-align: center; font-size: .66rem; font-weight: 650; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.map-y-steps { grid-column: 2; grid-row: 1; display: grid; grid-template-rows: repeat(3, minmax(0, 1fr)); gap: .4rem; width: 7.5rem; }
+.map-y-steps span { display: flex; align-items: center; justify-content: flex-end; text-align: right; padding-right: .3rem; color: var(--muted); }
+.map-grid { grid-column: 3; grid-row: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(5.5rem, auto)); gap: .4rem; }
+.map-cell { padding: .6rem .7rem; border: 1px dashed #cfd8cf; border-radius: 5px; background: #fbfcfa; }
+.map-cell.has-points { border-style: solid; border-color: #487b59; background: #e2ecdd; }
+.map-points { list-style: none; padding: 0; margin: 0; display: grid; gap: .3rem; }
+.map-points li { font-weight: 600; color: #1e513c; font-size: .74rem; line-height: 1.4; }
+.map-x-steps { grid-column: 3; grid-row: 2; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; }
+.map-x-steps span { text-align: center; color: var(--muted); padding: 0 .2rem; }
+.map-x-label { grid-column: 3; grid-row: 3; text-align: center; font-size: .66rem; font-weight: 650; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+
+/* ---------- What each proposal says ---------- */
+.summary-block { margin-top: 2.5rem; }
+.summary-block > p { max-width: var(--measure); }
+.summary-table { min-width: 44rem; }
+.summary-table td:nth-child(2) { width: 34%; }
+.summary-table th:first-child, .summary-table td:first-child { width: 10rem; min-width: 9rem; position: sticky; left: 0; background: var(--paper); box-shadow: 1px 0 var(--line); z-index: 1; }
+.summary-table thead th:first-child { background: #eef2ec; }
+.summary-table td { font-size: .76rem; line-height: 1.65; }
+
+/* ---------- Rules and the tools that can verify them ---------- */
+.rules-list { max-width: var(--measure); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem 1.5rem; margin: 1.5rem 0 2rem; }
+.rule { padding: .9rem 1rem; background: var(--paper); border: 1px solid var(--line); border-radius: 6px; scroll-margin-top: 6rem; }
+.rule dt { font-weight: 650; font-size: .86rem; margin-bottom: .25rem; }
+.rule dd { margin: 0; font-size: .8rem; line-height: 1.7; color: var(--muted); }
+.rules-table { min-width: 49rem; }
+.rules-table th:first-child, .rules-table td:first-child { width: 11rem; min-width: 10rem; position: sticky; left: 0; background: var(--paper); box-shadow: 1px 0 var(--line); z-index: 1; }
+.rules-table thead th:first-child { background: #eef2ec; }
+.rules-table td:nth-child(n+2), .rules-table thead th:nth-child(n+2) { text-align: center; vertical-align: middle; }
+.rules-table thead th a { color: inherit; text-decoration: none; }
+.rules-table thead th a:hover { text-decoration: underline; }
+
+/* ---------- Tool page: long-form link and the rubric line under a score ---------- */
+.read-more { font-size: .82rem; }
+.read-more-label { color: var(--muted); }
+.justification p { margin: 0 0 .5rem; }
+.rubric { font-size: .74rem; color: var(--muted); }
+.rubric-lead { font-weight: 650; }
+
+/* ---------- Builder: the rule field, what a package asks for, blind spots, copy ---------- */
+.field-rule { grid-column: 1 / -1; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .3rem 1rem; }
+.field-label { font-size: .84rem; font-weight: 650; }
+.field-rule select { min-height: 42px; padding: .5rem .7rem; border: 1px solid #ced8cc; border-radius: 4px; background: #fff; color: var(--ink); font-size: .8rem; max-width: 100%; }
+.field-rule .field-hint { grid-column: 2; margin: 0; }
+.field-priorities { grid-row: 2 / span 3; }
+.asks-table { max-width: var(--measure); }
+.asks-table td .meter-reading { display: inline-flex; align-items: center; gap: .5rem; }
+.copy-row { margin: 1.5rem 0 0; display: flex; align-items: center; gap: .8rem; flex-wrap: wrap; }
+.btn-copy { width: auto; }
+.copy-status { font-size: .75rem; color: var(--link); }
+
+@media (max-width: 760px) {
+  .doors { grid-template-columns: 1fr; }
+  .rules-list { grid-template-columns: 1fr; }
+  .map { grid-template-columns: auto minmax(0, 1fr); }
+  .map-y-label { display: none; }
+  .map-y-steps { width: 5.5rem; font-size: .66rem; }
+  .map-grid, .map-x-steps, .map-x-label { grid-column: 2; }
+  .map-grid { grid-template-rows: repeat(3, minmax(4.5rem, auto)); }
+  .map-points li { font-size: .68rem; }
+  .field-rule { grid-template-columns: 1fr; }
+  .field-rule .field-hint { grid-column: 1; }
+  .field-priorities { grid-row: auto; }
+}
+@media print {
+  .door a, .map-cell { box-shadow: none; }
+  .copy-row { display: none; }
+}

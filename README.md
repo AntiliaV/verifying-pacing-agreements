@@ -1,6 +1,6 @@
 # Verifying agreements to pace AI
 
-A short website for policymakers that compares five tools for verifying agreements to pace frontier AI: the chip production ledger, physical chip inspection, independent capability evaluation, the interconnect bandwidth cap and cloud workload metering.
+A short website for policymakers that compares five tools for verifying agreements to pace frontier AI: the chip production ledger, physical chip inspection, independent capability evaluation, the interconnect bandwidth cap and cloud workload metering. It is organised in three levels: the pacing proposals, the rules a proposal imposes, and the tools that can verify each rule.
 
 ## How to open it
 
@@ -8,10 +8,10 @@ Double-click `index.html`. It opens in a browser. There is no server to start, n
 
 ## What is in it
 
-- `index.html`: the main page. Introduction, contents, the five pacing proposals, the ranking, one card per tool, the package section ("What could a package include?") with its builder, and the appendix (how we score, glossary).
+- `index.html`: the main page. A "Start here" block (one line of purpose and three doors, one per question a visitor might bring), the introduction, contents, the five pacing proposals with a chart of where they sit (how far each would slow the frontier, and who it would bind), the ranking with a second table of what each proposal says and leaves unsaid, the rules section (what each rule is, and which tools verify it, help, or have no bearing), one card per tool, the package section ("What could a package include?") with its builder, and the appendix (how we score, glossary).
 - `tool.html`: one page for every tool, chosen by the part after `#` in the address. Section links such as `tool.html#ledger/overview` can be bookmarked.
-- `package.html`: the suggested package, opened in a new tab from the main page's form. Priorities and the invasiveness limit travel in the address, with no browser storage.
-- `data/interventions.js`: all the wording, scores, stances, justifications and sources for the five tools, plus the text above the tool cards (`toolsIntro`) and the package section's text (`builder`).
+- `package.html`: the suggested package, opened in a new tab from the main page's form. The rule to verify (`rule=`), priorities and the invasiveness limit travel in the address, with no browser storage. The page lists the tools, why they were chosen, what the package asks of AI labs and of government, its blind spots (the routes to more capable AI no tool in it reaches, and the actors expected to work around it), and a "Copy this package as text" button.
+- `data/interventions.js`: all the wording, scores, stances, justifications and sources for the five tools, plus the "Start here" block (`start`), the proposals and their chart (`proposals`, `proposals.map`), the ranking and the proposals table (`ranking`, `ranking.summary`), the rules and the rules-by-tools table (`rules`), the text above the tool cards (`toolsIntro`) and the package section's text (`builder`). Each tool carries a `routes` field (which of the four routes to more capable AI it reaches: `yes`, `partly` or `no`) and may carry an optional `article` link (`label`, `url`) to a long-form write-up, shown under its introduction.
 - `data/method.js`: the appendix text, section titles, the six criteria and their display labels, the words (Low … High, Light … Heavy), the colours and the package builder's numbers.
 - `data/glossary.js`: the glossary.
 - `js/app.js` (the pages), `js/builder.js` (the package builder's rules), `css/style.css`.
@@ -24,12 +24,22 @@ The site copies its text from drafting files that are kept privately, outside th
 
 | On the site | Source |
 |---|---|
-| Wording: introduction, proposals, ranking, introduction above the tool cards, tool descriptions, the package section, each tool's introduction, expected-behaviour reasons, contribution to pacing, failure scenarios, regulatory burden, the reason for each supporting measure, appendix, glossary | `Website text.md` |
+| Wording: introduction, "Start here", proposals and "Where the proposals sit", ranking and the proposals table, the rules section (list, table and legend), introduction above the tool cards, tool descriptions, the package section, each tool's introduction, expected-behaviour reasons, contribution to pacing, failure scenarios, regulatory burden, the reason for each supporting measure, appendix, glossary | `Website text.md` |
 | Scores and stances | the "Step 1" scores table of each tool's background mapping |
 | The sentence shown when a score is clicked | the bullet under that table, without its bold label |
 | Sources list on each tool page | the "# Sources" list of the mapping, links included |
 
-Only the interface labels (for example "What it achieves", "Learn more →", "Previous", "Needed as a supporting measure") come from neither. The validator does not check them.
+Only the interface labels (for example "What it achieves", "Learn more →", "Previous", "Needed as a supporting measure") come from neither. The validator does not check them. Three things are classifications rather than copied text, and are marked as ours on the site: the cells of the rules-by-tools table (Verifies / Helps / —), each proposal's position on the chart (`proposals.map.points`), and each tool's `routes`. They are read from the tool pages and the proposals; change them in the data when the text changes.
+
+## How a score is produced
+
+Every score on the site can be traced in three steps, which is also how a new tool, or a re-scoring by a person or an AI assistant, should be done:
+
+1. The rubric: `data/method.js` (`howWeScore.table`) states, for each of the six criteria, what 1 and what 5 mean. The same rows appear on the site under "How we score", and under every score meter ("On this scale: 1 means …; 5 means …").
+2. The evidence: each tool's background mapping (kept privately) scores the tool against the rubric in its "Step 1" table and gives a one-paragraph justification per criterion. The justification is what opens when a meter is clicked.
+3. The check: `tools/validate_data.py` fails if any score or justification on the site differs from the mapping.
+
+The package builder uses the scores only through the rules written at the top of `js/builder.js`; nothing in it is hand-tuned per tool.
 
 ## How to change the text or a score
 
@@ -45,6 +55,7 @@ Only the interface labels (for example "What it achieves", "Learn more →", "Pr
 ## Things to know
 
 - Supporting measures (dependencies between tools) are set in `data/interventions.js` (`dependsOn`): inspections need the ledger, and the bandwidth cap needs inspections. Each needs a bullet in the "Supporting measures" list of `Website text.md` whose bold lead-in reads "<tool> is linked to <supporting measure>."; the validator recognises the tools in it by keyword (`TOOL_KEYWORDS` in `tools/validate_data.py`).
+- The rule to verify, when one is chosen in the builder, leaves out every tool whose cell in the rules-by-tools table is "—" (no bearing on the rule). Supporting measures are still added whatever their cell says. The rules are matched to tools by the tool names in the table's header, so the header must name the tools exactly as the cards do.
 - The invasiveness limit in the builder applies to each tool together with its whole chain of supporting measures. If any of them is above the limit, the tool is left out, and the explanation names the supporting measure that caused this (for example, at Medium or Low the bandwidth cap is left out because physical chip inspection is Heavy). Supporting measures are never added above the limit.
 - On phones, the labelled Contents menu gives the same links as the section navigation, and comparison tables show the ratings as labelled cards.
 - The glossary can be searched by term or definition.
