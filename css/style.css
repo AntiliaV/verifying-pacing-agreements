@@ -704,3 +704,13 @@ p.caption { margin: 1.2rem 0 .5rem; max-width: none; text-align: center; font: 6
 @media (max-width: 760px) {
   .says { min-width: 40rem; grid-template-columns: 7.5rem minmax(12rem, 1.4fr) minmax(11rem, 1.2fr) 6.5rem; font-size: .72rem; }
 }
+
+/* Package page: what the package establishes, and tools picked by hand. */
+.cov-kind { display: block; margin-top: .25rem; font-size: .68rem; color: var(--muted); }
+.cov-count { font-size: .8rem; font-weight: 600; margin: 1rem 0 .5rem; }
+.cov-outside { margin: .3rem 0 0; font-size: .72rem; color: var(--muted); }
+.cov-table td .cell-list { margin: 0; }
+details.cov-rule { margin-top: .8rem; }
+details.cov-rule .worked-body { padding: .6rem .6rem .1rem; }
+.tool-picker { margin: 0 0 1.8rem; }
+.tool-picker .btn { margin-top: .7rem; }

@@ -91,7 +91,7 @@ STANCES = ["cooperate", "circumvent", "undermine"]
 TOOL_KEYWORDS = {"ledger": ["ledger"], "inspections": ["inspection"], "evaluations": ["evaluation"],
                  "bandwidth": ["interconnect", "bandwidth"], "metering": ["metering"]}
 # Top-level fields of data/interventions.js (anything else is left over from an older version).
-DATA_KEYS = ["siteTitle", "introduction", "summary", "proposals", "ranking", "rules", "toolsIntro", "builder", "interventions"]
+DATA_KEYS = ["siteTitle", "introduction", "summary", "proposals", "ranking", "rules", "toolsIntro", "builder", "objectives", "interventions"]
 # Section titles in data/method.js.
 TITLE_KEYS = ["summary", "proposals", "ranking", "tools", "builder", "appendix", "howWeScore", "glossary"]
 # The four routes to more capable AI (Agenda section 3.2), as the "routes" field of each tool names them,
@@ -99,7 +99,7 @@ TITLE_KEYS = ["summary", "proposals", "ranking", "tools", "builder", "appendix",
 ROUTES = ["compute", "algorithms", "postTraining", "elicitation"]
 ROUTE_VALUES = ["yes", "partly", "no"]
 # The rules table (section 5): rule, what it means, tools to directly verify, complementary tools.
-RULES_HEADER = ["Rule", "What it means", "Proposals that impose it", "Tools to directly verify", "Complementary tools"]
+RULES_HEADER = ["Rule", "What it means", "Proposals that impose it", "Tools that establish part of it", "Tools that only add evidence"]
 # The proposals table (section 4): each cell item is "rule → verification named" or "rule → ?"
 # (nothing named), and an item ending in ":" is a group label ("Part 1:").
 SAYS_HEADER = ["Proposal", "Rules it would impose → verification it names"]
@@ -111,6 +111,10 @@ INVASIVENESS_TITLE = "Invasiveness differences between proposals"
 SAYS_TITLE = "What each proposal says and leaves unsaid"
 RULES_TITLE = "Summary: verification tools implied by the most popular pacing rules"
 RELIES_TITLE = "Summary: verification tools most core across proposals"
+# What must be established to verify each rule (section 6): one table per rule.
+OBJECTIVES_TITLE = "What must be established to verify each rule"
+OBJECTIVES_HEADER = ["What must be established", "Kind", "Established by", "Supported by", "What stays open"]
+OBJECTIVE_KINDS = ["Inventory", "Declared activity", "Compliance", "Completeness at declared sites", "Completeness elsewhere"]
 # Wording the site must not show, and what to leave out of the mappings when comparing
 # (both read from tools/local_settings.json).
 FORBIDDEN = []
@@ -309,6 +313,8 @@ def parse_website(path):
         elif h2.startswith("5."):
             web["tools_intro"] = [p for p in paras if not p.startswith("**")]
             web["tool_descriptions"] = paras
+        elif h2.startswith("6.") and h3 == OBJECTIVES_TITLE:
+            web["objectives"] = parse_objectives(blocks)
         elif h2.startswith("6."):
             web["builder"] = parse_builder(blocks)
         elif h2 == "Intervention pages" and h3:
@@ -323,6 +329,33 @@ def parse_website(path):
                     terms.append((m.group(1), m.group(2)))
             web["glossary"] = terms
     return web
+
+
+def parse_objectives(blocks):
+    """Section 6, objectives: the paragraphs, then one "#### Rule name" line and one table per rule."""
+    intro, rules, name = [], [], None
+    for kind, value in blocks:
+        if kind == "p" and value.startswith("#### "):
+            name = value[5:].strip()
+        elif kind == "p":
+            intro.append(value)
+        elif kind == "table" and name:
+            rules.append({"name": name, "header": value[0], "rows": value[1:]})
+            name = None
+    return {"intro": intro, "rules": rules}
+
+
+def tools_in_cell(cell, names):
+    """Tool names in a cell of the objectives table: "Name (note); Name". None if an item names no tool."""
+    if cell == "\u2014":
+        return []
+    found = []
+    for item in cell.split("; "):
+        match = [n for n in names if item == n or (item.startswith(n + " (") and item.endswith(")"))]
+        if len(match) != 1:
+            return None
+        found.append(match[0])
+    return found
 
 
 def parse_builder(blocks):
@@ -701,6 +734,49 @@ def check_structure(data, method, glossary):
             for dup in {n for n in listed if listed.count(n) > 1}:
                 error("data.rules.rows (%r): %r appears in both tool columns" % (r[0], dup))
 
+    # What must be established to verify each rule: one table per rule, tools named by name,
+    # and the two tool columns of the rules table agree with it.
+    ob = data.get("objectives")
+    if present("data.objectives", ob, dict):
+        present("data.objectives.title", ob.get("title"))
+        present("data.objectives.intro", ob.get("intro"), list)
+        if ob.get("header") != OBJECTIVES_HEADER:
+            error("data.objectives.header should be %r" % OBJECTIVES_HEADER)
+        tool_names = [iv.get("name") for iv in items]
+        rule_items = (data.get("rules") or {}).get("items", [])
+        rule_ids = [r.get("id") for r in rule_items]
+        listed_rules = [r.get("rule") for r in ob.get("rules", [])]
+        if listed_rules != rule_ids:
+            error("data.objectives.rules should list every rule once, in the order of data.rules.items; found %r" % listed_rules)
+        implied = {}
+        for entry in ob.get("rules", []):
+            establishes, supports = [], []
+            if not entry.get("rows"):
+                error("data.objectives (%r): no rows" % entry.get("rule"))
+            for row in entry.get("rows", []):
+                if len(row) != len(OBJECTIVES_HEADER):
+                    error("data.objectives (%r): a row should have %d cells: %r" % (entry.get("rule"), len(OBJECTIVES_HEADER), row[:1]))
+                    continue
+                if row[1] not in OBJECTIVE_KINDS:
+                    error("data.objectives (%r): unknown kind %r" % (entry.get("rule"), row[1]))
+                for col, bucket in ((2, establishes), (3, supports)):
+                    found = tools_in_cell(row[col], tool_names)
+                    if found is None:
+                        error("data.objectives (%r): %r should name tools by their exact names, each with an optional note in brackets, separated by '; '" % (entry.get("rule"), row[col]))
+                    else:
+                        bucket.extend(found)
+            implied[entry.get("rule")] = (
+                [n for n in tool_names if n in establishes],
+                [n for n in tool_names if n in supports and n not in establishes])
+        for rule, row in zip(rule_items, (data.get("rules") or {}).get("rows", [])):
+            want = implied.get(rule.get("id"))
+            if want is None or len(row) < 5:
+                continue
+            got = tuple([n for n in tool_names if n in row[col].split("; ")] for col in (3, 4))
+            if got != want:
+                error("data.rules.rows (%r): the tool columns should follow the objectives: establish %r, only add evidence %r; found %r and %r"
+                      % (row[0], want[0], want[1], got[0], got[1]))
+
     # No circular dependencies.
     by_id = {iv.get("id"): iv for iv in items}
 
@@ -790,6 +866,17 @@ def check_site_text(data, method, glossary, web):
     eq("package section: line before the list", bd.get("supportingLead"), wb["supportingLead"])
     eq("package section: supporting measures list", bd.get("supporting"), wb["supporting"])
     eq("package section: closing paragraph(s)", bd.get("closing"), wb["closing"])
+    ob, wo = data.get("objectives", {}), web.get("objectives")
+    if not wo:
+        error("Website text.md: section 6 has no '%s' subsection" % OBJECTIVES_TITLE)
+    else:
+        eq("objectives: title", ob.get("title"), OBJECTIVES_TITLE)
+        eq("objectives: paragraphs", ob.get("intro"), wo["intro"])
+        name_by_id = {r.get("id"): r.get("name") for r in data.get("rules", {}).get("items", [])}
+        eq("objectives: the rules, in order", [name_by_id.get(e.get("rule")) for e in ob.get("rules", [])], [r["name"] for r in wo["rules"]])
+        for entry, source in zip(ob.get("rules", []), wo["rules"]):
+            eq("objectives (%s): table header" % source["name"], ob.get("header"), source["header"])
+            eq("objectives (%s): table rows" % source["name"], entry.get("rows"), source["rows"])
 
     # Reasons for dependencies: the sentence after each bullet's bold lead-in in section 7.
     expected_reasons = dependency_reasons(wb["supporting"])

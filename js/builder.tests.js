@@ -343,20 +343,26 @@
       B.normaliseChoices({ rule: "release-gating" }, METHOD).rule === "release-gating" && B.normaliseChoices({}, METHOD).rule === "any");
 
     var r = B.buildPackage(DATA, METHOD, { rule: "release-gating" });
-    check("(k) release gating: only evaluations bear on it, so the package is evaluations alone", ids(r.layers).join(",") === "evaluations", ids(r.layers).join(","));
-    check("(k) release gating: the other four are excluded for the rule",
-      r.excluded.length === 4 && r.excluded.every(function (ex) { return ex.reason === "rule"; }), JSON.stringify(r.excluded.map(function (ex) { return ex.id + ":" + ex.reason; })));
+    check("(k) release gating: evaluations establish part of it and are included whatever their fit; the ledger and metering add evidence",
+      ids(r.layers).join(",") === "ledger,evaluations,metering" && !r.rows.filter(function (row) { return row.id === "evaluations"; })[0].meetsThreshold, ids(r.layers).join(","));
+    check("(k) release gating: the two tools with no bearing are excluded for the rule",
+      r.excluded.length === 2 && r.excluded.every(function (ex) { return ex.reason === "rule"; }), JSON.stringify(r.excluded.map(function (ex) { return ex.id + ":" + ex.reason; })));
     var text = B.explain(r, DATA, METHOD);
     check("(k) release gating: the explanation names the rule and the tool that verifies it",
-      /release gating/.test(text.rule) && /independent capability evaluation can establish compliance on its own/.test(text.rule), text.rule);
+      /release gating/.test(text.rule) && /independent capability evaluation establishes part of what must be shown/.test(text.rule), text.rule);
     check("(k) release gating: a note says why each excluded tool is left out",
-      text.notes.filter(function (n) { return /no bearing on the chosen rule/.test(n); }).length === 4, text.notes.join(" | "));
+      text.notes.filter(function (n) { return /no bearing on the chosen rule/.test(n); }).length === 2, text.notes.join(" | "));
     check("(k) release gating: every route is reached (evaluations reach all four)",
       r.blindSpots.missedRoutes.length === 0 && /Every route/.test(text.blindSpots[0]), text.blindSpots[0]);
 
     var low = B.buildPackage(DATA, METHOD, { rule: "limits-on-ai-improving-ai", maxInvasiveness: "low" });
-    check("(k) limits on AI improving AI + low limit: no package (only evaluations bear, and they are Heavy)",
-      low.noneWithinLimit && /No tool that bears on the rule/.test(B.explain(low, DATA, METHOD).why[0]), B.explain(low, DATA, METHOD).why[0]);
+    check("(k) limits on AI improving AI + low limit: metering alone, which establishes nothing",
+      ids(low.layers).join(",") === "metering" && low.coverage.established === 0 && low.coverage.total === 4, ids(low.layers).join(",") + " " + JSON.stringify(low.coverage && low.coverage.established));
+    var heavy = clone(DATA);
+    heavy.interventions.forEach(function (iv) { iv.scores.invasiveness.score = 5; });
+    var none = B.buildPackage(heavy, METHOD, { rule: "release-gating", maxInvasiveness: "low" });
+    check("(k) synthetic: when every tool that bears on the rule is above the limit, there is no package",
+      none.noneWithinLimit && none.coverage === null && /No tool that bears on the rule/.test(B.explain(none, heavy, METHOD).why[0]), B.explain(none, heavy, METHOD).why[0]);
 
     var unknown = B.buildPackage(DATA, METHOD, { rule: "no-such-rule" });
     check("(k) an unknown rule id falls back to 'any'", unknown.choices.rule === "any" && ids(unknown.layers).join(",") === "ledger,metering,inspections,bandwidth", ids(unknown.layers).join(","));
@@ -381,6 +387,66 @@
       pt.workarounds.some(function (g) { return /trailing/i.test(g.actor) && g.tools.length === 4 && g.tools.every(function (w) { return w.note; }); }),
       JSON.stringify(pt.workarounds.map(function (g) { return g.actor + ":" + g.tools.length; })));
     check("(k) the plain-text copy lists who would work around it", /Who would work around it:/.test(plain) && /trailing state, Chip production ledger/.test(plain), plain.slice(-300));
+  })();
+
+  // (l) Objectives: what a package establishes; a proposal to verify; tools chosen by hand.
+  (function () {
+    var cell = B.toolsInCell("Chip production ledger (if every new chip is registered when it is made); Cloud workload metering", DATA);
+    check("(l) a cell of the objectives table gives tools and their notes",
+      cell.length === 2 && cell[0].id === "ledger" && /registered/.test(cell[0].note) && cell[1].id === "metering" && cell[1].note === "", JSON.stringify(cell));
+    check("(l) every rule has objectives, each row with five cells",
+      DATA.rules.items.every(function (r) { var rows = B.objectivesFor(DATA, r.id); return rows.length > 0 && rows.every(function (row) { return row.length === 5; }); }));
+
+    var cells = B.ruleCells(DATA);
+    var agrees = DATA.rules.items.every(function (r) {
+      return DATA.interventions.every(function (iv) {
+        var rows = B.objectivesFor(DATA, r.id);
+        var est = rows.some(function (row) { return B.toolsInCell(row[2], DATA).some(function (t) { return t.id === iv.id; }); });
+        var sup = rows.some(function (row) { return B.toolsInCell(row[3], DATA).some(function (t) { return t.id === iv.id; }); });
+        return cells[r.id][iv.id] === (est ? "Verifies" : sup ? "Helps" : "\u2014");
+      });
+    });
+    check("(l) the rules table's tool columns follow the objectives", agrees);
+
+    var all = DATA.interventions.map(function (iv) { return iv.id; });
+    var pause = B.coverage(DATA, ["training-pause"], all);
+    check("(l) training pause, every tool: three of five established; both kinds of completeness stay open",
+      pause.established === 3 && pause.total === 5 && pause.openKinds.join("|") === "Completeness at declared sites|Completeness elsewhere", pause.established + "/" + pause.total + " " + pause.openKinds.join("|"));
+    var gate = B.coverage(DATA, ["release-gating"], ["evaluations"]);
+    check("(l) release gating, evaluations alone: one of four established, and the tools that would add evidence are listed",
+      gate.established === 1 && gate.total === 4 && gate.rules[0].objectives[0].status === "open" && gate.rules[0].objectives[0].couldSupport.length === 2, JSON.stringify(gate.rules[0].objectives[0]));
+    var bare = B.coverage(DATA, ["compute-cap"], ["inspections"]);
+    check("(l) compute cap, inspections alone: nothing established, the inventory only supported",
+      bare.established === 0 && bare.rules[0].objectives[0].status === "supported" && bare.rules[0].objectives[0].couldEstablish[0].id === "ledger", JSON.stringify(bare.rules[0].objectives[0]));
+
+    var proposals = B.proposalList(DATA);
+    check("(l) the proposals are read from the rules table, in the order of the ranking table",
+      proposals.map(function (p) { return p.name; }).join("|") === DATA.ranking.header.slice(1).join("|") && proposals[0].rules.join(",") === "compute-cap,approved-training",
+      JSON.stringify(proposals.map(function (p) { return p.id + ":" + p.rules.join("+"); })));
+    var miri = B.buildPackage(DATA, METHOD, { proposal: proposals[0].id, rule: "release-gating" });
+    check("(l) a proposal to verify: its rules are the scope, and it takes precedence over a rule",
+      miri.choices.rule === "any" && miri.scope.ruleIds.join(",") === "compute-cap,approved-training" && miri.coverage.rules.length === 2, JSON.stringify(miri.scope.ruleIds));
+    check("(l) a proposal to verify: every tool that establishes part of one of its rules is in the package",
+      miri.rows.filter(function (r) { return r.establishes && r.feasible; }).every(function (r) { return ids(miri.layers).indexOf(r.id) !== -1; }), ids(miri.layers).join(","));
+    check("(l) a proposal to verify: the explanation names the proposal and its rules",
+      /For the proposal to verify \(MIRI agreement\), which imposes compute cap and approved training/.test(B.explain(miri, DATA, METHOD).rule), B.explain(miri, DATA, METHOD).rule);
+    check("(l) an unknown proposal id falls back to 'any'", B.buildPackage(DATA, METHOD, { proposal: "no-such-proposal" }).choices.proposal === "any");
+    var open = B.buildPackage(DATA, METHOD, {});
+    check("(l) nothing chosen to verify: coverage is reported for every rule", open.coverage.rules.length === DATA.rules.items.length && !open.scope.filter);
+
+    var hand = B.buildPackage(DATA, METHOD, { tools: ["bandwidth", "nonsense"], maxInvasiveness: "low", rule: "release-gating" });
+    check("(l) tools chosen by hand replace the selection rules; supporting measures are still added",
+      hand.manual && ids(hand.layers).join(",") === "ledger,inspections,bandwidth" && layer(hand, "bandwidth").role === "chosen" && layer(hand, "ledger").role === "supporting", ids(hand.layers).join(","));
+    var handText = B.explain(hand, DATA, METHOD);
+    check("(l) tools chosen by hand: the explanation says so and names the supporting measures",
+      /chosen by hand/.test(handText.priorities) && handText.why.length === 2 && handText.givesUp === "" && handText.notes.length === 0, handText.priorities + " " + handText.why.join(" "));
+    check("(l) tools chosen by hand: coverage is still for what was asked to be verified",
+      hand.coverage.rules.length === 1 && hand.coverage.rules[0].id === "release-gating" && hand.coverage.established === 0, JSON.stringify(hand.coverage.established));
+    check("(l) an empty list of tools is not a choice by hand", !B.buildPackage(DATA, METHOD, { tools: [] }).manual);
+    var plain = B.asText(miri, DATA, METHOD);
+    check("(l) the plain-text copy names the proposal and lists what the package establishes",
+      /Proposal to verify: MIRI agreement \(rules: Compute cap, Approved training\)/.test(plain) && /What this package establishes:/.test(plain) && /- Established: /.test(plain) && /Stays open: /.test(plain), plain.slice(0, 200));
+    check("(l) the plain-text copy of a package chosen by hand says so", /Tools chosen by hand\./.test(B.asText(hand, DATA, METHOD)));
   })();
 
   // ---------- report ----------
