@@ -7,6 +7,8 @@
 //               kind "benefit": 5 is best. kind "cost": 5 is heaviest.
 //   words       the word shown next to a meter, by score 1 to 5.
 //   colours     blue dots (benefit), brown squares (cost), hollow marks (empty).
+//   captions    the numbers of the main page's tables and figure ("Table 1" …), shown before
+//               their titles.
 //   routes      the names of the four routes to more capable AI, used by the package
 //               builder's blind-spot list (each tool's "routes" field says which it reaches).
 //   builder     the numbers used by the package builder (js/builder.js). Changing them
@@ -47,7 +49,8 @@ window.PACING_METHOD = {
     "whatEachSays": "What each proposal says, and leaves unsaid",
     "onThisScale": "On this scale",
     "policyQuestions": "Three practical policy questions",
-    "reliesOn": "How much each proposal relies on each tool"
+    "reliesOn": "How much each proposal relies on each tool",
+    "rulesTable": "Which tools verify each rule"
   },
   "howWeScore": {
     "intro": "We score each tool on six criteria, shown on five-point meters (dots for what a tool achieves, squares for what it costs). A verification tool does not itself slow AI development; what matters is whether the rule it lets us check would slow it if fully respected. \"Relevance to pacing\" therefore asks how many routes to more capable AI the verified rule would close. We distinguish four routes: more computing power for training, better algorithms, more training after the main run, and better ways of drawing out what a model can already do.",
@@ -91,8 +94,7 @@ window.PACING_METHOD = {
       ]
     },
     "expected": "**Expected behaviours.** For four actors (AI labs, chip and cloud firms, a leading state, a trailing state), we state whether we expect them to *cooperate*, *circumvent* (comply on paper while evading in practice) or *undermine* (work to weaken the rule).",
-    "closing": "All scores reflect our judgement, based on the sources listed on each tool's page.",
-    "otherClassifications": "**Other classifications.** In the table of how much each proposal relies on each tool, tools are ranked by a weighted count (Core = 1, Partial = 0.5, Option = 0.2), with ties going to the tool with more Core entries. The rules table, each proposal's position on the chart and the routes to more capable AI that each tool reaches are our reading of the proposals and of the tool pages."
+    "classifications": "**Our classifications.** In the table of how much each proposal relies on each tool, tools are ranked by a weighted count (Core = 1, Partial = 0.5, Option = 0.2), with ties going to the tool with more Core entries. The scores, the rules table, each proposal's position on the chart and the routes to more capable AI that each tool reaches are our reading of the proposals and of the sources listed on each tool's page."
   },
   "criteria": [
     {
@@ -203,5 +205,11 @@ window.PACING_METHOD = {
     "algorithms": "better algorithms",
     "postTraining": "more training after the main run",
     "elicitation": "better ways of drawing out what a model can already do"
+  },
+  "captions": {
+    "proposalsTable": "Table 1",
+    "ranking": "Table 2",
+    "rules": "Table 3",
+    "map": "Figure 1"
   }
 };

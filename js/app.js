@@ -367,6 +367,12 @@
   }
 
   // "Where the proposals sit": a 3 x 3 grid, one cell per combination of the two axes.
+  // A caption: the table or figure number, then its title.
+  function caption(key, title, tag) {
+    var num = (METHOD.captions || {})[key];
+    return h(tag || "h3", { class: "caption" }, num ? [h("span", { class: "caption-number" }, num), " \u00b7 ", title] : title);
+  }
+
   function renderMap(ctx) {
     var mp = DATA.proposals.map;
     var cells = [];
@@ -385,7 +391,7 @@
       h("div", { class: "map-x-label" }, mp.slowAxis.label)
     ]);
     return h("div", { class: "map-block", id: "where-they-sit" }, [
-      h("h3", null, L.whereTheySit),
+      caption("map", L.whereTheySit),
       para(mp.paragraphs[0], ctx),
       grid,
       mp.paragraphs.slice(1).map(function (ptext) { return para(ptext, ctx); })
@@ -406,6 +412,7 @@
     var ru = DATA.rules;
     var s = h("section", { id: "rules", "aria-labelledby": "rules-title" }, [sectionHead("rules", T.rules)]);
     s.appendChild(para(ru.intro, ctx));
+    s.appendChild(caption("rules", L.rulesTable, "p"));
     s.appendChild(table(ru.header, ru.rows.map(function (row) {
       return [h("span", { class: "rule-name", id: "rule-" + ru.items[ru.rows.indexOf(row)].id }, row[0]), rich(row[1], ctx), toolList(row[2]), toolList(row[3])];
     }), "rules-table", true, T.rules));
@@ -458,14 +465,14 @@
     // What each proposal says, and leaves unsaid.
     var sm = rk.summary;
     s.appendChild(h("div", { class: "summary-block", id: "what-each-says" }, [
-      h("h3", null, L.whatEachSays),
-      para(sm.intro, ctx),
+      caption("proposalsTable", L.whatEachSays),
+      sm.intro ? para(sm.intro, ctx) : null,
       table(sm.header, sm.rows.map(function (row) {
         return row.map(function (cell, i) { return i === 0 ? cell : cellList(cell, ctx); });
       }), "summary-table", true, L.whatEachSays)
     ]));
     // How much each proposal relies on each tool.
-    var relies = h("div", { class: "relies-block", id: "relies-on" }, [h("h3", null, L.reliesOn), para(rk.intro, ctx)]);
+    var relies = h("div", { class: "relies-block", id: "relies-on" }, [caption("ranking", L.reliesOn), rk.intro ? para(rk.intro, ctx) : null]);
     relies.appendChild(table(rk.header, rk.rows.map(function (row) {
       return row.map(function (cell, i) {
         if (i === 1) { var iv = byName[cell]; return iv ? h("a", { href: toolHref(iv.id) }, cell) : cell; }
@@ -504,7 +511,7 @@
       h("summary", null, [T.howWeScore, h("span", { class: "disclosure-icon", "aria-hidden": "true" })]),
       h("div", { class: "reference-body" }, [
         para(how.intro, ctx), table(how.table.header, how.table.rows, "score-key", true, T.howWeScore),
-        para(how.expected, ctx), para(how.closing, ctx), para(how.otherClassifications, ctx)
+        para(how.expected, ctx), para(how.classifications, ctx)
       ])
     ]));
     var sorted = GLOSSARY.slice().sort(function (a, b) { return a.term.toLowerCase() < b.term.toLowerCase() ? -1 : 1; });

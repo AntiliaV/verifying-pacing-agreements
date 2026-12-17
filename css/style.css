@@ -665,3 +665,8 @@ button.term:hover, button.term[aria-expanded="true"] { background: #dfeada; }
 @media (max-width: 1000px) and (min-width: 761px) {
   .card, .card:last-child { display: grid; }
 }
+
+/* Captions: "Table 1 · Title". */
+.caption { font-weight: 650; }
+p.caption { margin: 1.4rem 0 .6rem; font-size: .92rem; color: var(--ink); }
+.caption-number { color: var(--link); }

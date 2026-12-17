@@ -291,9 +291,9 @@ def parse_website(path):
         elif h2.startswith("3.") and h3 == "Where the proposals sit":
             web["map"] = paras
         elif h2.startswith("4.") and h3 == SAYS_TITLE:
-            web.setdefault("ranking", {}).update({"summary_intro": paras[0], "summary": [b[1] for b in blocks if b[0] == "table"][0]})
+            web.setdefault("ranking", {}).update({"summary_intro": paras[0] if paras else None, "summary": [b[1] for b in blocks if b[0] == "table"][0]})
         elif h2.startswith("4.") and h3 == RELIES_TITLE:
-            web.setdefault("ranking", {}).update({"intro": paras[0], "table": [b[1] for b in blocks if b[0] == "table"][0], "legend": paras[1]})
+            web.setdefault("ranking", {}).update({"intro": paras[0] if len(paras) > 1 else None, "table": [b[1] for b in blocks if b[0] == "table"][0], "legend": paras[-1]})
         elif h2.startswith("5."):
             web["rules"] = {"intro": paras[0], "table": [b[1] for b in blocks if b[0] == "table"][0], "closing": paras[1]}
         elif h2.startswith("6."):
@@ -573,7 +573,6 @@ def check_structure(data, method, glossary):
                         error("data.proposals.map.points (%r).%s: must be 1, 2 or 3" % ((pt or {}).get("name"), key))
     sm = data.get("ranking", {}).get("summary")
     if present("data.ranking.summary", sm, dict):
-        present("data.ranking.summary.intro", sm.get("intro"))
         present("data.ranking.summary.header", sm.get("header"), list)
         present("data.ranking.summary.rows", sm.get("rows"), list)
     ru = data.get("rules")
@@ -741,12 +740,12 @@ def check_site_text(data, method, glossary, web):
     eq("proposals: the map places every proposal, in order", point_names, proposal_names)
 
     rk = data.get("ranking", {})
-    eq("ranking: intro", rk.get("intro"), web["ranking"]["intro"])
+    eq("ranking: paragraph before the table (none expected)", rk.get("intro"), web["ranking"]["intro"])
     eq("ranking: table header", rk.get("header"), web["ranking"]["table"][0])
     eq("ranking: table rows", rk.get("rows"), web["ranking"]["table"][1:])
     eq("ranking: legend", rk.get("legend"), web["ranking"]["legend"])
     sm = rk.get("summary", {})
-    eq("ranking: paragraph before the proposals table", sm.get("intro"), web["ranking"]["summary_intro"])
+    eq("ranking: paragraph before the proposals table (none expected)", sm.get("intro"), web["ranking"]["summary_intro"])
     eq("ranking: proposals table header", sm.get("header"), web["ranking"]["summary"][0])
     eq("ranking: proposals table rows", sm.get("rows"), web["ranking"]["summary"][1:])
 
@@ -823,15 +822,14 @@ def check_site_text(data, method, glossary, web):
     blocks = web.get("how_we_score", {}).get("blocks", [])
     paras = [b[1] for b in blocks if b[0] == "p"]
     tables = [b[1] for b in blocks if b[0] == "table"]
-    if len(paras) != 4 or len(tables) != 1:
-        error("Website text.md: 'How we score' should hold four paragraphs and one table; found %d and %d" % (len(paras), len(tables)))
+    if len(paras) != 3 or len(tables) != 1:
+        error("Website text.md: 'How we score' should hold three paragraphs and one table; found %d and %d" % (len(paras), len(tables)))
     else:
         eq("how we score: first paragraph", how.get("intro"), paras[0])
         eq("how we score: table header", how.get("table", {}).get("header"), tables[0][0])
         eq("how we score: table rows", how.get("table", {}).get("rows"), tables[0][1:])
         eq("how we score: expected behaviours", how.get("expected"), paras[1])
-        eq("how we score: closing line", how.get("closing"), paras[2])
-        eq("how we score: other classifications", how.get("otherClassifications"), paras[3])
+        eq("how we score: our classifications", how.get("classifications"), paras[2])
         labels = [c.get("label") for c in method.get("criteria", [])]
         eq("how we score: the 'Shown as' column names the six criteria, in order", [r[0] for r in tables[0][1:]], labels)
 
@@ -860,7 +858,7 @@ def check_glossary(glossary, web):
     corpus = " ".join(
         [web["site_title"]] + web["introduction"] + web["summary"]["paragraphs"] + web["summary"]["doors"]
         + [web["proposals"]["intro"]] + [flatten_text(g) for g in web["proposals"]["items"]] + web["map"]
-        + [web["ranking"]["intro"], web["ranking"]["legend"], web["ranking"]["summary_intro"]] + [" ".join(r) for r in web["ranking"]["summary"]]
+        + [x for x in (web["ranking"]["intro"], web["ranking"]["legend"], web["ranking"]["summary_intro"]) if x] + [" ".join(r) for r in web["ranking"]["summary"]]
         + [web["rules"]["intro"], web["rules"]["closing"]] + [" ".join(r) for r in web["rules"]["table"]]
         + web["tool_descriptions"] + web["tools_intro"]
         + web["builder"]["intro"] + [web["builder"]["supportingLead"]] + web["builder"]["supporting"] + web["builder"]["closing"]

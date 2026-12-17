@@ -43,6 +43,8 @@ The package builder uses the scores only through the rules written at the top of
 
 ## How to change the text or a score
 
+A design and writing guide is kept with the drafting files, outside this repository. Read it before changing the pages: it records the layout and wording rules (no hard-coded counts, captions, flat boxes, one legend entry per line, and so on) and why.
+
 1. Change the drafting file first (`Website text.md`, or the tool's background mapping for a score, stance or justification).
 2. Copy the change into the matching place in `data/interventions.js` (or `data/method.js` for the appendix, `data/glossary.js` for glossary terms). The data files are plain JSON after `window.… =`, so keep the quotes and commas intact. Text may use `**bold**`, `*italic*` and `[text](url)` links. Links open in a new tab and load nothing until they are clicked.
 3. Run the validator and the self-checks (below).

@@ -27,11 +27,11 @@ window.PACING_DATA = {
     "This note compares verification tools: chip production ledgers, physical chip inspections, independent capability evaluations, interconnect bandwidth caps and cloud workload metering. It examines what each can establish, how that evidence could support pacing, and what compliance would require from governments, AI developers and infrastructure providers. Recent pacing proposals provide reference points for the comparison.",
     "The central finding is that a credible regime would need complementary tools. A ledger records where chips should be; inspections check those declarations; metering and network controls provide evidence about, or place limits on, their use; evaluations test selected model capabilities. None establishes, by itself, that frontier capability development has stopped.",
     "The design challenge is therefore to obtain enough assurance about a specified restriction while limiting unnecessary disclosure, disruption and external control. More access can improve assurance, but it can also make an agreement harder to negotiate and sustain. Better technical design and governance may reduce both problems.",
-    "This is a comparison of verification options, rather than an assessment of whether any particular pause is justified. It develops one part of the research agenda in [*Pacing the Frontier*](https://pacing.tech/): understanding how verification requirements and the responses they induce affect the prospects for coordinated restraint."
+    "This note develops one part of the research agenda in [*Pacing the Frontier*](https://pacing.tech/): understanding how verification requirements and the responses they induce affect the prospects for coordinated restraint."
   ],
   "summary": {
     "paragraphs": [
-      "Any credible, substantive and sustained agreement to pace frontier AI development must be accompanied by solid verification mechanisms, irrespective of the specific pacing policy adopted. This site compares tools for verifying such agreement, and what each verification tool would ask of governments, AI developers and infrastructure providers.",
+      "Any credible, substantive and sustained agreement to pace frontier AI development must be accompanied by solid verification mechanisms, irrespective of the specific pacing policy adopted. This site compares tools for verifying such an agreement, and what each verification tool would ask of governments, AI developers and infrastructure providers.",
       "The site addresses three practical policy questions:"
     ],
     "doors": [
@@ -162,7 +162,7 @@ window.PACING_DATA = {
   },
   "ranking": {
     "summary": {
-      "intro": "For each proposal: the rules it would impose, the verification it names, and what it leaves to be worked out.",
+      "intro": null,
       "header": [
         "Proposal",
         "Rules it would impose",
@@ -202,7 +202,7 @@ window.PACING_DATA = {
         ]
       ]
     },
-    "intro": "The table below shows how much each proposal relies on each tool.",
+    "intro": null,
     "header": [
       "Rank",
       "Tool",
@@ -347,7 +347,7 @@ window.PACING_DATA = {
   "builder": {
     "intro": [
       "The package explorer uses the assessments in this note to illustrate how different priorities change the selection of tools. A rule to verify, up to three priorities and a preferred limit on invasiveness can be selected; tools that have no bearing on the chosen rule are left out. The explanation shows which tools meet the scoring rule, which are added as supporting measures, and what trade-offs follow. It also lists what the package asks of AI labs and of government, and its blind spots: the routes to more capable AI that no tool in it reaches, and the actors expected to work around it.",
-      "The result is a starting point for discussion. It does not estimate the combined probability of detecting violations, the total cost of a regime or the likelihood that states would accept it. Several tools may share the same blind spot, and a package can require more access than any headline mechanism suggests."
+      "A package does not estimate the combined probability of detecting violations, the total cost of a regime or the likelihood that states would accept it."
     ],
     "supportingLead": "Supporting measures in the configuration assessed here:",
     "supporting": [
