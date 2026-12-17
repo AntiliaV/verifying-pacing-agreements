@@ -28,9 +28,10 @@ What it checks
       data/glossary.js that comes from "Website text.md" is identical to it. That covers
       the introduction above the tool boxes (section 5), the package section (section 7:
       its paragraphs, the line before the list of supporting measures, that list and the
-      closing paragraph), the "Start here" block (section 2), the second table of section 4
-      (what each proposal says), the "Where the proposals sit" paragraphs, the rules section
-      (section 5: its paragraphs, the list of rules, the rules-by-tools table and its legend),
+      closing paragraph), the executive summary (section 2: its paragraphs and the three
+      questions), both tables of section 4 (what each proposal says; how much each relies on
+      each tool), the "Where the proposals sit" paragraph, the rules section (section 5: its
+      paragraphs and the rules table),
       the one-line reason for each dependency (dependsOnWhy: the second
       sentence of the matching bullet in section 7's "Supporting measures" list) and every
       glossary definition. Exempt:
@@ -90,15 +91,18 @@ STANCES = ["cooperate", "circumvent", "undermine"]
 TOOL_KEYWORDS = {"ledger": ["ledger"], "inspections": ["inspection"], "evaluations": ["evaluation"],
                  "bandwidth": ["interconnect", "bandwidth"], "metering": ["metering"]}
 # Top-level fields of data/interventions.js (anything else is left over from an older version).
-DATA_KEYS = ["siteTitle", "introduction", "start", "proposals", "ranking", "rules", "toolsIntro", "builder", "interventions"]
+DATA_KEYS = ["siteTitle", "introduction", "summary", "proposals", "ranking", "rules", "toolsIntro", "builder", "interventions"]
 # Section titles in data/method.js.
-TITLE_KEYS = ["start", "proposals", "ranking", "rules", "tools", "builder", "appendix", "howWeScore", "glossary"]
+TITLE_KEYS = ["summary", "proposals", "ranking", "rules", "tools", "builder", "appendix", "howWeScore", "glossary"]
 # The four routes to more capable AI (Agenda section 3.2), as the "routes" field of each tool names them,
 # and the values it may hold.
 ROUTES = ["compute", "algorithms", "postTraining", "elicitation"]
 ROUTE_VALUES = ["yes", "partly", "no"]
-# Cells of the rules-by-tools table (section 5).
-RULE_CELLS = ["Verifies", "Helps", "\u2014"]
+# The rules table (section 5): rule, what it means, tools to directly verify, complementary tools.
+RULES_HEADER = ["Rule", "What it means", "Tools to directly verify", "Complementary tools"]
+# The h3 titles inside section 4.
+SAYS_TITLE = "What each proposal says, and leaves unsaid"
+RELIES_TITLE = "How much each proposal relies on each tool"
 # Wording the site must not show, and what to leave out of the mappings when comparing
 # (both read from tools/local_settings.json).
 FORBIDDEN = []
@@ -281,18 +285,17 @@ def parse_website(path):
         elif h2.startswith("1."):
             web["introduction"] = paras
         elif h2.startswith("2."):
-            web["start"] = {"lead": paras[0], "doors": [b[1] for b in blocks if b[0] == "li"]}
+            web["summary"] = {"paragraphs": paras, "doors": [b[1] for b in blocks if b[0] == "li"]}
         elif h2.startswith("3.") and h3 is None:
             web["proposals"] = parse_proposals(blocks)
         elif h2.startswith("3.") and h3 == "Where the proposals sit":
             web["map"] = paras
-        elif h2.startswith("4."):
-            tables = [b[1] for b in blocks if b[0] == "table"]
-            web["ranking"] = {"intro": paras[0], "table": tables[0], "legend": paras[1],
-                              "summary_intro": paras[2], "summary": tables[1]}
+        elif h2.startswith("4.") and h3 == SAYS_TITLE:
+            web.setdefault("ranking", {}).update({"summary_intro": paras[0], "summary": [b[1] for b in blocks if b[0] == "table"][0]})
+        elif h2.startswith("4.") and h3 == RELIES_TITLE:
+            web.setdefault("ranking", {}).update({"intro": paras[0], "table": [b[1] for b in blocks if b[0] == "table"][0], "legend": paras[1]})
         elif h2.startswith("5."):
-            web["rules"] = {"intro": paras[0], "items": [b[1] for b in blocks if b[0] == "li"],
-                            "table": [b[1] for b in blocks if b[0] == "table"][0], "legend": paras[1], "closing": paras[2]}
+            web["rules"] = {"intro": paras[0], "table": [b[1] for b in blocks if b[0] == "table"][0], "closing": paras[1]}
         elif h2.startswith("6."):
             web["tools_intro"] = [p for p in paras if not p.startswith("**")]
             web["tool_descriptions"] = paras
@@ -545,16 +548,16 @@ def check_structure(data, method, glossary):
     for key in data:
         if key not in DATA_KEYS:
             error("data.%s: not used by the site (left over from an older version?)" % key)
-    st = data.get("start")
-    if present("data.start", st, dict):
-        present("data.start.lead", st.get("lead"))
+    st = data.get("summary")
+    if present("data.summary", st, dict):
+        present("data.summary.paragraphs", st.get("paragraphs"), list)
         doors = st.get("doors")
-        if present("data.start.doors", doors, list):
+        if present("data.summary.doors", doors, list):
             for i, d in enumerate(doors):
-                present("data.start.doors[%d].text" % i, (d or {}).get("text"))
+                present("data.summary.doors[%d].text" % i, (d or {}).get("text"))
                 href = (d or {}).get("href", "")
                 if not isinstance(href, str) or not href.startswith("#"):
-                    error("data.start.doors[%d].href: must point into the main page (start with #), found %r" % (i, href))
+                    error("data.summary.doors[%d].href: must point into the main page (start with #), found %r" % (i, href))
     mp = data.get("proposals", {}).get("map")
     if present("data.proposals.map", mp, dict):
         present("data.proposals.map.paragraphs", mp.get("paragraphs"), list)
@@ -576,7 +579,6 @@ def check_structure(data, method, glossary):
     ru = data.get("rules")
     if present("data.rules", ru, dict):
         present("data.rules.intro", ru.get("intro"))
-        present("data.rules.legend", ru.get("legend"))
         present("data.rules.closing", ru.get("closing"), list)
         rule_items = ru.get("items")
         if present("data.rules.items", rule_items, list):
@@ -586,15 +588,17 @@ def check_structure(data, method, glossary):
             for r in rule_items:
                 for f in ("id", "name", "text"):
                     present("data.rules.items (%r).%s" % ((r or {}).get("name"), f), (r or {}).get(f))
-        present("data.rules.header", ru.get("header"), list)
+        if ru.get("header") != RULES_HEADER:
+            error("data.rules.header: must be %s" % RULES_HEADER)
         rows = ru.get("rows")
         if present("data.rules.rows", rows, list) and isinstance(rule_items, list):
             if [r[0] for r in rows] != [(r or {}).get("name") for r in rule_items]:
                 error("data.rules.rows: the first column must name the rules in the order of data.rules.items")
+            if [r[1] for r in rows] != [(r or {}).get("text") for r in rule_items]:
+                error("data.rules.rows: the second column must repeat the definitions in data.rules.items")
             for r in rows:
-                for cell in r[1:]:
-                    if cell not in RULE_CELLS:
-                        error("data.rules.rows (%r): cell %r is not one of %s" % (r[0], cell, RULE_CELLS))
+                if len(r) != 4:
+                    error("data.rules.rows (%r): expected 4 cells" % r[0])
     bd = data.get("builder")
     if present("data.builder", bd, dict):
         for key in ("intro", "supporting", "closing"):
@@ -660,12 +664,18 @@ def check_structure(data, method, glossary):
                 error("%s.dependsOnWhy: %r is not in dependsOn" % (n, d))
 
     names = [iv.get("name") for iv in items]
-    if isinstance(data.get("rules"), dict) and isinstance(data["rules"].get("header"), list):
-        if data["rules"]["header"][1:] != names:
-            error("data.rules.header: the columns after the first must name the tools in card order: %s" % names)
+    if isinstance(data.get("rules"), dict):
         for r in data["rules"].get("rows", []):
-            if len(r) != len(names) + 1:
-                error("data.rules.rows (%r): expected %d cells" % (r[0], len(names) + 1))
+            if len(r) != 4:
+                continue
+            listed = []
+            for cell in r[2:]:
+                for name in (cell.split("; ") if cell != "\u2014" else []):
+                    if name not in names:
+                        error("data.rules.rows (%r): %r is not a tool name (tools are matched by name)" % (r[0], name))
+                    listed.append(name)
+            for dup in {n for n in listed if listed.count(n) > 1}:
+                error("data.rules.rows (%r): %r appears in both tool columns" % (r[0], dup))
 
     # No circular dependencies.
     by_id = {iv.get("id"): iv for iv in items}
@@ -718,9 +728,9 @@ def check_site_text(data, method, glossary, web):
         m = re.search(r"<title>(.*?)</title>", html, flags=re.S)
         eq("<title> of %s (the site title)" % page, m.group(1).strip() if m else None, web["site_title"])
 
-    st = data.get("start", {})
-    eq("start here: lead paragraph (section 2)", st.get("lead"), web["start"]["lead"])
-    eq("start here: the three doors (section 2)", [d.get("text") for d in st.get("doors", [])], web["start"]["doors"])
+    st = data.get("summary", {})
+    eq("executive summary: paragraphs (section 2)", st.get("paragraphs"), web["summary"]["paragraphs"])
+    eq("executive summary: the three questions (section 2)", [d.get("text") for d in st.get("doors", [])], web["summary"]["doors"])
 
     prop = data.get("proposals", {})
     eq("proposals: intro", prop.get("intro"), web["proposals"]["intro"])
@@ -742,10 +752,8 @@ def check_site_text(data, method, glossary, web):
 
     ru, wr = data.get("rules", {}), web["rules"]
     eq("rules: intro (section 5)", ru.get("intro"), wr["intro"])
-    eq("rules: the list of rules", ["**%s.** %s" % (r.get("name"), r.get("text")) for r in ru.get("items", [])], wr["items"])
     eq("rules: table header", ru.get("header"), wr["table"][0])
     eq("rules: table rows", ru.get("rows"), wr["table"][1:])
-    eq("rules: legend", ru.get("legend"), wr["legend"])
     eq("rules: closing paragraph", ru.get("closing"), [wr["closing"]])
 
     eq("tools section: introduction (section 6)", [data.get("toolsIntro")], web["tools_intro"])
@@ -798,7 +806,7 @@ def check_site_text(data, method, glossary, web):
         wanted[h] = clean
     titles = method.get("sectionTitles", {})
     expect = {
-        "start": next(v for k, v in wanted.items() if k.startswith("2.")),
+        "summary": next(v for k, v in wanted.items() if k.startswith("2.")),
         "proposals": next(v for k, v in wanted.items() if k.startswith("3.")),
         "ranking": next(v for k, v in wanted.items() if k.startswith("4.")),
         "rules": next(v for k, v in wanted.items() if k.startswith("5.")),
@@ -815,14 +823,15 @@ def check_site_text(data, method, glossary, web):
     blocks = web.get("how_we_score", {}).get("blocks", [])
     paras = [b[1] for b in blocks if b[0] == "p"]
     tables = [b[1] for b in blocks if b[0] == "table"]
-    if len(paras) != 3 or len(tables) != 1:
-        error("Website text.md: 'How we score' should hold three paragraphs and one table; found %d and %d" % (len(paras), len(tables)))
+    if len(paras) != 4 or len(tables) != 1:
+        error("Website text.md: 'How we score' should hold four paragraphs and one table; found %d and %d" % (len(paras), len(tables)))
     else:
         eq("how we score: first paragraph", how.get("intro"), paras[0])
         eq("how we score: table header", how.get("table", {}).get("header"), tables[0][0])
         eq("how we score: table rows", how.get("table", {}).get("rows"), tables[0][1:])
         eq("how we score: expected behaviours", how.get("expected"), paras[1])
         eq("how we score: closing line", how.get("closing"), paras[2])
+        eq("how we score: other classifications", how.get("otherClassifications"), paras[3])
         labels = [c.get("label") for c in method.get("criteria", [])]
         eq("how we score: the 'Shown as' column names the six criteria, in order", [r[0] for r in tables[0][1:]], labels)
 
@@ -849,10 +858,10 @@ def check_glossary(glossary, web):
             error("glossary: every entry needs term, match (a list) and definition: %r" % g.get("term"))
     # Which terms appear in the site's text? A term nobody can see is only a warning.
     corpus = " ".join(
-        [web["site_title"]] + web["introduction"] + [web["start"]["lead"]] + web["start"]["doors"]
+        [web["site_title"]] + web["introduction"] + web["summary"]["paragraphs"] + web["summary"]["doors"]
         + [web["proposals"]["intro"]] + [flatten_text(g) for g in web["proposals"]["items"]] + web["map"]
         + [web["ranking"]["intro"], web["ranking"]["legend"], web["ranking"]["summary_intro"]] + [" ".join(r) for r in web["ranking"]["summary"]]
-        + [web["rules"]["intro"], web["rules"]["legend"], web["rules"]["closing"]] + web["rules"]["items"] + [" ".join(r) for r in web["rules"]["table"]]
+        + [web["rules"]["intro"], web["rules"]["closing"]] + [" ".join(r) for r in web["rules"]["table"]]
         + web["tool_descriptions"] + web["tools_intro"]
         + web["builder"]["intro"] + [web["builder"]["supportingLead"]] + web["builder"]["supporting"] + web["builder"]["closing"]
         + [b[1] for b in web["how_we_score"]["blocks"] if b[0] == "p"]

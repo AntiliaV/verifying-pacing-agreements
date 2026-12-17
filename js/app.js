@@ -22,8 +22,8 @@
   var L = METHOD.labels;
   var T = METHOD.sectionTitles;
   var interventions = DATA.interventions;
-  var byId = {};
-  interventions.forEach(function (iv) { byId[iv.id] = iv; });
+  var byId = {}, byName = {};
+  interventions.forEach(function (iv) { byId[iv.id] = iv; byName[iv.name] = iv; });
 
   // Colours come from data/method.js so there is one place to change them.
   Object.keys(METHOD.colours).forEach(function (k) {
@@ -307,7 +307,7 @@
     rules: T.rules, tools: T.tools, builder: T.builder, appendix: T.appendix };
 
   function sectionHead(id, title) {
-    var index = homeOrder.indexOf(id);
+    var index = homeOrder.indexOf(id) + 1;
     return h("div", { class: "section-heading" }, [
       h("span", { class: "section-index", "aria-hidden": "true" }, "0" + index),
       h("h2", { id: id + "-title" }, title)
@@ -348,13 +348,14 @@
     ), document.getElementById("main"));
   }
 
-  // "Start here": one line of purpose and three doors, each a question a visitor might bring.
-  function renderStart(ctx) {
-    var st = DATA.start;
-    return h("section", { class: "start", id: "start", "aria-labelledby": "start-title" }, [
-      h("h2", { id: "start-title", class: "start-title" }, T.start),
-      h("p", { class: "start-lead" }, rich(st.lead, ctx)),
-      h("ul", { class: "doors" }, st.doors.map(function (d) {
+  // Executive summary: a boxed summary under the title, then the three policy questions,
+  // each a full-width door to the section that answers it.
+  function renderSummary(ctx) {
+    var sm = DATA.summary;
+    return h("section", { class: "summary", id: "summary", "aria-labelledby": "summary-title" }, [
+      h("h2", { id: "summary-title", class: "summary-title" }, T.summary),
+      sm.paragraphs.map(function (ptext) { return h("p", { class: "summary-text" }, rich(ptext, ctx)); }),
+      h("ul", { class: "doors" }, sm.doors.map(function (d) {
         var m = /^\*\*(.+?)\*\*\s*(.*)$/.exec(d.text);
         return h("li", { class: "door" }, h("a", { href: d.href, onclick: function () { scrollToSection(d.href.slice(1), true); } }, [
           h("span", { class: "door-question" }, m ? m[1] : d.text),
@@ -391,25 +392,23 @@
     ]);
   }
 
-  // The rules section: what each rule is, and which tools verify it, help, or have no bearing.
+  // The rules section: one table. A cell that lists tools becomes a bulleted list of links.
+  function toolList(cell) {
+    if (cell === "\u2014") { return "\u2014"; }
+    var idByName = {};
+    interventions.forEach(function (iv) { idByName[iv.name] = iv.id; });
+    return h("ul", { class: "cell-list" }, cell.split("; ").map(function (name) {
+      return h("li", null, idByName[name] ? h("a", { href: toolHref(idByName[name]) }, name) : name);
+    }));
+  }
+
   function renderRules(ctx) {
     var ru = DATA.rules;
     var s = h("section", { id: "rules", "aria-labelledby": "rules-title" }, [sectionHead("rules", T.rules)]);
     s.appendChild(para(ru.intro, ctx));
-    s.appendChild(h("dl", { class: "rules-list" }, ru.items.map(function (r) {
-      return h("div", { class: "rule", id: "rule-" + r.id }, [h("dt", null, r.name), h("dd", null, rich(r.text, ctx))]);
-    })));
-    var idByName = {};
-    interventions.forEach(function (iv) { idByName[iv.name] = iv.id; });
-    s.appendChild(table(ru.header.map(function (c, i) { return i === 0 ? c : (idByName[c] ? h("a", { href: toolHref(idByName[c]) }, c) : c); }),
-      ru.rows.map(function (row) {
-        return row.map(function (cell, i) { return i === 0 ? cell : rankBadge(cell); });
-      }), "rules-table", true, T.rules));
-    var legend = h("ul", { class: "rank-legend" });
-    var re = /\*\*([^*]+?):\*\*\s*([^*]+)/g;
-    var m;
-    while ((m = re.exec(ru.legend)) !== null) { legend.appendChild(h("li", null, [rankBadge(m[1]), " ", m[2].trim()])); }
-    s.appendChild(legend);
+    s.appendChild(table(ru.header, ru.rows.map(function (row) {
+      return [h("span", { class: "rule-name", id: "rule-" + ru.items[ru.rows.indexOf(row)].id }, row[0]), rich(row[1], ctx), toolList(row[2]), toolList(row[3])];
+    }), "rules-table", true, T.rules));
     ru.closing.forEach(function (ptext) { s.appendChild(para(ptext, ctx)); });
     return s;
   }
@@ -444,36 +443,43 @@
     ]);
   }
 
+  // A table cell whose items are separated by "; " becomes a bulleted list.
+  function cellList(cell, ctx) {
+    var items = cell.split("; ");
+    if (items.length === 1) { return rich(cell, ctx); }
+    return h("ul", { class: "cell-list" }, items.map(function (item) {
+      return h("li", null, rich(item.charAt(0).toUpperCase() + item.slice(1), ctx));
+    }));
+  }
+
   function renderRanking(ctx) {
     var rk = DATA.ranking;
     var s = h("section", { id: "ranking", "aria-labelledby": "ranking-title" }, [sectionHead("ranking", T.ranking)]);
-    s.appendChild(para(rk.intro, ctx));
-    var idByName = {};
-    interventions.forEach(function (iv) { idByName[iv.name] = iv.id; });
-    s.appendChild(table(rk.header, rk.rows.map(function (row) {
-      return row.map(function (cell, i) {
-        if (i === 1) { return idByName[cell] ? h("a", { href: toolHref(idByName[cell]) }, cell) : cell; }
-        if (i >= 2) { return rankBadge(cell); }
-        return cell;
-      });
-    }), "ranking-table", false, T.ranking));
-    // Legend: "**Core:** central or required. **Partial:** ..." becomes badge + meaning pairs.
-    var legend = h("ul", { class: "rank-legend" });
-    var re = /\*\*([^*]+?):\*\*\s*([^*]+)/g;
-    var m;
-    while ((m = re.exec(rk.legend)) !== null) {
-      legend.appendChild(h("li", null, [rankBadge(m[1]), " ", m[2].trim()]));
-    }
-    s.appendChild(legend);
     // What each proposal says, and leaves unsaid.
     var sm = rk.summary;
     s.appendChild(h("div", { class: "summary-block", id: "what-each-says" }, [
       h("h3", null, L.whatEachSays),
       para(sm.intro, ctx),
       table(sm.header, sm.rows.map(function (row) {
-        return row.map(function (cell, i) { return i === 0 ? cell : rich(cell, ctx); });
+        return row.map(function (cell, i) { return i === 0 ? cell : cellList(cell, ctx); });
       }), "summary-table", true, L.whatEachSays)
     ]));
+    // How much each proposal relies on each tool.
+    var relies = h("div", { class: "relies-block", id: "relies-on" }, [h("h3", null, L.reliesOn), para(rk.intro, ctx)]);
+    relies.appendChild(table(rk.header, rk.rows.map(function (row) {
+      return row.map(function (cell, i) {
+        if (i === 1) { var iv = byName[cell]; return iv ? h("a", { href: toolHref(iv.id) }, cell) : cell; }
+        return i >= 2 ? rankBadge(cell) : cell;
+      });
+    }), "ranking-table", true, T.ranking));
+    var legend = h("ul", { class: "rank-legend" });
+    var re = /\*\*([^*]+?):\*\*\s*([^*]+)/g;
+    var m;
+    while ((m = re.exec(rk.legend)) !== null) {
+      legend.appendChild(h("li", null, [rankBadge(m[1]), " ", m[2].trim()]));
+    }
+    relies.appendChild(legend);
+    s.appendChild(relies);
     return s;
   }
 
@@ -498,7 +504,7 @@
       h("summary", null, [T.howWeScore, h("span", { class: "disclosure-icon", "aria-hidden": "true" })]),
       h("div", { class: "reference-body" }, [
         para(how.intro, ctx), table(how.table.header, how.table.rows, "score-key", true, T.howWeScore),
-        para(how.expected, ctx), para(how.closing, ctx)
+        para(how.expected, ctx), para(how.closing, ctx), para(how.otherClassifications, ctx)
       ])
     ]));
     var sorted = GLOSSARY.slice().sort(function (a, b) { return a.term.toLowerCase() < b.term.toLowerCase() ? -1 : 1; });
@@ -531,8 +537,9 @@
     view.appendChild(h("header", { class: "site-head", id: "introduction" }, [
       h("h1", { tabindex: "-1" }, DATA.siteTitle)
     ]));
-    view.appendChild(renderStart(ctx));
-    view.appendChild(h("div", { class: "intro" }, DATA.introduction.map(function (p) { return para(p, ctx); })));
+    view.appendChild(renderSummary(ctx));
+    view.appendChild(h("section", { id: "introduction", class: "intro", "aria-labelledby": "introduction-title" },
+      [sectionHead("introduction", L.introduction)].concat(DATA.introduction.map(function (p) { return para(p, ctx); }))));
     view.appendChild(contents(homeOrder.map(function (id) { return { id: id, label: homeLabels[id] }; })));
     view.appendChild(renderProposals(ctx));
     view.appendChild(renderRanking(ctx));
@@ -795,7 +802,7 @@
           h("li", null, "The invasiveness limit (" +
             (limit >= 5 ? "no limit was set" : "scores up to " + limit + " out of 5 were allowed") +
             ") applies to each tool together with every supporting measure it requires, directly or through another supporting measure. If any of them is above the limit, the tool is left out, and the explanation names the supporting measure that caused this."),
-          h("li", null, "If a rule to verify is chosen, a tool with no bearing on it (\u201c\u2014\u201d in the rules table) is left out."),
+          h("li", null, "If a rule to verify is chosen, a tool that the rules table lists neither as verifying it directly nor as complementary is left out."),
           h("li", null, "A tool that passes these checks is included if its fit is at least " + threshold + "."),
           h("li", null, "If no tool qualifies, the single best tool that passes the check is shown, with a note that it falls short. If no tool passes the check, there is no package."),
           h("li", null, "The supporting measures of each included tool are added, even if they did not qualify on fit by themselves. Supporting measures are never added above the invasiveness limit.")
