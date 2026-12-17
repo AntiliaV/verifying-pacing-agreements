@@ -368,12 +368,12 @@
     check("(k) an unknown rule id falls back to 'any'", unknown.choices.rule === "any" && ids(unknown.layers).join(",") === "ledger,metering,inspections,bandwidth", ids(unknown.layers).join(","));
 
     var pause = B.buildPackage(DATA, METHOD, { rule: "training-pause" });
-    check("(k) training pause: every tool bears on it, so the package equals the no-rule package", ids(pause.layers).join(",") === "ledger,metering,inspections,bandwidth", ids(pause.layers).join(","));
+    check("(k) training pause, no priority: every tool bears on it, so every tool is in the package", ids(pause.layers).join(",") === "ledger,evaluations,metering,inspections,bandwidth", ids(pause.layers).join(","));
     var pt = B.explain(pause, DATA, METHOD);
-    check("(k) training pause: blind spots list the three routes compute-based tools miss",
-      pause.blindSpots.missedRoutes.join(",") === "algorithms,postTraining,elicitation", pause.blindSpots.missedRoutes.join(","));
+    check("(k) training pause: with evaluations in the package, no route is missed",
+      pause.blindSpots.missedRoutes.length === 0, pause.blindSpots.missedRoutes.join(","));
     check("(k) training pause: 'what it asks for' lists each layer once with its two scores",
-      pause.asks.length === 4 && pause.asks.every(function (a) { return a.invasiveness >= 1 && a.burden >= 1; }));
+      pause.asks.length === 5 && pause.asks.every(function (a) { return a.invasiveness >= 1 && a.burden >= 1; }));
     var plain = B.asText(pause, DATA, METHOD);
     check("(k) the plain-text copy names the rule, the tools and the blind spots",
       /Rule to verify: Training pause/.test(plain) && /- Chip production ledger \(supporting measure\)/.test(plain) && /Blind spots:/.test(plain), plain.slice(0, 120));
@@ -384,7 +384,7 @@
     var calm = B.explain(B.buildPackage(altered, METHOD, {}), altered, METHOD);
     check("(k) synthetic: when every actor cooperates, there is nothing to work around", calm.workarounds.length === 0, JSON.stringify(calm.workarounds));
     check("(k) training pause: who would work around it lists the trailing state with reasons",
-      pt.workarounds.some(function (g) { return /trailing/i.test(g.actor) && g.tools.length === 4 && g.tools.every(function (w) { return w.note; }); }),
+      pt.workarounds.some(function (g) { return /trailing/i.test(g.actor) && g.tools.length === 5 && g.tools.every(function (w) { return w.note; }); }),
       JSON.stringify(pt.workarounds.map(function (g) { return g.actor + ":" + g.tools.length; })));
     check("(k) the plain-text copy lists who would work around it", /Who would work around it:/.test(plain) && /trailing state, Chip production ledger/.test(plain), plain.slice(-300));
   })();
@@ -417,8 +417,11 @@
     check("(l) the proposals are read from the rules table, in the order of the ranking table",
       proposals.map(function (p) { return p.name; }).join("|") === DATA.ranking.header.slice(1).join("|") && proposals[0].rules.join(",") === "compute-cap,approved-training",
       JSON.stringify(proposals.map(function (p) { return p.id + ":" + p.rules.join("+"); })));
-    var miri = B.buildPackage(DATA, METHOD, { proposal: proposals[0].id, rule: "release-gating" });
-    check("(l) a proposal to verify: its rules are the scope, and it takes precedence over a rule",
+    var both = B.buildPackage(DATA, METHOD, { proposal: proposals[0].id, rule: "release-gating" });
+    check("(l) rules ticked that are not a proposal's rules: the rules decide and the proposal's name is dropped",
+      both.choices.proposal === "any" && both.scope.ruleIds.join(",") === "release-gating", JSON.stringify(both.scope.ruleIds));
+    var miri = B.buildPackage(DATA, METHOD, { proposal: proposals[0].id });
+    check("(l) a proposal to verify: its rules are the scope",
       miri.choices.rule === "any" && miri.scope.ruleIds.join(",") === "compute-cap,approved-training" && miri.coverage.rules.length === 2, JSON.stringify(miri.scope.ruleIds));
     check("(l) a proposal to verify: every tool that establishes part of one of its rules is in the package",
       miri.rows.filter(function (r) { return r.establishes && r.feasible; }).every(function (r) { return ids(miri.layers).indexOf(r.id) !== -1; }), ids(miri.layers).join(","));
@@ -441,6 +444,72 @@
     check("(l) the plain-text copy names the proposal and lists what the package establishes",
       /Proposal to verify: MIRI agreement \(rules: Compute cap, Approved training\)/.test(plain) && /What this package establishes:/.test(plain) && /- Established: /.test(plain) && /Stays open: /.test(plain), plain.slice(0, 200));
     check("(l) the plain-text copy of a package chosen by hand says so", /Tools chosen by hand\./.test(B.asText(hand, DATA, METHOD)));
+  })();
+
+  // (m) Several rules; limits and conditions; what the choices cost.
+  (function () {
+    var two = B.buildPackage(DATA, METHOD, { rules: ["release-gating", "compute-cap", "nonsense"] });
+    check("(m) several rules ticked: they are the scope, in the order of the rules table; unknown ids are dropped",
+      two.scope.ruleIds.join(",") === "compute-cap,release-gating" && two.choices.rule === "any" && two.choices.proposal === "any" && two.coverage.rules.length === 2, JSON.stringify(two.scope.ruleIds));
+    check("(m) several rules ticked: the explanation names them",
+      /^For the rules to verify \(compute cap and release gating\)/.test(B.explain(two, DATA, METHOD).rule), B.explain(two, DATA, METHOD).rule);
+    var asMiri = B.buildPackage(DATA, METHOD, { rules: ["approved-training", "compute-cap"], proposal: "miri-agreement" });
+    check("(m) rules ticked that are exactly a proposal's rules keep its name", asMiri.choices.proposal === "miri-agreement" && asMiri.scope.proposal.name === "MIRI agreement");
+    check("(m) one rule given as 'rule' or in 'rules' is the same choice",
+      ids(B.buildPackage(DATA, METHOD, { rule: "release-gating" }).layers).join(",") === ids(B.buildPackage(DATA, METHOD, { rules: ["release-gating"] }).layers).join(","));
+
+    var none = B.buildPackage(DATA, METHOD, { rule: "training-pause" });
+    check("(m) no limit, no priority: nothing is lost against all the tools on the site", none.cost.lost.length === 0 && B.explain(none, DATA, METHOD).cost === null);
+
+    var low = B.buildPackage(DATA, METHOD, { rule: "training-pause", maxInvasiveness: "low" });
+    var lowText = B.explain(low, DATA, METHOD);
+    check("(m) a limit has a cost: fewer parts established than with all the tools, each lost part naming the tool that would restore it",
+      low.coverage.established < low.cost.established && low.cost.lost.length > 0 &&
+      low.cost.lost.every(function (l) { return l.tools.length > 0; }) && lowText.cost && /All the tools on the site together establish 3 of 5 parts/.test(lowText.cost.lead),
+      low.coverage.established + " vs " + low.cost.established + "; " + JSON.stringify(low.cost.lost.map(function (l) { return l.text.slice(0, 30) + ":" + l.tools.map(function (x) { return x.id + "/" + x.reason; }).join("+"); })));
+    check("(m) the cost says why each tool is left out", lowText.cost.items.every(function (c) { return /left out: /.test(c.because); }), lowText.cost.items.map(function (c) { return c.because; }).join(" | "));
+    check("(m) the plain-text copy carries the cost", /What these choices cost:/.test(B.asText(low, DATA, METHOD)));
+
+    // The burden limit works like the invasiveness limit, including through supporting measures.
+    var heavyTool = DATA.interventions.filter(function (iv) { return iv.scores.burden.score > METHOD.builder.invasivenessLimits.low; })[0];
+    var light = B.buildPackage(DATA, METHOD, { maxBurden: "low" });
+    check("(m) a burden limit leaves out every tool above it", !heavyTool || ids(light.layers).indexOf(heavyTool.id) === -1, ids(light.layers).join(","));
+    check("(m) no tool in a package breaks a limit that was set",
+      light.layers.every(function (l) { return B.violations(DATA.interventions.filter(function (iv) { return iv.id === l.id; })[0], light.choices, METHOD, DATA).length === 0; }));
+    var burdened = clone(DATA);
+    burdened.interventions.forEach(function (iv) { if (iv.id === "ledger") { iv.scores.burden.score = 5; iv.scores.invasiveness.score = 1; } });
+    var chain = B.buildPackage(burdened, METHOD, { maxBurden: "medium" });
+    var chainEx = chain.excluded.filter(function (ex) { return ex.id === "bandwidth"; })[0];
+    check("(m) synthetic: a supporting measure above the burden limit takes the tool that needs it out, and the note says so",
+      ids(chain.layers).indexOf("ledger") === -1 && chainEx && chainEx.reason === "supportingMeasure" && chainEx.blockedWhy.ledger.join() === "burden" &&
+      B.explain(chain, burdened, METHOD).notes.some(function (n) { return /Interconnect bandwidth cap is left out: its supporting measure, Physical chip inspection, is left out \(its burden on government/.test(n); }),
+      B.explain(chain, burdened, METHOD).notes.join(" | "));
+
+    // Conditions, read from the table of what each tool requires.
+    var req = B.requirementsOf(DATA, DATA.interventions[0]);
+    check("(m) what each tool requires is read from its table", req.available === "Now" && ["Yes", "Partly", "No"].indexOf(req.national) !== -1 && ["Yes", "Partly", "No"].indexOf(req.cooperation) !== -1, JSON.stringify(req));
+    var national = B.buildPackage(DATA, METHOD, { must: ["national", "nonsense"] });
+    check("(m) 'works under one state's law alone' leaves out every tool whose table says No, and those that need one",
+      national.choices.must.join() === "national" && national.layers.every(function (l) {
+        return B.requirementsOf(DATA, DATA.interventions.filter(function (iv) { return iv.id === l.id; })[0]).national !== "No"; }), ids(national.layers).join(","));
+    var alone = B.buildPackage(DATA, METHOD, { must: ["unilateral"] });
+    check("(m) 'does not need the cooperation of the state being verified' leaves out every tool whose table says Yes",
+      alone.layers.length > 0 && alone.layers.every(function (l) {
+        return B.requirementsOf(DATA, DATA.interventions.filter(function (iv) { return iv.id === l.id; })[0]).cooperation !== "Yes"; }), ids(alone.layers).join(","));
+    var later = clone(DATA);
+    later.requirements.rows[0][1] = "In 1–3 years";
+    var now = B.buildPackage(later, METHOD, { must: ["now"] });
+    check("(m) synthetic: 'available now' leaves out a tool that is not, with the reason in a note",
+      ids(now.layers).indexOf("ledger") === -1 && B.explain(now, later, METHOD).notes.some(function (n) { return /Chip production ledger is left out: it is not available now\./.test(n); }),
+      B.explain(now, later, METHOD).notes.join(" | "));
+    var strict = B.buildPackage(DATA, METHOD, { rule: "release-gating", must: ["unilateral"], maxBurden: "low" });
+    check("(m) limits and conditions that leave no tool: no package, and the explanation says which kind of choice to relax",
+      !strict.noneWithinLimit || /limits and conditions selected/.test(B.explain(strict, DATA, METHOD).why[0]), JSON.stringify(ids(strict.layers)));
+
+    var picky = B.buildPackage(DATA, METHOD, { rule: "training-pause", priorities: ["invasiveness"] });
+    check("(m) with a priority picked, tools that establish a part stay in whatever their fit, and the others need the fit",
+      picky.rows.filter(function (r) { return r.establishes; }).every(function (r) { return ids(picky.layers).indexOf(r.id) !== -1; }) &&
+      picky.rows.filter(function (r) { return !r.establishes && !r.meetsThreshold; }).every(function (r) { return picky.selected.indexOf(r.id) === -1; }), ids(picky.layers).join(","));
   })();
 
   // ---------- report ----------

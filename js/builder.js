@@ -174,14 +174,47 @@
     return proposalList(data).filter(function (p) { return p.id === id; })[0] || null;
   }
 
-  // What the choices ask to verify: one rule, the rules of one proposal, or (nothing
-  // chosen) every rule. "filter" says whether tools with no bearing are left out.
+  // What the choices ask to verify: the rules ticked, or the rules of a proposal, or
+  // (nothing chosen) every rule. A proposal is kept as the name of the selection only when
+  // the rules ticked are exactly its rules. "filter" says whether tools with no bearing
+  // are left out.
   function scopeOf(data, choices) {
+    var all = ((data.rules && data.rules.items) || []).map(function (r) { return r.id; });
+    var ticked = all.filter(function (id) { return (choices.rules || []).indexOf(id) !== -1 || choices.rule === id; });
     var proposal = choices.proposal && choices.proposal !== "any" ? proposalById(data, choices.proposal) : null;
+    if (ticked.length) {
+      var same = proposal && proposal.rules.length === ticked.length && proposal.rules.every(function (id) { return ticked.indexOf(id) !== -1; });
+      return { proposal: same ? proposal : null, rule: ticked.length === 1 && !same ? ruleById(data, ticked[0]) : null, ruleIds: ticked, filter: true };
+    }
     if (proposal) { return { proposal: proposal, rule: null, ruleIds: proposal.rules.slice(), filter: true }; }
-    var rule = choices.rule && choices.rule !== "any" ? ruleById(data, choices.rule) : null;
-    if (rule) { return { proposal: null, rule: rule, ruleIds: [rule.id], filter: true }; }
-    return { proposal: null, rule: null, ruleIds: ((data.rules && data.rules.items) || []).map(function (r) { return r.id; }), filter: false };
+    return { proposal: null, rule: null, ruleIds: all, filter: false };
+  }
+
+  // ---------- limits and conditions ----------
+
+  // What each tool requires, from the table of that name: whether it is available now,
+  // whether it works under one state's law alone, and whether it needs the cooperation
+  // of the state being verified.
+  var MUST = ["now", "national", "unilateral"];
+  function requirementsOf(data, iv) {
+    var rows = (data.requirements && data.requirements.rows) || [];
+    var row = rows.filter(function (r) { return r[0] === iv.name; })[0];
+    return row ? { available: row[1], national: row[2], cooperation: row[3] } : { available: "Now", national: "Yes", cooperation: "No" };
+  }
+
+  // The limits and conditions a tool breaks, by name: "invasiveness", "burden" (scores
+  // above the chosen limit), "now", "national", "unilateral" (conditions asked for).
+  function violations(iv, choices, method, data) {
+    var out = [];
+    if (!withinInvasivenessLimit(iv, choices.maxInvasiveness, method)) { out.push("invasiveness"); }
+    var limit = method.builder.invasivenessLimits[choices.maxBurden];
+    if (typeof limit === "number" && iv.scores.burden.score > limit) { out.push("burden"); }
+    var req = requirementsOf(data, iv);
+    var must = choices.must || [];
+    if (must.indexOf("now") !== -1 && req.available !== "Now") { out.push("now"); }
+    if (must.indexOf("national") !== -1 && req.national === "No") { out.push("national"); }
+    if (must.indexOf("unilateral") !== -1 && req.cooperation === "Yes") { out.push("unilateral"); }
+    return out;
   }
 
   // For each rule, each thing that must be established and where a set of tools leaves it:
@@ -287,6 +320,9 @@
       priorities: priorities,
       maxInvasiveness: method.builder.invasivenessLimits.hasOwnProperty(choices.maxInvasiveness) ? choices.maxInvasiveness : "any",
       rule: typeof choices.rule === "string" && choices.rule ? choices.rule : "any",
+      rules: (Array.isArray(choices.rules) ? choices.rules : []).filter(function (r, i, list) { return typeof r === "string" && r && list.indexOf(r) === i; }),
+      maxBurden: method.builder.invasivenessLimits.hasOwnProperty(choices.maxBurden) ? choices.maxBurden : "any",
+      must: (Array.isArray(choices.must) ? choices.must : []).filter(function (m, i, list) { return MUST.indexOf(m) !== -1 && list.indexOf(m) === i; }),
       proposal: typeof choices.proposal === "string" && choices.proposal ? choices.proposal : "any",
       tools: Array.isArray(choices.tools) && choices.tools.length ? choices.tools.filter(function (t) { return typeof t === "string"; }) : null
     };
@@ -298,10 +334,10 @@
     var map = byId(interventions);
     var weights = computeWeights(choices.priorities, method);
     var cells = ruleCells(data);
-    if (choices.rule !== "any" && !ruleById(data, choices.rule)) { choices.rule = "any"; }
-    if (choices.proposal !== "any" && !proposalById(data, choices.proposal)) { choices.proposal = "any"; }
-    if (choices.proposal !== "any") { choices.rule = "any"; }
     var scope = scopeOf(data, choices);
+    choices.rules = scope.filter ? scope.ruleIds.slice() : [];
+    choices.rule = scope.rule ? scope.rule.id : "any";
+    choices.proposal = scope.proposal ? scope.proposal.id : "any";
     // Tools picked by hand replace the selection rules; unknown ids are dropped.
     var manual = choices.tools ? interventions.map(function (iv) { return iv.id; }).filter(function (id) { return choices.tools.indexOf(id) !== -1; }) : [];
     choices.tools = manual.length ? manual : null;
@@ -312,17 +348,22 @@
       var fit = computeFit(iv, weights, method);
       var withinLimit = withinInvasivenessLimit(iv, choices.maxInvasiveness, method);
       var chain = supportChain(iv.id, map);
-      var blockedBy = chain.filter(function (dep) { return !withinInvasivenessLimit(map[dep], choices.maxInvasiveness, method); });
+      var violated = violations(iv, choices, method, data);
+      var blockedBy = chain.filter(function (dep) { return violations(map[dep], choices, method, data).length > 0; });
       var bears = !scope.filter || scope.ruleIds.some(function (rid) { return bearsOnRule(iv.id, rid, cells); });
       var ruleCell = choices.rule !== "any" && cells[choices.rule] ? cells[choices.rule][iv.id] : null;
-      var feasible = withinLimit && blockedBy.length === 0 && bears;
+      var feasible = violated.length === 0 && blockedBy.length === 0 && bears;
       var meets = meetsThreshold(fit, method);
       // A tool that establishes part of what is to be verified is included whatever its fit.
       var establishes = scope.filter && scope.ruleIds.some(function (rid) { return cells[rid] && cells[rid][iv.id] === "Verifies"; });
       return {
         id: iv.id, fit: fit, withinLimit: withinLimit, supportChain: chain, blockedBy: blockedBy,
         bearsOnRule: bears, ruleCell: ruleCell, establishes: establishes,
-        feasible: feasible, meetsThreshold: meets, qualifies: feasible && (meets || establishes)
+        violated: violated,
+        // Priorities decide only among tools that add evidence. With no priority picked,
+        // every tool that bears on what is to be verified is included, within the limits.
+        feasible: feasible, meetsThreshold: meets,
+        qualifies: feasible && (meets || establishes || (scope.filter && !choices.priorities.length))
       };
     });
     var rowById = {};
@@ -370,8 +411,12 @@
     });
 
     var excluded = rows.filter(function (r) { return resolved.ids.indexOf(r.id) === -1; }).map(function (r) {
-      var reason = choices.tools ? "notChosen" : !r.bearsOnRule ? "rule" : !r.withinLimit ? "invasiveness" : r.blockedBy.length ? "supportingMeasure" : "fit";
-      return { id: r.id, reason: reason, blockedBy: r.blockedBy.slice(), meetsThreshold: r.meetsThreshold, fit: r.fit };
+      var reason = choices.tools ? "notChosen" : !r.bearsOnRule ? "rule"
+        : r.violated.length ? (r.violated.length === 1 && r.violated[0] === "invasiveness" ? "invasiveness" : "constraint")
+        : r.blockedBy.length ? "supportingMeasure" : "fit";
+      var blockedWhy = {};
+      r.blockedBy.forEach(function (dep) { blockedWhy[dep] = violations(map[dep], choices, method, data); });
+      return { id: r.id, reason: reason, violated: r.violated.slice(), blockedBy: r.blockedBy.slice(), blockedWhy: blockedWhy, meetsThreshold: r.meetsThreshold, fit: r.fit };
     });
 
     // Rule 8: the trailing state's stance and reason, for each tool in the package.
@@ -397,6 +442,29 @@
       });
     });
 
+    // Rule 12: what the package establishes, and what the choices cost. The cost is every
+    // part of a rule that all the tools on the site would establish or support and this
+    // package does not, with the tools that would restore it and why each is left out.
+    var packageCoverage = noneWithinLimit ? null : coverage(data, scope.ruleIds, resolved.ids);
+    var cost = null;
+    if (packageCoverage && !choices.tools) {
+      var baseline = coverage(data, scope.ruleIds, interventions.map(function (iv) { return iv.id; }));
+      var rank = { open: 0, supported: 1, established: 2 };
+      var excludedById = {};
+      excluded.forEach(function (ex) { excludedById[ex.id] = ex; });
+      var lost = [];
+      packageCoverage.rules.forEach(function (r, ri) {
+        r.objectives.forEach(function (o, oi) {
+          var b = baseline.rules[ri].objectives[oi];
+          if (rank[b.status] <= rank[o.status]) { return; }
+          var restore = (b.status === "established" ? o.couldEstablish : o.couldSupport).filter(function (x) { return excludedById[x.id]; });
+          lost.push({ ruleId: r.id, rule: r.name, text: o.text, from: b.status, to: o.status,
+            tools: restore.map(function (x) { return excludedById[x.id]; }) });
+        });
+      });
+      cost = { established: baseline.established, total: baseline.total, lost: lost };
+    }
+
     // Rule 11: what the package asks for.
     var asks = layers.map(function (layer) {
       var iv = map[layer.id];
@@ -417,7 +485,8 @@
       asks: asks,
       manual: !!choices.tools,
       scope: scope,
-      coverage: noneWithinLimit ? null : coverage(data, scope.ruleIds, resolved.ids)
+      coverage: packageCoverage,
+      cost: cost
     };
   }
 
@@ -436,6 +505,20 @@
     });
   }
 
+  // Why a tool breaks each limit or condition, as phrases ("its invasiveness for AI labs
+  // (Heavy) is above the limit"). With "third", phrased for use after a name ("is above ...").
+  function whyNot(violated, iv, method, third) {
+    var inv = criterionById(method, "invasiveness"), bur = criterionById(method, "burden");
+    var phrases = {
+      invasiveness: (third ? "has an" : "its") + " invasiveness for AI labs (" + wordFor(inv, iv.scores.invasiveness.score, method) + ")" + (third ? " above the limit" : " is above the limit"),
+      burden: (third ? "has a" : "its") + " burden on government (" + wordFor(bur, iv.scores.burden.score, method) + ")" + (third ? " above the limit" : " is above the limit"),
+      now: (third ? "is" : "it is") + " not available now",
+      national: (third ? "does" : "it does") + " not work under one state's law alone",
+      unilateral: (third ? "needs" : "it needs") + " the cooperation of the state being verified"
+    };
+    return (violated || []).map(function (v) { return phrases[v]; });
+  }
+
   // ---------- rule 9: wording ----------
 
   // Every sentence below is built from the user's choices and the scores.
@@ -447,8 +530,11 @@
     var out = { priorities: "", why: [], givesUp: "", notes: [] };
 
     // Sentence 1: what the user asked for.
+    var scope = result.scope || scopeOf(data, choices);
     if (!choices.priorities.length) {
-      out.priorities = "No priority was selected, so every criterion counts equally.";
+      out.priorities = scope.filter
+        ? "No priority was selected, so every tool that bears on what is to be verified is included, within the limits."
+        : "No priority was selected, so every criterion counts equally.";
     } else {
       var phrases = choices.priorities.map(function (p) { return criterionById(method, p).phrase; });
       var ratio = method.builder.pickedWeight / method.builder.baseWeight;
@@ -457,7 +543,6 @@
     }
 
     var cells = ruleCells(data);
-    var scope = result.scope || scopeOf(data, choices);
     var rule = scope.rule;
     if (scope.filter) {
       var verifies = [], helps = [];
@@ -470,18 +555,20 @@
       var parts = [];
       if (verifies.length) { parts.push(joinList(verifies) + (verifies.length === 1 ? " establishes part of what must be shown" : " each establish part of what must be shown")); }
       if (helps.length) { parts.push(joinList(helps) + (helps.length === 1 ? " only adds" : " only add") + " supporting evidence"); }
-      var lead = scope.proposal
-        ? "For the proposal to verify (" + scope.proposal.name + "), which imposes " +
-          joinList(scope.ruleIds.map(function (rid) { return lower(ruleById(data, rid).name); })) + ", "
-        : "For the rule to verify (" + lower(rule.name) + "), ";
+      var ruleNames = joinList(scope.ruleIds.map(function (rid) { return lower(ruleById(data, rid).name); }));
+      var lead = scope.proposal ? "For the proposal to verify (" + scope.proposal.name + "), which imposes " + ruleNames + ", "
+        : rule ? "For the rule to verify (" + lower(rule.name) + "), "
+        : "For the rules to verify (" + ruleNames + "), ";
       out.rule = lead + (parts.length ? parts.join("; ") + "." : "no tool here bears on it.") +
-        (scope.proposal ? " Tools with no bearing on its rules are left out." : " Tools with no bearing on the rule are left out.");
+        (scope.proposal ? " Tools with no bearing on its rules are left out." : rule ? " Tools with no bearing on the rule are left out." : " Tools with no bearing on these rules are left out.");
     }
 
     if (result.noneWithinLimit) {
       var noneBear = result.rows.every(function (r) { return !r.bearsOnRule; });
       out.why.push(noneBear
         ? "No tool here bears on the chosen rule, so there is no package to show. This is a gap in the toolkit, not a result of the other choices."
+        : (choices.maxBurden !== "any" || choices.must.length)
+          ? "No tool" + (scope.filter ? " that bears on what is to be verified" : "") + " meets, together with its supporting measures, the limits and conditions selected, so there is no package to show. Relaxing one shows more options."
         : rule
           ? "No tool that bears on the rule is, together with its supporting measures, within the limit on invasiveness for AI labs, so there is no package to show. A higher limit shows more options."
           : "No tool, together with its supporting measures, is within the limit on invasiveness for AI labs, so there is no package to show. A higher limit shows more options.");
@@ -506,8 +593,7 @@
         " out of 5. The closest is " + inText(closest) + ", shown here.");
     } else if (!choices.priorities.length) {
       out.why.push(scope.filter
-        ? "Each tool shown establishes part of what must be shown, or only adds evidence and has an overall fit of at least " + threshold +
-          " out of 5, or is needed as a supporting measure."
+        ? "Each tool shown establishes part of what must be shown or adds evidence to it, or is needed as a supporting measure."
         : "Each tool shown either has an overall fit of at least " + threshold +
           " out of 5, or is needed as a supporting measure for one that does.");
     } else {
@@ -602,8 +688,15 @@
     var inv = criterionById(method, "invasiveness");
     result.excluded.forEach(function (ex) {
       var iv = map[ex.id];
+      var onlyInvasiveness = ex.blockedBy.every(function (id) { var w = ex.blockedWhy[id] || []; return w.length === 1 && w[0] === "invasiveness"; });
       if (ex.reason === "rule") {
-        out.notes.push(iv.name + " is left out: it has no bearing on the chosen rule.");
+        out.notes.push(iv.name + " is left out: it has no bearing on " + (scope.rule ? "the chosen rule." : "what is to be verified."));
+      } else if (ex.reason === "constraint") {
+        out.notes.push(iv.name + " is left out: " + joinList(whyNot(ex.violated, iv, method)) + ".");
+      } else if (ex.reason === "supportingMeasure" && !onlyInvasiveness) {
+        out.notes.push(iv.name + " is left out: " + joinList(ex.blockedBy.map(function (id) {
+          return "its supporting measure, " + map[id].name + ", is left out (" + joinList(whyNot(ex.blockedWhy[id], map[id], method)) + ")";
+        })) + ".");
       } else if (ex.reason === "invasiveness") {
         out.notes.push(iv.name + " is left out: its invasiveness for AI labs (" +
           wordFor(inv, iv.scores.invasiveness.score, method) + ") is above the limit.");
@@ -622,6 +715,30 @@
       }
     });
 
+    }
+
+    // What the choices cost (rule 12), as sentences.
+    out.cost = null;
+    if (result.cost && result.cost.lost.length) {
+      var statusWords = { established: "established", supported: "supported", open: "open" };
+      out.cost = {
+        lead: "All the tools on the site together establish " + result.cost.established + " of " + result.cost.total +
+          " parts; this package establishes " + result.coverage.established + ".",
+        items: result.cost.lost.map(function (l) {
+          var because = l.tools.map(function (ex) {
+            var name = map[ex.id].name;
+            if (ex.reason === "fit") { return name + " (left out: its fit with the priorities is below " + threshold + " out of 5)"; }
+            if (ex.reason === "supportingMeasure") {
+              return name + " (left out: " + joinList(ex.blockedBy.map(function (id) {
+                return "its supporting measure, " + map[id].name + ", " + joinList(whyNot(ex.blockedWhy[id], map[id], method, true));
+              })) + ")";
+            }
+            return name + " (left out: " + joinList(whyNot(ex.violated, map[ex.id], method)) + ")";
+          });
+          return { rule: l.rule, text: l.text, from: statusWords[l.from], to: statusWords[l.to],
+            because: because.length ? "Would be " + statusWords[l.from] + " with " + joinList(because) + "." : "" };
+        })
+      };
     }
 
     // Blind spots (rule 10), as sentences.
@@ -656,8 +773,13 @@
     var lines = [];
     var limitWords = { any: "any", medium: "medium", low: "low" };
     var rule = result.choices.rule !== "any" ? ruleById(data, result.choices.rule) : null;
+    var mustWords = { now: "available now", national: "works under one state's law alone", unilateral: "does not need the cooperation of the state being verified" };
     lines.push("Suggested verification package (" + (data.siteTitle || "") + ")");
-    lines.push("Rule to verify: " + (rule ? rule.name : "any"));
+    if (result.scope.filter && !rule && !result.scope.proposal) {
+      lines.push("Rules to verify: " + result.scope.ruleIds.map(function (rid) { return ruleById(data, rid).name; }).join(", "));
+    } else {
+      lines.push("Rule to verify: " + (rule ? rule.name : "any"));
+    }
     if (result.scope.proposal) {
       lines.push("Proposal to verify: " + result.scope.proposal.name + " (rules: " +
         result.scope.ruleIds.map(function (rid) { return ruleById(data, rid).name; }).join(", ") + ")");
@@ -666,6 +788,8 @@
     lines.push("Priorities: " + (result.choices.priorities.length
       ? result.choices.priorities.map(function (p) { return criterionById(method, p).priorityLabel; }).join(", ") : "all criteria equally"));
     lines.push("Maximum invasiveness for AI labs: " + (limitWords[result.choices.maxInvasiveness] || result.choices.maxInvasiveness));
+    lines.push("Maximum burden on government: " + (limitWords[result.choices.maxBurden] || result.choices.maxBurden));
+    if (result.choices.must.length) { lines.push("Each tool must be: " + result.choices.must.map(function (m) { return mustWords[m]; }).join("; ")); }
     lines.push("");
     if (result.noneWithinLimit) {
       lines.push(text.why.join(" "));
@@ -691,6 +815,14 @@
         lines.push("- " + statusWord[o.status] + ": " + o.text + (by ? " [" + by + "]" : "") + ". Stays open: " + o.open);
       });
     });
+    if (text.cost) {
+      lines.push("");
+      lines.push("What these choices cost:");
+      lines.push(text.cost.lead);
+      text.cost.items.forEach(function (c) {
+        lines.push("- " + c.rule + ": " + c.text + " (" + c.from + " -> " + c.to + "). " + c.because);
+      });
+    }
     lines.push("");
     lines.push("What it asks for:");
     result.asks.forEach(function (a) {
@@ -718,6 +850,8 @@
     ruleCells: ruleCells,
     bearsOnRule: bearsOnRule,
     toolsInCell: toolsInCell,
+    requirementsOf: requirementsOf,
+    violations: violations,
     objectivesFor: objectivesFor,
     proposalList: proposalList,
     scopeOf: scopeOf,

@@ -91,7 +91,7 @@ STANCES = ["cooperate", "circumvent", "undermine"]
 TOOL_KEYWORDS = {"ledger": ["ledger"], "inspections": ["inspection"], "evaluations": ["evaluation"],
                  "bandwidth": ["interconnect", "bandwidth"], "metering": ["metering"]}
 # Top-level fields of data/interventions.js (anything else is left over from an older version).
-DATA_KEYS = ["siteTitle", "introduction", "summary", "proposals", "ranking", "rules", "toolsIntro", "builder", "objectives", "interventions"]
+DATA_KEYS = ["siteTitle", "introduction", "summary", "proposals", "ranking", "rules", "toolsIntro", "builder", "requirements", "objectives", "interventions"]
 # Section titles in data/method.js.
 TITLE_KEYS = ["summary", "proposals", "ranking", "tools", "builder", "appendix", "howWeScore", "glossary"]
 # The four routes to more capable AI (Agenda section 3.2), as the "routes" field of each tool names them,
@@ -113,6 +113,10 @@ RULES_TITLE = "Summary: verification tools implied by the most popular pacing ru
 RELIES_TITLE = "Summary: verification tools most core across proposals"
 # What must be established to verify each rule (section 6): one table per rule.
 OBJECTIVES_TITLE = "What must be established to verify each rule"
+# What each tool requires (section 6): the facts the explorer can set as conditions.
+REQUIREMENTS_TITLE = "What each tool requires"
+REQUIREMENTS_HEADER = ["Tool", "Available", "Works under one state's law alone", "Needs the cooperation of the state being verified", "Basis"]
+REQUIREMENT_VALUES = [["Now", "In 1–3 years", "In 3+ years"], ["Yes", "Partly", "No"], ["Yes", "Partly", "No"]]
 OBJECTIVES_HEADER = ["What must be established", "Kind", "Established by", "Supported by", "What stays open"]
 OBJECTIVE_KINDS = ["Inventory", "Declared activity", "Compliance", "Completeness at declared sites", "Completeness elsewhere"]
 # Wording the site must not show, and what to leave out of the mappings when comparing
@@ -313,6 +317,8 @@ def parse_website(path):
         elif h2.startswith("5."):
             web["tools_intro"] = [p for p in paras if not p.startswith("**")]
             web["tool_descriptions"] = paras
+        elif h2.startswith("6.") and h3 == REQUIREMENTS_TITLE:
+            web["requirements"] = {"intro": paras, "table": [b[1] for b in blocks if b[0] == "table"][0]}
         elif h2.startswith("6.") and h3 == OBJECTIVES_TITLE:
             web["objectives"] = parse_objectives(blocks)
         elif h2.startswith("6."):
@@ -721,6 +727,23 @@ def check_structure(data, method, glossary):
                 error("%s.dependsOnWhy: %r is not in dependsOn" % (n, d))
 
     names = [iv.get("name") for iv in items]
+    # What each tool requires: one row per tool, in the order of the tools, with known values.
+    rq = data.get("requirements")
+    if present("data.requirements", rq, dict):
+        present("data.requirements.title", rq.get("title"))
+        present("data.requirements.intro", rq.get("intro"), list)
+        if rq.get("header") != REQUIREMENTS_HEADER:
+            error("data.requirements.header should be %r" % REQUIREMENTS_HEADER)
+        if [r[0] for r in rq.get("rows", []) if r] != [iv.get("name") for iv in items]:
+            error("data.requirements.rows should have one row per tool, in the order of the tools")
+        for r in rq.get("rows", []):
+            if len(r) != len(REQUIREMENTS_HEADER):
+                error("data.requirements.rows (%r): expected %d cells" % (r[:1], len(REQUIREMENTS_HEADER)))
+                continue
+            for cell, allowed, column in zip(r[1:4], REQUIREMENT_VALUES, REQUIREMENTS_HEADER[1:4]):
+                if cell not in allowed:
+                    error("data.requirements.rows (%r): %r should be one of %r, found %r" % (r[0], column, allowed, cell))
+
     # What must be established to verify each rule: one table per rule, tools named by name.
     # It is the only place that says which tools bear on a rule; the rules table's last two
     # columns are computed from it on the page.
@@ -846,6 +869,14 @@ def check_site_text(data, method, glossary, web):
     eq("package section: line before the list", bd.get("supportingLead"), wb["supportingLead"])
     eq("package section: supporting measures list", bd.get("supporting"), wb["supporting"])
     eq("package section: closing paragraph(s)", bd.get("closing"), wb["closing"])
+    rq, wq = data.get("requirements", {}), web.get("requirements")
+    if not wq:
+        error("Website text.md: section 6 has no '%s' subsection" % REQUIREMENTS_TITLE)
+    else:
+        eq("requirements: title", rq.get("title"), REQUIREMENTS_TITLE)
+        eq("requirements: paragraphs", rq.get("intro"), wq["intro"])
+        eq("requirements: table header", rq.get("header"), wq["table"][0])
+        eq("requirements: table rows", rq.get("rows"), wq["table"][1:])
     ob, wo = data.get("objectives", {}), web.get("objectives")
     if not wo:
         error("Website text.md: section 6 has no '%s' subsection" % OBJECTIVES_TITLE)

@@ -374,7 +374,7 @@ window.PACING_DATA = {
   "toolsIntro": "The tools address different parts of the problem: some establish an inventory and check its physical counterpart; others examine capabilities, restrict communication or account for compute use.",
   "builder": {
     "intro": [
-      "The package explorer uses the assessments in this note to illustrate how different priorities change the selection of tools. A rule or a whole proposal to verify, up to three priorities and a preferred limit on invasiveness can be selected; tools that have no bearing on what is to be verified are left out. The explanation shows which tools meet the scoring rule, which are added as supporting measures, and what trade-offs follow. Tools can then be added or removed by hand. For each rule, the package page shows what the package establishes, what it only supports and what stays open. It also lists what the package asks of AI labs and of government, and its blind spots: the routes to more capable AI that no tool in it reaches, and the actors expected to work around it.",
+      "The package explorer uses the assessments in this note to illustrate how different priorities change the selection of tools. One or several rules can be selected, or the rules of a proposal; then limits on invasiveness and on government burden, conditions that each tool must meet, and up to three priorities. Tools that have no bearing on the rules, or that break a limit or a condition, are left out; the priorities decide among the tools that only add evidence. For each rule, the package page shows what the package establishes, what it only supports and what stays open, and what the limits cost: the parts that the tools on the site would cover and the package does not. Tools can then be added or removed by hand. It also lists what the package asks of AI labs and of government, and its blind spots: the routes to more capable AI that no tool in it reaches, and the actors expected to work around it.",
       "A package does not estimate the combined probability of detecting violations, the total cost of a regime or the likelihood that states would accept it."
     ],
     "supportingLead": "Supporting measures in the configuration assessed here:",
@@ -383,7 +383,57 @@ window.PACING_DATA = {
       "**A physical interconnect cap is linked to inspection.** Inspectors check network layouts and physical restrictions. Seals, monitoring or other controls are needed to maintain confidence between visits; a visit alone cannot establish that cables will remain disconnected afterwards."
     ],
     "closing": [
-      "The explorer checks each tool together with all its required supporting measures. If any component exceeds the selected invasiveness ceiling, that candidate is omitted and the conflict is explained. Relaxing the ceiling reveals the alternative; supporting tools are never added above the limit automatically."
+      "The explorer checks each tool together with all its required supporting measures. If any component breaks a selected limit or condition, that candidate is omitted and the conflict is explained. Relaxing it reveals the alternative; supporting tools are never added against a limit automatically."
+    ]
+  },
+  "requirements": {
+    "title": "What each tool requires",
+    "intro": [
+      "Three facts about each tool can be set as conditions in the package explorer: whether it is available now, whether it works under one state's law alone, and whether it needs the cooperation of the state being verified."
+    ],
+    "header": [
+      "Tool",
+      "Available",
+      "Works under one state's law alone",
+      "Needs the cooperation of the state being verified",
+      "Basis"
+    ],
+    "rows": [
+      [
+        "Chip production ledger",
+        "Now",
+        "Partly",
+        "Partly",
+        "Ansari (2026) rates chip registries as applicable with caveats under one state's regulation. Chip makers can report at production without the state that receives the chips; following chips after delivery needs it."
+      ],
+      [
+        "Physical chip inspection",
+        "Now",
+        "Partly",
+        "Yes",
+        "Ansari (2026) rates physical inspection as applicable with caveats under one state's regulation. Inspecting another state's sites needs its consent."
+      ],
+      [
+        "Independent capability evaluation",
+        "Now",
+        "Yes",
+        "Yes",
+        "National bodies already test models that developers submit. Another state's developers submit only if that state agrees."
+      ],
+      [
+        "Interconnect bandwidth cap",
+        "Now",
+        "No",
+        "Yes",
+        "Ansari (2026) rates networking restrictions as a poor fit for one state's regulation. The cap is checked by inspection, which needs the inspected state's consent."
+      ],
+      [
+        "Cloud workload metering",
+        "Now",
+        "Yes",
+        "Partly",
+        "Ansari (2026) rates cloud providers' records as a strong fit for one state's regulation. Providers report under their own state's law, including on foreign customers; providers abroad report only if their state requires it."
+      ]
     ]
   },
   "objectives": {

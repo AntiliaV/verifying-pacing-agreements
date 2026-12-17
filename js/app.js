@@ -431,7 +431,7 @@
       return [h("span", { class: "rule-name", id: "rule-" + c.item.id }, c.row[0]), rich(c.row[1], ctx), toolList(c.row[2]),
         [h("p", { class: "rule-count" }, cov.established + " of " + cov.total + " " + L.rulesParts),
           establishing.length ? h("ul", { class: "cell-list" }, establishing.map(function (id) { return h("li", null, h("a", { href: toolHref(id) }, byId[id].name)); })) : null,
-          h("a", { class: "rule-detail", href: "package.html?limit=any&rule=" + c.item.id + "&tools=" + allTools.join(",") }, L.rulesDetail)],
+          h("a", { class: "rule-detail", href: "package.html?limit=any&rules=" + c.item.id }, L.rulesDetail)],
         open.length ? h("ul", { class: "cell-list" }, open.map(function (o) { return h("li", null, rich(o.text, ctx)); })) : "\u2014"];
     }), "rules-table", true, L.rulesTable));
     ru.closing.forEach(function (ptext) { block.appendChild(para(ptext, ctx)); });
@@ -752,6 +752,9 @@
       priorities: (params.get("priorities") || "").split(",").filter(Boolean),
       maxInvasiveness: params.get("limit"),
       rule: params.get("rule"),
+      rules: (params.get("rules") || "").split(",").filter(Boolean),
+      maxBurden: params.get("burden"),
+      must: (params.get("must") || "").split(",").filter(Boolean),
       proposal: params.get("proposal"),
       // Tools picked by hand belong to the package page only.
       tools: page === "package" ? (params.get("tools") || "").split(",").filter(Boolean) : []
@@ -763,20 +766,28 @@
     return r ? r.name : "Any rule";
   }
 
-  // What the choices ask to verify, in words: a rule, or a proposal with its rules.
+  // What the choices ask to verify, in words: a proposal with its rules, the rules ticked,
+  // or every rule.
   function verifyLabel(state) {
-    var p = state.proposal && state.proposal !== "any"
-      ? B.proposalList(DATA).filter(function (x) { return x.id === state.proposal; })[0] : null;
-    return p ? p.name + " (" + p.rules.map(ruleName).join(", ") + ")" : ruleName(state.rule);
+    var scope = B.scopeOf(DATA, state);
+    var names = scope.ruleIds.map(ruleName).join(", ");
+    return scope.proposal ? scope.proposal.name + " (" + names + ")" : scope.filter ? names : L.everyRule;
   }
+  var limitLabels = { any: "Any", medium: "Medium", low: "Low" };
+  var mustLabels = { now: L.mustNow, national: L.mustNational, unilateral: L.mustUnilateral };
 
   var builderState = readBuilderChoices();
+  // An address with "rule=" (one rule) is read as that rule ticked.
+  if (builderState.rule !== "any" && builderState.rules.indexOf(builderState.rule) === -1) { builderState.rules.push(builderState.rule); }
+  builderState.rule = "any";
 
   function choicesQuery() {
     var params = new URLSearchParams();
     if (builderState.priorities.length) { params.set("priorities", builderState.priorities.join(",")); }
     params.set("limit", builderState.maxInvasiveness);
-    if (builderState.rule && builderState.rule !== "any") { params.set("rule", builderState.rule); }
+    if (builderState.maxBurden && builderState.maxBurden !== "any") { params.set("burden", builderState.maxBurden); }
+    if (builderState.must && builderState.must.length) { params.set("must", builderState.must.join(",")); }
+    if (builderState.rules && builderState.rules.length) { params.set("rules", builderState.rules.join(",")); }
     if (builderState.proposal && builderState.proposal !== "any") { params.set("proposal", builderState.proposal); }
     if (page === "package" && builderState.tools && builderState.tools.length) { params.set("tools", builderState.tools.join(",")); }
     return "?" + params.toString();
@@ -802,6 +813,7 @@
       : layer.role === "closest" ? "Closest fit"
       : layer.role === "chosen" ? L.chosenByHand
       : result.rows.some(function (r) { return r.id === layer.id && r.establishes; }) ? L.establishesPart
+      : result.scope.filter && !result.choices.priorities.length ? L.addsEvidence
       : (result.choices.priorities.length ? "Fits the priorities" : "Fits overall");
     return h("li", { class: "layer layer-" + layer.role }, [
       h("span", { class: "layer-role" }, roleText),
@@ -867,7 +879,15 @@
           result.rows.map(function (row) { return h("td", null, row.withinLimit ? "Yes" : "No"); })
         ]),
         h("tr", null, [
-          h("th", { scope: "row" }, "Supporting measures within the invasiveness limit?"),
+          h("th", { scope: "row" }, "Within the burden limit and the conditions?"),
+          h("td", null, ""),
+          result.rows.map(function (row) {
+            var other = row.violated.filter(function (v) { return v !== "invasiveness"; });
+            return h("td", null, other.length ? "No: " + other.map(function (v) { return v === "burden" ? "burden" : mustLabels[v].toLowerCase(); }).join("; ") : "Yes");
+          })
+        ]),
+        h("tr", null, [
+          h("th", { scope: "row" }, "Supporting measures within the limits and conditions?"),
           h("td", null, ""),
           result.rows.map(function (row) {
             if (!row.supportChain.length) { return h("td", null, "None needed"); }
@@ -894,8 +914,9 @@
           h("li", null, "The invasiveness limit (" +
             (limit >= 5 ? "no limit was set" : "scores up to " + limit + " out of 5 were allowed") +
             ") applies to each tool together with every supporting measure it requires, directly or through another supporting measure. If any of them is above the limit, the tool is left out, and the explanation names the supporting measure that caused this."),
-          h("li", null, "If a rule or a proposal to verify is chosen, a tool that neither establishes nor supports any part of it is left out, and a tool that establishes part of it is included whatever its fit."),
-          h("li", null, "Any other tool that passes these checks is included if its fit is at least " + threshold + "."),
+          h("li", null, "The limit on government burden and the conditions each tool must meet work the same way: a tool that breaks one, or needs a supporting measure that does, is left out."),
+          h("li", null, "If rules to verify are chosen, a tool that neither establishes nor supports any part of them is left out. With no priority picked, every other tool that passes these checks is included."),
+          h("li", null, "With priorities picked, a tool that establishes part of a chosen rule is included whatever its fit; any other tool is included if its fit is at least " + threshold + "."),
           h("li", null, "If no tool qualifies, the single best tool that passes the check is shown, with a note that it falls short. If no tool passes the check, there is no package."),
           h("li", null, "The supporting measures of each included tool are added, even if they did not qualify on fit by themselves. Supporting measures are never added above the invasiveness limit.")
         ]),
@@ -1008,6 +1029,15 @@
     // What the package establishes, rule by rule.
     coverageBlock(result, ctx, page === "package" ? "h2" : "h4").forEach(function (n) { box.appendChild(n); });
 
+    // What the choices cost: the parts the tools on the site would cover and this package does not.
+    if (text.cost) {
+      box.appendChild(h(page === "package" ? "h2" : "h4", { id: "cost" }, L.cost));
+      box.appendChild(h("p", { class: "why" }, text.cost.lead));
+      box.appendChild(h("ul", { class: "notes" }, text.cost.items.map(function (c) {
+        return h("li", null, [h("strong", null, c.rule + ": "), rich(c.text, ctx), " (" + c.from + " \u2192 " + c.to + "). ", c.because]);
+      })));
+    }
+
     // Why this package, and what it gives up.
     box.appendChild(h(page === "package" ? "h2" : "h4", { id: "why-package" }, "Why this package"));
     if (text.rule) { box.appendChild(h("p", { class: "why" }, rich(text.rule, ctx))); }
@@ -1050,10 +1080,13 @@
     var inv = criterion("invasiveness");
     var bur = criterion("burden");
     box.appendChild(h(page === "package" ? "h2" : "h4", { id: "what-it-asks" }, "What it asks for"));
-    box.appendChild(table(["Tool", inv.label, bur.label], result.asks.map(function (a) {
+    var reqHeader = (DATA.requirements && DATA.requirements.header) || [];
+    box.appendChild(table(["Tool", inv.label, bur.label].concat(reqHeader.slice(1, 4)), result.asks.map(function (a) {
+      var req = B.requirementsOf(DATA, byId[a.id]);
       return [h("a", { href: toolHref(a.id) }, byId[a.id].name),
         h("span", { class: "meter-reading" }, [dots(inv, a.invasiveness), h("span", { class: "meter-word" }, B.wordFor(inv, a.invasiveness, METHOD))]),
-        h("span", { class: "meter-reading" }, [dots(bur, a.burden), h("span", { class: "meter-word" }, B.wordFor(bur, a.burden, METHOD))])];
+        h("span", { class: "meter-reading" }, [dots(bur, a.burden), h("span", { class: "meter-word" }, B.wordFor(bur, a.burden, METHOD))])]
+        .concat(reqHeader.length ? [req.available, req.national, req.cooperation] : []);
     }), "asks-table", true, "What it asks for"));
 
     // Blind spots.
@@ -1134,40 +1167,65 @@
       pickStatus
     ]);
 
-    var current = builderState.proposal !== "any" ? "proposal:" + builderState.proposal
-      : builderState.rule !== "any" ? "rule:" + builderState.rule : "any";
-    var ruleSelect = h("select", { id: "rule-select", onchange: function (e) {
-      var v = e.target.value;
-      builderState.rule = v.indexOf("rule:") === 0 ? v.slice(5) : "any";
-      builderState.proposal = v.indexOf("proposal:") === 0 ? v.slice(9) : "any";
+    // Rules to verify: tick boxes, with the proposals as presets.
+    var ruleBoxes = [];
+    var proposalSelect = h("select", { id: "proposal-select", onchange: function (e) {
+      var chosen = B.proposalList(DATA).filter(function (pr) { return pr.id === e.target.value; })[0];
+      builderState.proposal = chosen ? chosen.id : "any";
+      if (chosen) {
+        builderState.rules = chosen.rules.slice();
+        ruleBoxes.forEach(function (box) { box.checked = chosen.rules.indexOf(box.value) !== -1; });
+      }
       refresh();
-    } }, [
-      h("option", { value: "any", selected: current === "any" }, L.anyRule),
-      h("optgroup", { label: L.oneRule }, DATA.rules.items.map(function (r) {
-        return h("option", { value: "rule:" + r.id, selected: current === "rule:" + r.id }, r.name);
+    } }, [h("option", { value: "any", selected: builderState.proposal === "any" }, L.noProposal)].concat(
+      B.proposalList(DATA).map(function (pr) { return h("option", { value: pr.id, selected: builderState.proposal === pr.id }, pr.name); })));
+    var ruleField = h("fieldset", { class: "field field-priorities field-rules" }, [
+      h("legend", null, L.rulesToVerify),
+      h("p", { class: "field-hint" }, L.rulesHint),
+      h("label", { for: "proposal-select", class: "field-label" }, L.startFromProposal),
+      proposalSelect,
+      h("div", { class: "choices" }, DATA.rules.items.map(function (r) {
+        var input = h("input", { type: "checkbox", name: "rule", value: r.id });
+        input.checked = builderState.rules.indexOf(r.id) !== -1;
+        input.addEventListener("change", function () {
+          builderState.rules = ruleBoxes.filter(function (box) { return box.checked; }).map(function (box) { return box.value; });
+          builderState.proposal = "any";
+          proposalSelect.value = "any";
+          refresh();
+        });
+        ruleBoxes.push(input);
+        return h("label", { class: "choice" }, [input, h("span", null, r.name)]);
       })),
-      h("optgroup", { label: L.wholeProposal }, B.proposalList(DATA).map(function (pr) {
-        return h("option", { value: "proposal:" + pr.id, selected: current === "proposal:" + pr.id }, pr.name);
-      }))
-    ]);
-    var ruleField = h("div", { class: "field field-rule" }, [
-      h("label", { for: "rule-select", class: "field-label" }, L.whatToVerify),
-      ruleSelect,
       h("p", { class: "field-hint" }, [h("a", { href: "#rules-summary", onclick: function () { scrollToSection("ranking", true); } }, "What the rules mean \u2191")])
+    ]);
+
+    var limitOptions = [{ value: "any", label: limitLabels.any }, { value: "medium", label: limitLabels.medium }, { value: "low", label: limitLabels.low }];
+    var mustField = h("fieldset", { class: "field field-priorities field-must" }, [
+      h("legend", null, L.mustLegend),
+      h("div", { class: "choices" }, ["now", "national", "unilateral"].map(function (id) {
+        var input = h("input", { type: "checkbox", name: "must", value: id });
+        input.checked = builderState.must.indexOf(id) !== -1;
+        input.addEventListener("change", function () {
+          builderState.must = builderState.must.filter(function (m) { return m !== id; });
+          if (input.checked) { builderState.must.push(id); }
+          refresh();
+        });
+        return h("label", { class: "choice" }, [input, h("span", null, mustLabels[id])]);
+      }))
     ]);
 
     var form = h("form", { class: "builder-form", "aria-label": "Choices", onsubmit: function (e) { e.preventDefault(); } }, [
       ruleField,
+      radioGroup(L.maxInvasiveness, "limit", limitOptions, builderState.maxInvasiveness, function (v) { builderState.maxInvasiveness = v; refresh(); }),
+      radioGroup(L.maxBurden, "burden", limitOptions, builderState.maxBurden, function (v) { builderState.maxBurden = v; refresh(); }),
+      mustField,
       priorityField,
-      radioGroup("Maximum acceptable invasiveness for AI labs", "limit",
-        [{ value: "any", label: "Any" }, { value: "medium", label: "Medium" }, { value: "low", label: "Low" }],
-        builderState.maxInvasiveness, function (v) { builderState.maxInvasiveness = v; refresh(); }),
       h("button", { type: "button", class: "btn", onclick: function () {
-        builderState = { priorities: [], maxInvasiveness: "any", rule: "any", proposal: "any", tools: null };
+        builderState = { priorities: [], maxInvasiveness: "any", maxBurden: "any", must: [], rule: "any", rules: [], proposal: "any", tools: null };
         Array.prototype.forEach.call(form.querySelectorAll("input"), function (input) {
-          input.checked = input.name === "limit" && input.value === "any";
+          input.checked = (input.name === "limit" || input.name === "burden") && input.value === "any";
         });
-        ruleSelect.value = "any";
+        proposalSelect.value = "any";
         pickStatus.textContent = pickText();
         refresh();
       } }, "Reset choices")
@@ -1189,15 +1247,16 @@
       h("p", { class: "eyebrow" }, "Package explorer"),
       h("h1", { tabindex: "-1" }, "Suggested package")
     ]));
-    var limitLabels = { any: "Any", medium: "Medium", low: "Low" };
     view.appendChild(h("dl", { class: "package-choices" }, [
-      h("div", null, [h("dt", null, L.whatToVerify), h("dd", null, verifyLabel(builderState))]),
+      h("div", null, [h("dt", null, L.rulesToVerify), h("dd", null, verifyLabel(builderState))]),
+      h("div", null, [h("dt", null, L.maxInvasiveness), h("dd", null, limitLabels[builderState.maxInvasiveness])]),
+      h("div", null, [h("dt", null, L.maxBurden), h("dd", null, limitLabels[builderState.maxBurden])]),
+      h("div", null, [h("dt", null, L.mustLegend),
+        h("dd", null, builderState.must.length ? builderState.must.map(function (m) { return mustLabels[m]; }).join("; ") : L.noConditions)]),
       h("div", null, [h("dt", null, "What matters most?"),
         h("dd", null, builderState.priorities.length
           ? builderState.priorities.map(function (id) { return criterion(id).priorityLabel; }).join(", ")
-          : "All criteria equally")]),
-      h("div", null, [h("dt", null, "Maximum acceptable invasiveness for AI labs"),
-        h("dd", null, limitLabels[builderState.maxInvasiveness])])
+          : "All criteria equally")])
     ]));
     var output = h("article", { class: "builder-output package-output", id: "package-report", "aria-label": "Suggested package" });
     var status = h("p", { class: "visually-hidden", role: "status" });
@@ -1207,6 +1266,7 @@
     var sections = [
       { id: "package-report", label: "Suggested package" },
       { id: "establishes", label: L.establishes },
+      { id: "cost", label: L.cost },
       { id: "why-package", label: "Why this package" },
       { id: "workarounds", label: L.workarounds },
       { id: "what-it-asks", label: "What it asks for" },

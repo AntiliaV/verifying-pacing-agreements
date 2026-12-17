@@ -719,3 +719,11 @@ details.cov-rule .worked-body { padding: .6rem .6rem .1rem; }
 
 .rule-count { margin: 0 0 .3rem; font-weight: 600; }
 .rule-detail { display: inline-block; margin-top: .4rem; font-size: .72rem; }
+/* The form: rules across the top, then limits, conditions and priorities in two columns. */
+.builder-form { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.builder-form .field-priorities { grid-row: auto; }
+.builder-form .field-rules { grid-column: 1 / -1; }
+.field-rules .choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem .6rem; }
+@media (max-width: 640px) { .field-rules .choices { grid-template-columns: 1fr; } }
+.field-rules select { display: block; min-height: 42px; padding: .5rem .7rem; border: 1px solid #ced8cc; border-radius: 4px; background: #fff; color: var(--ink); font: inherit; font-size: .8rem; margin: 0 0 .8rem; max-width: 100%; }
+.field-rules .field-label { display: block; font-size: .73rem; font-weight: 400; color: var(--muted); margin-bottom: .3rem; }
