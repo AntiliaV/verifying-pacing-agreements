@@ -101,24 +101,18 @@
 
   // ---------- rule 4: constraints ----------
 
-  // The rules table, as {ruleId: {toolId: "Verifies" | "Helps" | "—"}}. A row names, by
-  // tool name, the tools that verify the rule directly (fourth column) and the complementary
-  // tools (fifth column); every other tool has no bearing on the rule. The builder offers
-  // every rule, whether or not the page's summary shows it.
+  // Which tools bear on each rule, as {ruleId: {toolId: "Verifies" | "Helps" | "—"}}, read
+  // from the tables of what must be established: "Verifies" if the tool establishes at
+  // least one part of the rule, "Helps" if it only supports one, "—" if neither. The
+  // builder offers every rule, whether or not the page's summary shows it.
   function ruleCells(data) {
     var out = {};
-    var rules = data.rules;
-    if (!rules || !rules.rows) { return out; }
-    var idByName = {};
-    data.interventions.forEach(function (iv) { idByName[iv.name] = iv.id; });
-    function names(cell) { return cell === "\u2014" ? [] : cell.split("; "); }
-    rules.rows.forEach(function (row, i) {
-      var rule = rules.items[i];
-      if (!rule) { return; }
-      out[rule.id] = {};
-      data.interventions.forEach(function (iv) { out[rule.id][iv.id] = "\u2014"; });
-      names(row[3]).forEach(function (n) { if (idByName[n]) { out[rule.id][idByName[n]] = "Verifies"; } });
-      names(row[4]).forEach(function (n) { if (idByName[n]) { out[rule.id][idByName[n]] = "Helps"; } });
+    ((data.rules && data.rules.items) || []).forEach(function (rule) {
+      var cells = out[rule.id] = {};
+      data.interventions.forEach(function (iv) { cells[iv.id] = "\u2014"; });
+      var rows = objectivesFor(data, rule.id);
+      rows.forEach(function (row) { toolsInCell(row[3], data).forEach(function (x) { cells[x.id] = "Helps"; }); });
+      rows.forEach(function (row) { toolsInCell(row[2], data).forEach(function (x) { cells[x.id] = "Verifies"; }); });
     });
     return out;
   }

@@ -419,8 +419,20 @@
     counted.sort(function (a, b) { return b.count - a.count || a.order - b.order; });
     var shown = counted.slice(0, TOP_N);
     var block = h("div", { class: "rules-block", id: "rules-summary" }, [h("h3", null, L.rulesSummary), para(ru.intro, ctx), caption("rules", L.rulesTable)]);
-    block.appendChild(table(ru.header, shown.map(function (c) {
-      return [h("span", { class: "rule-name", id: "rule-" + c.item.id }, c.row[0]), rich(c.row[1], ctx), toolList(c.row[2]), toolList(c.row[3]), toolList(c.row[4])];
+    // The last two columns are computed: what every tool on the site, taken together,
+    // establishes for the rule, and the parts that no tool establishes.
+    var allTools = interventions.map(function (iv) { return iv.id; });
+    block.appendChild(table(ru.header.concat([L.rulesEstablished, L.rulesOpen]), shown.map(function (c) {
+      var cov = B.coverage(DATA, [c.item.id], allTools).rules[0];
+      var establishing = allTools.filter(function (id) {
+        return cov.objectives.some(function (o) { return o.establishedBy.some(function (x) { return x.id === id; }); });
+      });
+      var open = cov.objectives.filter(function (o) { return o.status !== "established"; });
+      return [h("span", { class: "rule-name", id: "rule-" + c.item.id }, c.row[0]), rich(c.row[1], ctx), toolList(c.row[2]),
+        [h("p", { class: "rule-count" }, cov.established + " of " + cov.total + " " + L.rulesParts),
+          establishing.length ? h("ul", { class: "cell-list" }, establishing.map(function (id) { return h("li", null, h("a", { href: toolHref(id) }, byId[id].name)); })) : null,
+          h("a", { class: "rule-detail", href: "package.html?limit=any&rule=" + c.item.id + "&tools=" + allTools.join(",") }, L.rulesDetail)],
+        open.length ? h("ul", { class: "cell-list" }, open.map(function (o) { return h("li", null, rich(o.text, ctx)); })) : "\u2014"];
     }), "rules-table", true, L.rulesTable));
     ru.closing.forEach(function (ptext) { block.appendChild(para(ptext, ctx)); });
     return block;

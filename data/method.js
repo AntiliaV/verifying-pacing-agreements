@@ -50,7 +50,7 @@ window.PACING_METHOD = {
     "onThisScale": "On this scale",
     "policyQuestions": "Three practical policy questions",
     "reliesOn": "Summary: verification tools most core across proposals",
-    "rulesTable": "The most popular rules, the proposals that impose them and the tools that verify them",
+    "rulesTable": "The most popular rules, the proposals that impose them and what the tools establish",
     "proposalsConsidered": "Pacing proposals considered",
     "strategicDifferences": "Strategic differences between proposals",
     "invasivenessDifferences": "Invasiveness differences between proposals",
@@ -79,7 +79,11 @@ window.PACING_METHOD = {
     "oneRule": "One rule",
     "wholeProposal": "A whole proposal",
     "anyRule": "Any rule",
-    "establishesPart": "Establishes part of what must be shown"
+    "establishesPart": "Establishes part of what must be shown",
+    "rulesEstablished": "What the tools establish",
+    "rulesOpen": "What stays open",
+    "rulesDetail": "Part by part →",
+    "rulesParts": "parts"
   },
   "howWeScore": {
     "intro": "We score each tool on six criteria, shown on five-point meters (dots for what a tool achieves, squares for what it costs). A verification tool does not itself slow AI development; what matters is whether the rule it lets us check would slow it if fully respected. \"Relevance to pacing\" therefore asks how many routes to more capable AI the verified rule would close. We distinguish four routes: more computing power for training, better algorithms, more training after the main run, and better ways of drawing out what a model can already do.",

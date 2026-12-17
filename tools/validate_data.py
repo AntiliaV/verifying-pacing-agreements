@@ -99,7 +99,7 @@ TITLE_KEYS = ["summary", "proposals", "ranking", "tools", "builder", "appendix",
 ROUTES = ["compute", "algorithms", "postTraining", "elicitation"]
 ROUTE_VALUES = ["yes", "partly", "no"]
 # The rules table (section 5): rule, what it means, tools to directly verify, complementary tools.
-RULES_HEADER = ["Rule", "What it means", "Proposals that impose it", "Tools that establish part of it", "Tools that only add evidence"]
+RULES_HEADER = ["Rule", "What it means", "Proposals that impose it"]
 # The proposals table (section 4): each cell item is "rule → verification named" or "rule → ?"
 # (nothing named), and an item ending in ":" is a group label ("Part 1:").
 SAYS_HEADER = ["Proposal", "Rules it would impose → verification it names"]
@@ -654,8 +654,8 @@ def check_structure(data, method, glossary):
             if [r[1] for r in rows] != [(r or {}).get("text") for r in rule_items]:
                 error("data.rules.rows: the second column must repeat the definitions in data.rules.items")
             for r in rows:
-                if len(r) != 5:
-                    error("data.rules.rows (%r): expected 5 cells" % r[0])
+                if len(r) != len(RULES_HEADER):
+                    error("data.rules.rows (%r): expected %d cells" % (r[0], len(RULES_HEADER)))
     bd = data.get("builder")
     if present("data.builder", bd, dict):
         for key in ("intro", "supporting", "closing"):
@@ -721,21 +721,9 @@ def check_structure(data, method, glossary):
                 error("%s.dependsOnWhy: %r is not in dependsOn" % (n, d))
 
     names = [iv.get("name") for iv in items]
-    if isinstance(data.get("rules"), dict):
-        for r in data["rules"].get("rows", []):
-            if len(r) != 5:
-                continue
-            listed = []
-            for cell in r[3:]:
-                for name in (cell.split("; ") if cell != "\u2014" else []):
-                    if name not in names:
-                        error("data.rules.rows (%r): %r is not a tool name (tools are matched by name)" % (r[0], name))
-                    listed.append(name)
-            for dup in {n for n in listed if listed.count(n) > 1}:
-                error("data.rules.rows (%r): %r appears in both tool columns" % (r[0], dup))
-
-    # What must be established to verify each rule: one table per rule, tools named by name,
-    # and the two tool columns of the rules table agree with it.
+    # What must be established to verify each rule: one table per rule, tools named by name.
+    # It is the only place that says which tools bear on a rule; the rules table's last two
+    # columns are computed from it on the page.
     ob = data.get("objectives")
     if present("data.objectives", ob, dict):
         present("data.objectives.title", ob.get("title"))
@@ -768,14 +756,6 @@ def check_structure(data, method, glossary):
             implied[entry.get("rule")] = (
                 [n for n in tool_names if n in establishes],
                 [n for n in tool_names if n in supports and n not in establishes])
-        for rule, row in zip(rule_items, (data.get("rules") or {}).get("rows", [])):
-            want = implied.get(rule.get("id"))
-            if want is None or len(row) < 5:
-                continue
-            got = tuple([n for n in tool_names if n in row[col].split("; ")] for col in (3, 4))
-            if got != want:
-                error("data.rules.rows (%r): the tool columns should follow the objectives: establish %r, only add evidence %r; found %r and %r"
-                      % (row[0], want[0], want[1], got[0], got[1]))
 
     # No circular dependencies.
     by_id = {iv.get("id"): iv for iv in items}

@@ -398,15 +398,9 @@
       DATA.rules.items.every(function (r) { var rows = B.objectivesFor(DATA, r.id); return rows.length > 0 && rows.every(function (row) { return row.length === 5; }); }));
 
     var cells = B.ruleCells(DATA);
-    var agrees = DATA.rules.items.every(function (r) {
-      return DATA.interventions.every(function (iv) {
-        var rows = B.objectivesFor(DATA, r.id);
-        var est = rows.some(function (row) { return B.toolsInCell(row[2], DATA).some(function (t) { return t.id === iv.id; }); });
-        var sup = rows.some(function (row) { return B.toolsInCell(row[3], DATA).some(function (t) { return t.id === iv.id; }); });
-        return cells[r.id][iv.id] === (est ? "Verifies" : sup ? "Helps" : "\u2014");
-      });
-    });
-    check("(l) the rules table's tool columns follow the objectives", agrees);
+    check("(l) which tools bear on a rule is read from the objectives: establishes, only supports, or neither",
+      cells["training-pause"].ledger === "Verifies" && cells["training-pause"].evaluations === "Helps" && cells["release-gating"].inspections === "\u2014" &&
+      cells["approved-training"].inspections === "Helps" && DATA.rules.rows.every(function (row) { return row.length === 3; }), JSON.stringify(cells["training-pause"]));
 
     var all = DATA.interventions.map(function (iv) { return iv.id; });
     var pause = B.coverage(DATA, ["training-pause"], all);

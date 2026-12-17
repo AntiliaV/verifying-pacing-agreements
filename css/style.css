@@ -644,7 +644,9 @@ button.term:hover, button.term[aria-expanded="true"] { background: #dfeada; }
 .summary-table td:nth-child(2) { width: 38%; }
 .rules-table { min-width: 44rem; }
 .rules-table th:first-child, .rules-table td:first-child { width: 9rem; min-width: 8rem; }
-.rules-table td:nth-child(2) { width: 36%; }
+.rules-table td:nth-child(2) { width: 24%; }
+.rules-table td:nth-child(3) { width: 16%; }
+.rules-table td:nth-child(4) { width: 20%; }
 .rules-table td:nth-child(n+2), .rules-table thead th:nth-child(n+2) { text-align: left; vertical-align: top; }
 .rule-name { font-weight: 650; }
 
@@ -714,3 +716,6 @@ details.cov-rule { margin-top: .8rem; }
 details.cov-rule .worked-body { padding: .6rem .6rem .1rem; }
 .tool-picker { margin: 0 0 1.8rem; }
 .tool-picker .btn { margin-top: .7rem; }
+
+.rule-count { margin: 0 0 .3rem; font-weight: 600; }
+.rule-detail { display: inline-block; margin-top: .4rem; font-size: .72rem; }
