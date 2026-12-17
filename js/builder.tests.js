@@ -332,6 +332,53 @@
     check("(j) real data: nothing above the ceiling is ever added, and every chain is complete", problems.length === 0, problems.slice(0, 3).join(" / "));
   })();
 
+
+  // ---------- (k) a rule to verify. Real data. ----------
+  (function () {
+    var cells = B.ruleCells(DATA);
+    check("(k) the rules table has six rules and a cell for every tool",
+      Object.keys(cells).length === 6 && Object.keys(cells).every(function (r) { return Object.keys(cells[r]).length === 5; }), JSON.stringify(Object.keys(cells)));
+    check("(k) no rule chosen: every tool bears on it", DATA.interventions.every(function (iv) { return B.bearsOnRule(iv.id, "any", cells); }));
+    check("(k) normaliseChoices keeps a rule id and defaults to 'any'",
+      B.normaliseChoices({ rule: "release-gating" }, METHOD).rule === "release-gating" && B.normaliseChoices({}, METHOD).rule === "any");
+
+    var r = B.buildPackage(DATA, METHOD, { rule: "release-gating" });
+    check("(k) release gating: only evaluations bear on it, so the package is evaluations alone", ids(r.layers).join(",") === "evaluations", ids(r.layers).join(","));
+    check("(k) release gating: the other four are excluded for the rule",
+      r.excluded.length === 4 && r.excluded.every(function (ex) { return ex.reason === "rule"; }), JSON.stringify(r.excluded.map(function (ex) { return ex.id + ":" + ex.reason; })));
+    var text = B.explain(r, DATA, METHOD);
+    check("(k) release gating: the explanation names the rule and the tool that verifies it",
+      /release gating/.test(text.rule) && /independent capability evaluation can establish compliance on its own/.test(text.rule), text.rule);
+    check("(k) release gating: a note says why each excluded tool is left out",
+      text.notes.filter(function (n) { return /no bearing on the chosen rule/.test(n); }).length === 4, text.notes.join(" | "));
+    check("(k) release gating: every route is reached (evaluations reach all four)",
+      r.blindSpots.missedRoutes.length === 0 && /Every route/.test(text.blindSpots[0]), text.blindSpots[0]);
+
+    var low = B.buildPackage(DATA, METHOD, { rule: "limits-on-ai-improving-ai", maxInvasiveness: "low" });
+    check("(k) limits on AI improving AI + low limit: no package (only evaluations bear, and they are Heavy)",
+      low.noneWithinLimit && /No tool that bears on the rule/.test(B.explain(low, DATA, METHOD).why[0]), B.explain(low, DATA, METHOD).why[0]);
+
+    var unknown = B.buildPackage(DATA, METHOD, { rule: "no-such-rule" });
+    check("(k) an unknown rule id falls back to 'any'", unknown.choices.rule === "any" && ids(unknown.layers).join(",") === "ledger,metering,inspections,bandwidth", ids(unknown.layers).join(","));
+
+    var pause = B.buildPackage(DATA, METHOD, { rule: "training-pause" });
+    check("(k) training pause: every tool bears on it, so the package equals the no-rule package", ids(pause.layers).join(",") === "ledger,metering,inspections,bandwidth", ids(pause.layers).join(","));
+    var pt = B.explain(pause, DATA, METHOD);
+    check("(k) training pause: blind spots list the three routes compute-based tools miss",
+      pause.blindSpots.missedRoutes.join(",") === "algorithms,postTraining,elicitation", pause.blindSpots.missedRoutes.join(","));
+    check("(k) training pause: 'what it asks for' lists each layer once with its two scores",
+      pause.asks.length === 4 && pause.asks.every(function (a) { return a.invasiveness >= 1 && a.burden >= 1; }));
+    var plain = B.asText(pause, DATA, METHOD);
+    check("(k) the plain-text copy names the rule, the tools and the blind spots",
+      /Rule to verify: Training pause/.test(plain) && /- Chip production ledger \(supporting measure\)/.test(plain) && /Blind spots:/.test(plain), plain.slice(0, 120));
+
+    // Synthetic: a tool whose actors all cooperate gives the "every actor cooperates" sentence.
+    var altered = clone(DATA);
+    altered.interventions.forEach(function (iv) { Object.keys(iv.stances).forEach(function (a) { iv.stances[a] = ["cooperate"]; }); });
+    var calm = B.explain(B.buildPackage(altered, METHOD, {}), altered, METHOD);
+    check("(k) synthetic: when every actor cooperates, the blind spots say so", /Every actor is expected to cooperate/.test(calm.blindSpots.join(" ")), calm.blindSpots.join(" "));
+  })();
+
   // ---------- report ----------
   var failed = results.filter(function (r) { return !r.pass; });
   if (inNode) {

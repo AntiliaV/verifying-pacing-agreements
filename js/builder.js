@@ -11,6 +11,9 @@
 //                   full chain of supporting measures (dependsOn, followed recursively).
 //                   If any tool in that chain is above the ceiling, the candidate is left
 //                   out, and the explanation names the supporting measure that caused it.
+//                   If a rule to verify is chosen, a tool with no bearing on that rule
+//                   (a "—" cell in the rules-by-tools table, data.rules) is left out too.
+//                   Supporting measures are still added whatever their cell says.
 //   5. Selection    every remaining tool with fit >= 3.0 is included. If none
 //                   qualifies, the single best remaining tool is included, with a note
 //                   that it falls short. If no tool remains, there is no package.
@@ -20,6 +23,10 @@
 //   8. Other side   for each tool in the package, the trailing state's expected stance
 //                   and reason are listed (always, whatever the other choices).
 //   9. Wording      the explanation is generated from templates and the scores only.
+//  10. Blind spots  the routes to more capable AI (data/method.js "routes") that no tool in
+//                   the package reaches ("routes" field of each tool), and every actor
+//                   expected to circumvent or undermine any tool in it.
+//  11. Asks         for each tool in the package, its invasiveness and burden words.
 //
 // The numbers (1, 3, 3.0, the invasiveness limits) live in data/method.js.
 
@@ -92,6 +99,36 @@
 
   // ---------- rule 4: constraints ----------
 
+  // The rules-by-tools table, as {ruleId: {toolId: "Verifies" | "Helps" | "—"}}.
+  function ruleCells(data) {
+    var out = {};
+    var rules = data.rules;
+    if (!rules || !rules.rows) { return out; }
+    var idByName = {};
+    data.interventions.forEach(function (iv) { idByName[iv.name] = iv.id; });
+    rules.rows.forEach(function (row, i) {
+      var rule = rules.items[i];
+      if (!rule) { return; }
+      out[rule.id] = {};
+      row.slice(1).forEach(function (cell, j) {
+        var toolId = idByName[rules.header[j + 1]];
+        if (toolId) { out[rule.id][toolId] = cell; }
+      });
+    });
+    return out;
+  }
+
+  function ruleById(data, id) {
+    return ((data.rules && data.rules.items) || []).filter(function (r) { return r.id === id; })[0] || null;
+  }
+
+  // "—" means the tool has no bearing on the rule. No rule chosen: everything bears.
+  function bearsOnRule(toolId, ruleId, cells) {
+    if (!ruleId || ruleId === "any" || !cells[ruleId]) { return true; }
+    var cell = cells[ruleId][toolId];
+    return cell !== undefined && cell !== "\u2014";
+  }
+
   function withinInvasivenessLimit(intervention, maxInvasiveness, method) {
     var limit = method.builder.invasivenessLimits[maxInvasiveness];
     if (typeof limit !== "number") { limit = 5; }
@@ -163,7 +200,8 @@
     });
     return {
       priorities: priorities,
-      maxInvasiveness: method.builder.invasivenessLimits.hasOwnProperty(choices.maxInvasiveness) ? choices.maxInvasiveness : "any"
+      maxInvasiveness: method.builder.invasivenessLimits.hasOwnProperty(choices.maxInvasiveness) ? choices.maxInvasiveness : "any",
+      rule: typeof choices.rule === "string" && choices.rule ? choices.rule : "any"
     };
   }
 
@@ -172,18 +210,23 @@
     var interventions = data.interventions;
     var map = byId(interventions);
     var weights = computeWeights(choices.priorities, method);
+    var cells = ruleCells(data);
+    if (choices.rule !== "any" && !ruleById(data, choices.rule)) { choices.rule = "any"; }
 
     // One row per tool: its fit and whether it passes each test. Rule 4 looks at the
-    // tool and at its whole chain of supporting measures.
+    // tool and at its whole chain of supporting measures, and at the chosen rule.
     var rows = interventions.map(function (iv) {
       var fit = computeFit(iv, weights, method);
       var withinLimit = withinInvasivenessLimit(iv, choices.maxInvasiveness, method);
       var chain = supportChain(iv.id, map);
       var blockedBy = chain.filter(function (dep) { return !withinInvasivenessLimit(map[dep], choices.maxInvasiveness, method); });
-      var feasible = withinLimit && blockedBy.length === 0;
+      var bears = bearsOnRule(iv.id, choices.rule, cells);
+      var ruleCell = choices.rule !== "any" && cells[choices.rule] ? cells[choices.rule][iv.id] : null;
+      var feasible = withinLimit && blockedBy.length === 0 && bears;
       var meets = meetsThreshold(fit, method);
       return {
         id: iv.id, fit: fit, withinLimit: withinLimit, supportChain: chain, blockedBy: blockedBy,
+        bearsOnRule: bears, ruleCell: ruleCell,
         feasible: feasible, meetsThreshold: meets, qualifies: feasible && meets
       };
     });
@@ -230,13 +273,37 @@
     });
 
     var excluded = rows.filter(function (r) { return resolved.ids.indexOf(r.id) === -1; }).map(function (r) {
-      var reason = !r.withinLimit ? "invasiveness" : r.blockedBy.length ? "supportingMeasure" : "fit";
+      var reason = !r.bearsOnRule ? "rule" : !r.withinLimit ? "invasiveness" : r.blockedBy.length ? "supportingMeasure" : "fit";
       return { id: r.id, reason: reason, blockedBy: r.blockedBy.slice(), meetsThreshold: r.meetsThreshold, fit: r.fit };
     });
 
     // Rule 8: the trailing state's stance and reason, for each tool in the package.
     var rivalNotes = layers.map(function (layer) {
       return { id: layer.id, stances: map[layer.id].stances.trailingState, note: map[layer.id].why.trailingState };
+    });
+
+    // Rule 10: blind spots. Routes no tool in the package reaches; actors expected to
+    // circumvent or undermine any tool in it.
+    var routeNames = Object.keys(method.routes || {});
+    var missedRoutes = routeNames.filter(function (r) {
+      return !layers.some(function (l) { var v = (map[l.id].routes || {})[r]; return v === "yes" || v === "partly"; });
+    });
+    var partlyRoutes = routeNames.filter(function (r) {
+      return missedRoutes.indexOf(r) === -1 && !layers.some(function (l) { return (map[l.id].routes || {})[r] === "yes"; });
+    });
+    var workarounds = [];
+    layers.forEach(function (layer) {
+      var iv = map[layer.id];
+      Object.keys(iv.stances).forEach(function (actor) {
+        var bad = iv.stances[actor].filter(function (s) { return s !== "cooperate"; });
+        if (bad.length) { workarounds.push({ id: layer.id, actor: actor, stances: bad, note: iv.why[actor] }); }
+      });
+    });
+
+    // Rule 11: what the package asks for.
+    var asks = layers.map(function (layer) {
+      var iv = map[layer.id];
+      return { id: layer.id, invasiveness: iv.scores.invasiveness.score, burden: iv.scores.burden.score };
     });
 
     return {
@@ -248,7 +315,9 @@
       excluded: excluded,
       noneQualify: noneQualify,
       noneWithinLimit: noneWithinLimit,
-      rivalNotes: rivalNotes
+      rivalNotes: rivalNotes,
+      blindSpots: { missedRoutes: missedRoutes, partlyRoutes: partlyRoutes, workarounds: workarounds },
+      asks: asks
     };
   }
 
@@ -287,8 +356,31 @@
         (phrases.length === 1 ? "It counts " : "Each counts ") + ratio + " times as much as the other criteria.";
     }
 
+    var cells = ruleCells(data);
+    var rule = choices.rule !== "any" ? ruleById(data, choices.rule) : null;
+    if (rule) {
+      var verifies = [], helps = [];
+      data.interventions.forEach(function (iv) {
+        var cell = cells[rule.id] ? cells[rule.id][iv.id] : null;
+        if (cell === "Verifies") { verifies.push(inText(iv)); }
+        else if (cell === "Helps") { helps.push(inText(iv)); }
+      });
+      var ruleName = rule.name.charAt(0).toLowerCase() + rule.name.slice(1);
+      var parts = [];
+      if (verifies.length) { parts.push(joinList(verifies) + (verifies.length === 1 ? " can establish compliance on its own" : " can establish compliance on their own")); }
+      if (helps.length) { parts.push(joinList(helps) + (helps.length === 1 ? " supplies" : " supply") + " supporting evidence"); }
+      out.rule = "For the rule to verify (" + ruleName + "), " +
+        (parts.length ? parts.join("; ") + "." : "no tool here bears on it.") +
+        " Tools with no bearing on the rule are left out.";
+    }
+
     if (result.noneWithinLimit) {
-      out.why.push("No tool, together with its supporting measures, is within the limit on invasiveness for AI labs, so there is no package to show. A higher limit shows more options.");
+      var noneBear = result.rows.every(function (r) { return !r.bearsOnRule; });
+      out.why.push(noneBear
+        ? "No tool here bears on the chosen rule, so there is no package to show. This is a gap in the toolkit, not a result of the other choices."
+        : rule
+          ? "No tool that bears on the rule is, together with its supporting measures, within the limit on invasiveness for AI labs, so there is no package to show. A higher limit shows more options."
+          : "No tool, together with its supporting measures, is within the limit on invasiveness for AI labs, so there is no package to show. A higher limit shows more options.");
       return out;
     }
 
@@ -392,7 +484,9 @@
     var inv = criterionById(method, "invasiveness");
     result.excluded.forEach(function (ex) {
       var iv = map[ex.id];
-      if (ex.reason === "invasiveness") {
+      if (ex.reason === "rule") {
+        out.notes.push(iv.name + " is left out: it has no bearing on the chosen rule.");
+      } else if (ex.reason === "invasiveness") {
         out.notes.push(iv.name + " is left out: its invasiveness for AI labs (" +
           wordFor(inv, iv.scores.invasiveness.score, method) + ") is above the limit.");
       } else if (ex.reason === "supportingMeasure") {
@@ -410,10 +504,77 @@
       }
     });
 
+    // Blind spots (rule 10), as sentences.
+    var bs = result.blindSpots;
+    var routeLabel = function (r) { return (method.routes || {})[r] || r; };
+    out.blindSpots = [];
+    if (bs.missedRoutes.length) {
+      out.blindSpots.push("Routes to more capable AI that no tool in this package reaches: " + joinList(bs.missedRoutes.map(routeLabel)) + ".");
+    } else {
+      out.blindSpots.push("Every route to more capable AI is reached by at least one tool in this package.");
+    }
+    if (bs.partlyRoutes.length) {
+      out.blindSpots.push("Reached only in part: " + joinList(bs.partlyRoutes.map(routeLabel)) + ".");
+    }
+    var actorLabel = function (a) { return method.actors[a] || a; };
+    if (bs.workarounds.length) {
+      var byActor = {};
+      bs.workarounds.forEach(function (w) {
+        var key = actorLabel(w.actor);
+        if (!byActor[key]) { byActor[key] = []; }
+        byActor[key].push(inText(map[w.id]) + " (" + w.stances.map(function (s) { return method.stances[s].toLowerCase(); }).join(", ") + ")");
+      });
+      out.blindSpots.push("Expected to work around it: " + Object.keys(byActor).map(function (k) {
+        var label = /^A [a-z]/.test(k) ? "a" + k.slice(1) : k;
+        return label + " on " + joinList(byActor[k]);
+      }).join("; ") + ".");
+    } else {
+      out.blindSpots.push("Every actor is expected to cooperate with every tool in this package.");
+    }
+
     return out;
   }
 
+  // A plain-text copy of a package, for pasting into a note or memo.
+  function asText(result, data, method) {
+    var map = byId(data.interventions);
+    var text = explain(result, data, method);
+    var lines = [];
+    var limitWords = { any: "any", medium: "medium", low: "low" };
+    var rule = result.choices.rule !== "any" ? ruleById(data, result.choices.rule) : null;
+    lines.push("Suggested verification package (" + (data.siteTitle || "") + ")");
+    lines.push("Rule to verify: " + (rule ? rule.name : "any"));
+    lines.push("Priorities: " + (result.choices.priorities.length
+      ? result.choices.priorities.map(function (p) { return criterionById(method, p).priorityLabel; }).join(", ") : "all criteria equally"));
+    lines.push("Maximum invasiveness for AI labs: " + (limitWords[result.choices.maxInvasiveness] || result.choices.maxInvasiveness));
+    lines.push("");
+    if (result.noneWithinLimit) {
+      lines.push(text.why.join(" "));
+      return lines.join("\n");
+    }
+    lines.push("Tools:");
+    describeChain(result, data).forEach(function (c) { lines.push("- " + c.name + " (" + c.label.toLowerCase() + ")"); });
+    lines.push("");
+    if (text.rule) { lines.push(text.rule); }
+    lines.push(text.priorities + " " + text.why.join(" "));
+    lines.push(text.givesUp);
+    text.notes.forEach(function (n) { lines.push("- " + n); });
+    lines.push("");
+    lines.push("What it asks for:");
+    result.asks.forEach(function (a) {
+      lines.push("- " + map[a.id].name + ": invasiveness for AI labs " + wordFor(criterionById(method, "invasiveness"), a.invasiveness, method).toLowerCase() +
+        ", burden on government " + wordFor(criterionById(method, "burden"), a.burden, method).toLowerCase());
+    });
+    lines.push("");
+    lines.push("Blind spots:");
+    text.blindSpots.forEach(function (b) { lines.push("- " + b); });
+    return lines.join("\n");
+  }
+
   var api = {
+    ruleCells: ruleCells,
+    bearsOnRule: bearsOnRule,
+    asText: asText,
     computeWeights: computeWeights,
     orientScore: orientScore,
     wordFor: wordFor,
