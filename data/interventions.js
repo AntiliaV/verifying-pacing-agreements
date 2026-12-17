@@ -8,6 +8,11 @@
 //     python3 tools/validate_data.py
 // afterwards. It fails if anything here differs from its source.
 //
+// Each tool's "routes" (yes / partly / no for compute, algorithms, postTraining, elicitation)
+// records which routes to more capable AI the rule it verifies reaches, read from its
+// "Under ideal conditions" text; the package builder lists the routes a package misses.
+// A tool may carry an optional "article": {"label", "url"} linking to a long-form write-up.
+//
 // Text may use **bold**, *italic* and [text](https://...) links, as in the source.
 // This file must stay valid JSON after "window.PACING_DATA =".
 
@@ -21,6 +26,23 @@ window.PACING_DATA = {
     "The design challenge is therefore to obtain enough assurance about a specified restriction while limiting unnecessary disclosure, disruption and external control. More access can improve assurance, but it can also make an agreement harder to negotiate and sustain. Better technical design and governance may reduce both problems.",
     "This is a comparison of verification options, rather than an assessment of whether any particular pause is justified. It develops one part of the research agenda in [*Pacing the Frontier*](https://pacing.tech/): understanding how verification requirements and the responses they induce affect the prospects for coordinated restraint."
   ],
+  "start": {
+    "lead": "This site compares five tools for verifying an agreement to pace frontier AI, and what each would ask of governments, AI developers and infrastructure providers. Start from the question that is on your desk.",
+    "doors": [
+      {
+        "text": "**A proposal or bill is on my desk. What would verifying it take?** See which tools each proposal relies on and what it leaves unsaid, and which tools can verify each rule a proposal might impose.",
+        "href": "#ranking"
+      },
+      {
+        "text": "**I know how much intrusion is acceptable. Which tools fit?** Choose a rule, what matters most and a limit on invasiveness; the package explorer shows which tools fit, what the package asks for and where its blind spots are.",
+        "href": "#builder"
+      },
+      {
+        "text": "**What does one tool do, and where does it fail?** Each tool has its own page: what it establishes, how actors are expected to respond, its failure scenarios and the burden it places on government.",
+        "href": "#tools"
+      }
+    ]
+  },
   "proposals": {
     "intro": "We use five recently published pacing proposals as reference points; each mentions which verification tools it would rely on.",
     "items": [
@@ -63,7 +85,7 @@ window.PACING_DATA = {
       [
         {
           "type": "p",
-          "text": "[**We Must Pace the Frontier**](https://darioamodei.com/post/we-must-pace-the-frontier) (Dario Amodei, 2026). In this essay, the chief executive of the AI company Anthropic argues that AI systems helping to build the next generation of AI are now speeding up progress, and that pacing is needed for safety work to keep up. The essay sets out three steps:"
+          "text": "[**We Must Pace the Frontier**](https://darioamodei.com/post/we-must-pace-the-frontier) (Dario Amodei, 2026; [part 2](https://darioamodei.com/post/we-must-pace-the-frontier-part-2), November 2026). In the first essay, the chief executive of the AI company Anthropic argues that AI systems helping to build the next generation of AI are now speeding up progress, and that pacing is needed for safety work to keep up. The essay sets out three steps:"
         },
         {
           "type": "ol",
@@ -76,9 +98,62 @@ window.PACING_DATA = {
         {
           "type": "p",
           "text": "In the meantime, chip export controls protect the US lead."
+        },
+        {
+          "type": "p",
+          "text": "The second essay turns these steps into five principles for legislation aimed at frontier companies: risk assessments before each new frontier model is trained or used internally, with serious incidents disclosed; mandatory testing by government agencies or licensed third parties, with the power to block releases and internal training; evaluators embedded in companies with employee-like access, on the model of bank supervision; a waiting period, initially of about 60 to 90 days, before a more capable model may be used to improve future models; and capability thresholds set by a qualified agency, which can block training or deployment above them. It prefers this blocking approach to limits on compute, and keeps export controls and blocks on Chinese remote access to US data centres as the measures towards China."
         }
       ]
-    ]
+    ],
+    "map": {
+      "paragraphs": [
+        "The five proposals were chosen because they are the most discussed and the most specific about verification, not because they span the range of views on pacing. To show where they sit, the chart places each on two axes read from its text: how far it would slow frontier development (from testing and gating of releases, through limits on compute or training, to a stop on frontier training) and who it would bind (one company's own commitment, national law, or an agreement between states).",
+        "Four of the five sit at the far end of both axes: an agreement between states that stops or pauses frontier training (Building the Pause Button would pause only once a computing-power threshold is crossed). Amodei's essays are the exception, starting from one company's commitment and national law, and gating releases by capability rather than limiting compute. Proposals that stop at national law, such as the bills now before US legislators, would sit in the middle row alongside Amodei's; they are not yet covered here. The positions are our reading of each proposal, not the authors'."
+      ],
+      "slowAxis": {
+        "label": "How far it would slow the frontier",
+        "steps": [
+          "Testing and gating of releases",
+          "Limits on compute or training",
+          "Stop on frontier training"
+        ]
+      },
+      "scopeAxis": {
+        "label": "Who it would bind",
+        "steps": [
+          "One company's commitment",
+          "National law",
+          "Agreement between states"
+        ]
+      },
+      "points": [
+        {
+          "name": "MIRI agreement",
+          "slow": 3,
+          "scope": 3
+        },
+        {
+          "name": "AI 2040: Plan A",
+          "slow": 3,
+          "scope": 3
+        },
+        {
+          "name": "Building the Pause Button",
+          "slow": 3,
+          "scope": 3
+        },
+        {
+          "name": "Hardwired Pause",
+          "slow": 3,
+          "scope": 3
+        },
+        {
+          "name": "We Must Pace the Frontier",
+          "slow": 1,
+          "scope": 2
+        }
+      ]
+    }
   },
   "ranking": {
     "intro": "The table below shows how much each proposal relies on each tool. Tools are ranked by a weighted count (Core = 1, Partial = 0.5, Option = 0.2), with ties going to the tool with more Core entries.",
@@ -103,6 +178,15 @@ window.PACING_DATA = {
       ],
       [
         "2",
+        "Independent capability evaluation",
+        "Partial",
+        "Partial",
+        "Partial",
+        "Core",
+        "Core"
+      ],
+      [
+        "3",
         "Physical chip inspection",
         "Core",
         "Core",
@@ -111,22 +195,13 @@ window.PACING_DATA = {
         "—"
       ],
       [
-        "3",
+        "4",
         "Interconnect bandwidth cap",
         "Option",
         "Core",
         "Core",
         "Partial",
         "—"
-      ],
-      [
-        "4",
-        "Independent capability evaluation",
-        "Partial",
-        "Partial",
-        "Partial",
-        "Core",
-        "Option"
       ],
       [
         "5",
@@ -138,12 +213,150 @@ window.PACING_DATA = {
         "—"
       ]
     ],
-    "legend": "**Core:** central or required. **Partial:** a broader or closely related check is discussed. **Option:** described as a possibility, without commitment. **—:** not discussed."
+    "legend": "**Core:** central or required. **Partial:** a broader or closely related check is discussed. **Option:** described as a possibility, without commitment. **—:** not discussed.",
+    "summary": {
+      "intro": "The table below reads the same proposals the other way round: the rules each would impose, the verification it names, and what it leaves to be worked out. A rule with no tool named against it is where verification is left unsaid.",
+      "header": [
+        "Proposal",
+        "Rules it would impose",
+        "Verification it names",
+        "Left to be worked out"
+      ],
+      "rows": [
+        [
+          "MIRI agreement",
+          "Registration of every chip cluster above 16 H100-equivalents, gathered in monitored facilities; a ban on training runs above 10²⁴ FLOP, and prior approval with inspectors present between 10²² and 10²⁴; limits on which training techniques may be used; approval of every chip transfer",
+          "Chip production ledger and physical chip inspection (core); cloud workload metering and capability evaluation (partial); interconnect bandwidth cap (option)",
+          "How limits on training techniques would be checked: none of the five tools observes which techniques a training run uses"
+        ],
+        [
+          "AI 2040: Plan A",
+          "A pause on frontier training after a joint US–China declaration; data centres above 10,000 H100-equivalents converted to run existing models only; smaller sites report and face spot checks; verified evaluations before any release",
+          "Chip production ledger, physical chip inspection and interconnect bandwidth cap (core); capability evaluation and cloud workload metering (partial)",
+          "Little: each rule has a tool named against it"
+        ],
+        [
+          "Building the Pause Button",
+          "A pause triggered by a computing-power threshold; tracking of chips from factory to user, with identity checks on cloud customers; limits on how chips connect, later built into the chips; legal rules, with violators cut off from firmware updates, design software, cloud access and chipmaking tools",
+          "Chip production ledger and interconnect bandwidth cap (core); capability evaluation (partial); physical chip inspection and cloud workload metering (option)",
+          "How the pause itself would be verified once triggered: the proposal builds the means to pause but says less about checking that a pause is kept"
+        ],
+        [
+          "Hardwired Pause",
+          "A census of every chip able to train frontier models, with registration at licensed factories and verified destruction; during the pause, licensed operators separate from AI companies run approved models only, eventually on chips that cannot train; buybacks and an amnesty for past export-control evasion",
+          "Chip production ledger, physical chip inspection and capability evaluation (core); interconnect bandwidth cap and cloud workload metering (partial)",
+          "Little: each rule has a tool named against it"
+        ],
+        [
+          "Amodei",
+          "Part 1: independent evaluators with employee-like access; common limits among companies in democratic countries, backed by regulation and based on capabilities; agreements sought with China; export controls meanwhile. Part 2: risk assessments before training or internal use; mandatory testing with the power to block releases and internal training; a waiting period of about 60 to 90 days before a new model may be used to improve the next; capability thresholds set by an agency that can block training or deployment",
+          "Independent capability evaluation (core), with evaluators embedded in companies; export controls, which this comparison does not cover",
+          "Chip production ledger, physical chip inspection, interconnect bandwidth cap and cloud workload metering are not discussed. How a waiting period on using models for AI research would be verified, beyond evaluators' access"
+        ]
+      ]
+    }
+  },
+  "rules": {
+    "intro": "A proposal is a bundle of rules, and each rule sets its own verification task. The rules below recur across the proposals above and in the policy options now being analysed by others; the list is a working one, not a complete taxonomy. For each rule, the table shows which of the five tools could establish compliance directly, which could help, and which has no bearing on it. This is our classification, read from the tool pages below.",
+    "items": [
+      {
+        "id": "compute-cap",
+        "name": "Compute cap",
+        "text": "A limit on the computing power that may be used for frontier training or AI research, as a share or as an amount."
+      },
+      {
+        "id": "training-pause",
+        "name": "Training pause",
+        "text": "No frontier training runs above a threshold, for a set period or until conditions are met."
+      },
+      {
+        "id": "approved-training",
+        "name": "Approved training",
+        "text": "Training above a threshold needs prior approval and may be subject to conditions, such as inspectors present or limits on techniques."
+      },
+      {
+        "id": "release-gating",
+        "name": "Release gating",
+        "text": "A new model may not be released, or used, until it has passed agreed tests or a waiting period."
+      },
+      {
+        "id": "limits-on-ai-improving-ai",
+        "name": "Limits on AI improving AI",
+        "text": "Restrictions on using frontier models for AI research, such as a waiting period before a new model may be used to build the next, or a cap on AI's share of research."
+      },
+      {
+        "id": "price-based-measures",
+        "name": "Price-based measures",
+        "text": "A tax on research compute or on model use, instead of a quantity limit."
+      }
+    ],
+    "header": [
+      "Rule",
+      "Chip production ledger",
+      "Physical chip inspection",
+      "Independent capability evaluation",
+      "Interconnect bandwidth cap",
+      "Cloud workload metering"
+    ],
+    "rows": [
+      [
+        "Compute cap",
+        "Verifies",
+        "Helps",
+        "—",
+        "Helps",
+        "Verifies"
+      ],
+      [
+        "Training pause",
+        "Helps",
+        "Verifies",
+        "Helps",
+        "Verifies",
+        "Helps"
+      ],
+      [
+        "Approved training",
+        "Helps",
+        "Verifies",
+        "Helps",
+        "—",
+        "Helps"
+      ],
+      [
+        "Release gating",
+        "—",
+        "—",
+        "Verifies",
+        "—",
+        "—"
+      ],
+      [
+        "Limits on AI improving AI",
+        "—",
+        "—",
+        "Helps",
+        "—",
+        "—"
+      ],
+      [
+        "Price-based measures",
+        "Helps",
+        "—",
+        "—",
+        "—",
+        "Verifies"
+      ]
+    ],
+    "legend": "**Verifies:** can establish compliance with the rule on its own, within the actors and sites it reaches. **Helps:** supplies evidence the rule needs, but cannot establish compliance alone. **—:** has no bearing on the rule.",
+    "closing": [
+      "Two rows stand out. Release gating rests on a single tool, so that tool's failure scenarios are the rule's. Limits on AI improving AI have no tool here that verifies them: the proposals that impose them rely on evaluators' access inside companies, which this comparison does not yet cover."
+    ]
   },
   "toolsIntro": "The tools address different parts of the problem. The first two establish an inventory and check its physical counterpart. The remaining three examine capabilities, restrict communication or account for compute use.",
   "builder": {
     "intro": [
-      "The package explorer uses the assessments in this note to illustrate how different priorities change the selection of tools. Up to three priorities and a preferred limit on invasiveness can be selected. The explanation shows which tools meet the scoring rule, which are added as supporting measures, and what trade-offs follow.",
+      "The package explorer uses the assessments in this note to illustrate how different priorities change the selection of tools. A rule to verify, up to three priorities and a preferred limit on invasiveness can be selected; tools that have no bearing on the chosen rule are left out. The explanation shows which tools meet the scoring rule, which are added as supporting measures, and what trade-offs follow. It also lists what the package asks of AI labs and of government, and its blind spots: the routes to more capable AI that no tool in it reaches, and the actors expected to work around it.",
       "The result is a starting point for discussion. It does not estimate the combined probability of detecting violations, the total cost of a regime or the likelihood that states would accept it. Several tools may share the same blind spot, and a package can require more access than any headline mechanism suggests."
     ],
     "supportingLead": "Supporting measures in the configuration assessed here:",
@@ -259,6 +472,12 @@ window.PACING_DATA = {
         ]
       },
       "burden": "A registry body – national at first, then international under an agreement – collects records from chipmakers, distributors and data-centre operators, checks them against customs, tax and sales data, and investigates gaps. It builds on export-control licensing and on records firms already keep (for example for tax deductions and warranties), although tracking millions of chips a year by serial number must be automated. The burden rises considerably if chips must also be gathered in declared sites and inspected, as the MIRI agreement requires.",
+      "routes": {
+        "compute": "yes",
+        "algorithms": "no",
+        "postTraining": "no",
+        "elicitation": "no"
+      },
       "dependsOn": [],
       "dependsOnWhy": {},
       "sources": [
@@ -373,6 +592,12 @@ window.PACING_DATA = {
         ]
       },
       "burden": "Inspection requires an inspectorate of trained, security-vetted staff, with rights of access and agreed rules for warrants, disputes and inspections of suspected hidden sites. While periodic visits to declared sites represent a moderate effort, continuous monitoring (cameras, seals, sensors) and short-notice inspections of suspected sites would require a standing international body, comparable to nuclear safeguards. Automated location checks on chips could lighten this load, with inspectors sent only to investigate alerts.",
+      "routes": {
+        "compute": "yes",
+        "algorithms": "no",
+        "postTraining": "no",
+        "elicitation": "no"
+      },
       "dependsOn": [
         "ledger"
       ],
@@ -492,6 +717,12 @@ window.PACING_DATA = {
         ]
       },
       "burden": "Governments need accredited evaluators (today, national AI safety institutes and some private auditors), with scarce experts and secure facilities for testing models without exposing them. They must also set thresholds and decision rules in advance – including what happens when results are inconclusive – and agree to recognise each other's results. Testing capacity must keep up with the pace of frontier releases, and regional institutes could serve states without their own.",
+      "routes": {
+        "compute": "yes",
+        "algorithms": "yes",
+        "postTraining": "yes",
+        "elicitation": "yes"
+      },
       "dependsOn": [],
       "dependsOnWhy": {},
       "sources": [
@@ -614,6 +845,12 @@ window.PACING_DATA = {
         ]
       },
       "burden": "Regulators must audit facilities: checking network maps and cabling, approving changes to network layout and procedures for loading models, and inspecting sites at random, including the supply of networking hardware. While the cap itself is cheap to install, checking that every link is covered requires staff who understand data-centre networks. Caps built into chips would add standards and certification.",
+      "routes": {
+        "compute": "yes",
+        "algorithms": "no",
+        "postTraining": "no",
+        "elicitation": "no"
+      },
       "dependsOn": [
         "inspections"
       ],
@@ -739,6 +976,12 @@ window.PACING_DATA = {
         ]
       },
       "burden": "Regulators set common counting rules and thresholds, receive providers' reports, and audit their records and identity checks. Most of the work therefore falls on providers and reuses billing and customer checks that already exist for export controls, while agreed counting conventions avoid disputes about what counts. Reconciling reports across countries would, however, require an international body, for example one modelled on the Financial Action Task Force against money laundering.",
+      "routes": {
+        "compute": "partly",
+        "algorithms": "no",
+        "postTraining": "no",
+        "elicitation": "no"
+      },
       "dependsOn": [],
       "dependsOnWhy": {},
       "sources": [

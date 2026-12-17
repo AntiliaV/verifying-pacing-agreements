@@ -7,14 +7,18 @@
 //               kind "benefit": 5 is best. kind "cost": 5 is heaviest.
 //   words       the word shown next to a meter, by score 1 to 5.
 //   colours     blue dots (benefit), brown squares (cost), hollow marks (empty).
+//   routes      the names of the four routes to more capable AI, used by the package
+//               builder's blind-spot list (each tool's "routes" field says which it reaches).
 //   builder     the numbers used by the package builder (js/builder.js). Changing them
 //               changes its results; run tests.html (or node js/builder.tests.js) afterwards.
 // Must stay valid JSON after "window.PACING_METHOD =".
 
 window.PACING_METHOD = {
   "sectionTitles": {
+    "start": "Start here",
     "proposals": "Pacing proposals",
     "ranking": "How central each tool is to the proposals",
+    "rules": "Pacing rules and the tools that can verify them",
     "tools": "Verification interventions",
     "builder": "What could a verification package include",
     "appendix": "Appendix",
@@ -37,7 +41,11 @@ window.PACING_METHOD = {
     "contribution": "Under ideal conditions, how does this contribute to pacing?",
     "failures": "Failure scenarios",
     "burden": "Regulatory burden",
-    "sources": "Sources"
+    "sources": "Sources",
+    "readMore": "Read the long-form article →",
+    "whereTheySit": "Where the proposals sit",
+    "whatEachSays": "What each proposal says, and leaves unsaid",
+    "onThisScale": "On this scale"
   },
   "howWeScore": {
     "intro": "We score each tool on six criteria, shown on five-point meters (dots for what a tool achieves, squares for what it costs). A verification tool does not itself slow AI development; what matters is whether the rule it lets us check would slow it if fully respected. \"Relevance to pacing\" therefore asks how many routes to more capable AI the verified rule would close. We distinguish four routes: more computing power for training, better algorithms, more training after the main run, and better ways of drawing out what a model can already do.",
@@ -184,6 +192,13 @@ window.PACING_METHOD = {
       "any": 5,
       "medium": 3,
       "low": 2
-    }
+    },
+    "ruleAny": "any"
+  },
+  "routes": {
+    "compute": "more computing power for training",
+    "algorithms": "better algorithms",
+    "postTraining": "more training after the main run",
+    "elicitation": "better ways of drawing out what a model can already do"
   }
 };

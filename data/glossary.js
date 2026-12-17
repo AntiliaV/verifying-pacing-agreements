@@ -224,6 +224,6 @@ window.PACING_GLOSSARY = [
     "match": [
       "We Must Pace the Frontier"
     ],
-    "definition": "Dario Amodei's 2026 essay proposing a three-step plan for pacing AI development."
+    "definition": "Dario Amodei's two 2026 essays on pacing AI development: a three-step plan, then five principles for legislation."
   }
 ];
