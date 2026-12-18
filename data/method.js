@@ -22,7 +22,7 @@ window.PACING_METHOD = {
     "proposals": "Pacing proposals and how to verify them",
     "tools": "Verification mechanisms",
     "builder": "Verification package builder",
-    "appendix": "The method",
+    "appendix": "Appendix",
     "howWeScore": "How we score",
     "glossary": "Glossary"
   },
@@ -104,7 +104,10 @@ window.PACING_METHOD = {
     "selectNone": "Untick all",
     "filterRule": "Rule it helps verify",
     "filterKind": "What it establishes",
-    "filterStage": "Where it acts"
+    "filterStage": "Where it acts",
+    "anyOption": "Any",
+    "showAllProposals": "Show all proposals",
+    "hideProposals": "Hide the list"
   },
   "howWeScore": {
     "intro": "We score each mechanism on six criteria, shown on five-point meters (dots for what a mechanism achieves, squares for what it costs). A verification mechanism does not itself slow AI development; what matters is whether the rule it lets us check would slow it if fully respected. \"Relevance to pacing\" therefore asks how many routes to more capable AI the verified rule would close. We distinguish four routes: more computing power for training, better algorithms, more training after the main run, and better ways of drawing out what a model can already do.",

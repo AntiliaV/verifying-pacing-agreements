@@ -444,19 +444,15 @@
       h("input", { type: "search", id: id, placeholder: label, oninput: function (e) { onInput(e.target.value.trim().toLowerCase()); } })
     ]);
   }
-  function chipGroup(legend, options, picked, onChange) {
-    return h("fieldset", { class: "filter-group" }, [
-      h("legend", null, legend),
-      h("div", { class: "chips" }, options.map(function (opt) {
-        var input = h("input", { type: "checkbox", value: opt });
-        input.addEventListener("change", function () {
-          var at = picked.indexOf(opt);
-          if (input.checked && at === -1) { picked.push(opt); }
-          if (!input.checked && at !== -1) { picked.splice(at, 1); }
-          onChange();
-        });
-        return h("label", { class: "chip" }, [input, h("span", null, opt)]);
-      }))
+  // A filter is a menu: "Any", then its options. "picked" holds the option chosen, if any.
+  function selectFilter(id, label, options, picked, onChange) {
+    return h("div", { class: "filter-select" }, [
+      h("label", { for: id, class: "filter-label" }, label),
+      h("select", { id: id, onchange: function (e) {
+        picked.length = 0;
+        if (e.target.value) { picked.push(e.target.value); }
+        onChange();
+      } }, [h("option", { value: "" }, L.anyOption)].concat(options.map(function (opt) { return h("option", { value: opt }, opt); })))
     ]);
   }
   // An item passes a group of filters when no option is ticked, or one of its values is.
@@ -473,8 +469,11 @@
       return { id: slug(row[0]), name: row[0], values: row.slice(1), blocks: blocks, text: (row.join(" ") + " " + JSON.stringify(blocks)).toLowerCase() };
     });
     var query = "";
+    var expanded = false;
     var picked = fl.header.slice(1).map(function () { return []; });
     var pickList = h("ul", { class: "pick-list" });
+    // The list stays closed until it is opened, searched or filtered.
+    var showAll = h("button", { type: "button", class: "text-button", "aria-expanded": "false", onclick: function () { expanded = !expanded; drawList(); } }, L.showAllProposals);
     var chosenBox = h("div", { class: "chosen-proposals" });
     var saysBox = h("div", { class: "says-box" });
     function isSelected(p) { return selectedProposals.indexOf(p.id) !== -1; }
@@ -486,6 +485,10 @@
     function select(ids) { setSelectedProposals(proposals.map(function (p) { return p.id; }).filter(function (id) { return ids.indexOf(id) !== -1; })); }
     function drawList() {
       pickList.textContent = "";
+      var narrowed = !!query || picked.some(function (set) { return set.length; });
+      showAll.textContent = expanded ? L.hideProposals : L.showAllProposals;
+      showAll.setAttribute("aria-expanded", String(expanded));
+      if (!expanded && !narrowed) { return; }
       var list = shown();
       if (!list.length) { pickList.appendChild(h("li", { class: "empty-state" }, L.noMatch)); return; }
       list.forEach(function (p) {
@@ -494,8 +497,7 @@
         input.addEventListener("change", function () {
           select(input.checked ? selectedProposals.concat([p.id]) : selectedProposals.filter(function (id) { return id !== p.id; }));
         });
-        pickList.appendChild(h("li", null, h("label", { class: "choice pick" }, [input, h("span", { class: "pick-name" }, p.name),
-          h("span", { class: "pick-tags" }, p.values.map(function (v) { return h("span", { class: "tag" }, v); }))])));
+        pickList.appendChild(h("li", null, h("label", { class: "choice pick" }, [input, h("span", { class: "pick-name" }, p.name)])));
       });
     }
     function drawChosen() {
@@ -505,7 +507,6 @@
       chosenBox.appendChild(h("ul", { class: "proposal-list" }, list.map(function (p, i) {
         return h("li", null, h("details", { class: "proposal" }, [
           h("summary", null, [
-            h("span", { class: "proposal-number", "aria-hidden": "true" }, "0" + (i + 1)),
             h("span", null, p.name),
             h("span", { class: "disclosure-icon", "aria-hidden": "true" })
           ]),
@@ -517,8 +518,14 @@
       saysBox.textContent = "";
       var names = selectedNames();
       if (!names.length) { saysBox.appendChild(h("p", { class: "empty-state" }, L.noneSelectedSays)); return; }
+      // One entry per ticked proposal, closed until it is clicked, like the descriptions above.
       saysBox.appendChild(caption("proposalsTable", L.saysTable));
-      saysBox.appendChild(saysGrid(newCtx(pageCtx), names));
+      saysBox.appendChild(h("ul", { class: "proposal-list" }, names.map(function (name) {
+        return h("li", null, h("details", { class: "proposal" }, [
+          h("summary", null, [h("span", null, name), h("span", { class: "disclosure-icon", "aria-hidden": "true" })]),
+          h("div", { class: "proposal-body says-body" }, saysGrid(newCtx(pageCtx), [name], true))
+        ]));
+      })));
     }
     selectionListeners.push(function () { drawList(); drawChosen(); drawSays(); refreshScrollCues(); });
     drawList(); drawChosen(); drawSays();
@@ -528,10 +535,12 @@
         h("h3", null, L.exploreProposals), para(DATA.proposals.intro, pageCtx),
         h("div", { class: "explore" }, [
           searchBox("proposal-search", L.searchProposals, function (q) { query = q; drawList(); }),
-          h("div", { class: "filters" }, fl.header.slice(1).map(function (label, k) { return chipGroup(label, METHOD.proposalFilterOptions[k], picked[k], drawList); })),
+          h("div", { class: "filters" }, fl.header.slice(1).map(function (label, k) { return selectFilter("proposal-filter-" + k, label, METHOD.proposalFilterOptions[k], picked[k], drawList); })),
           h("p", { class: "field-hint" }, L.selectProposals),
           pickList,
           h("div", { class: "section-actions" }, [
+            showAll,
+            " ",
             h("button", { type: "button", class: "text-button", onclick: function () { select(selectedProposals.concat(shown().map(function (p) { return p.id; }))); } }, L.selectAll),
             " ",
             h("button", { type: "button", class: "text-button", onclick: function () { select([]); } }, L.selectNone)
@@ -555,9 +564,9 @@
 
   // What each proposal says and leaves unsaid: a grid. Each rule points to the verification
   // the proposal names, or on to "Checks?" when it names none.
-  function saysGrid(ctx, names) {
+  function saysGrid(ctx, names, single) {
     var sm = DATA.ranking.summary;
-    var grid = h("div", { class: "says", role: "table", "aria-label": L.saysTable });
+    var grid = h("div", { class: single ? "says says-single" : "says", role: "table", "aria-label": L.saysTable });
     grid.appendChild(h("div", { class: "says-head", role: "row" }, [sm.header[0], L.saysRule, L.saysNamed, L.saysLeft].map(function (c) {
       return h("div", { class: "says-h", role: "columnheader" }, c);
     })));
@@ -668,9 +677,9 @@
         h("div", { class: "explore" }, [
           searchBox("mechanism-search", L.searchMechanisms, function (q) { query = q; drawCards(); }),
           h("div", { class: "filters" }, [
-            chipGroup(L.filterRule, DATA.rules.items.map(function (r) { return r.name; }), picked[0], drawCards),
-            chipGroup(L.filterKind, kinds, picked[1], drawCards),
-            chipGroup(L.filterStage, METHOD.lifecycle, picked[2], drawCards)
+            selectFilter("mechanism-filter-rule", L.filterRule, DATA.rules.items.map(function (r) { return r.name; }), picked[0], drawCards),
+            selectFilter("mechanism-filter-kind", L.filterKind, kinds, picked[1], drawCards),
+            selectFilter("mechanism-filter-stage", L.filterStage, METHOD.lifecycle, picked[2], drawCards)
           ])
         ]),
         cards
