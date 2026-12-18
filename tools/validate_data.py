@@ -91,7 +91,7 @@ STANCES = ["cooperate", "circumvent", "undermine"]
 TOOL_KEYWORDS = {"ledger": ["ledger"], "inspections": ["inspection"], "evaluations": ["evaluation"],
                  "bandwidth": ["interconnect", "bandwidth"], "metering": ["metering"]}
 # Top-level fields of data/interventions.js (anything else is left over from an older version).
-DATA_KEYS = ["siteTitle", "introduction", "summary", "proposals", "ranking", "rules", "toolsIntro", "builder", "strategy", "requirements", "objectives", "interventions"]
+DATA_KEYS = ["siteTitle", "introduction", "summary", "proposals", "ranking", "rules", "builder", "strategy", "requirements", "objectives", "interventions"]
 # Section titles in data/method.js.
 TITLE_KEYS = ["summary", "proposals", "tools", "builder", "appendix", "howWeScore", "glossary"]
 # The four routes to more capable AI (Agenda section 3.2), as the "routes" field of each tool names them,
@@ -113,6 +113,7 @@ RULES_TITLE = "The rules"
 RELIES_TITLE = "Verification mechanisms most core to the proposals"
 EXPLORE_TOOLS_TITLE = "Explore verification mechanisms"
 STRATEGY_TITLE = "Strategic considerations"
+BUILDER_TEXT_TITLE = "Package builder: how it works, and supporting measures"
 # The filters of "Explore proposals": one value per proposal and per filter, from a fixed list.
 FILTERS_TITLE = "Filters for proposals"
 FILTERS_HEADER = ["Proposal", "How it handles physical compute", "How it handles software progress", "Who it binds"]
@@ -333,7 +334,7 @@ def parse_website(path):
             web["requirements"] = {"intro": paras, "table": [b[1] for b in blocks if b[0] == "table"][0]}
         elif h2.startswith("3.") and h3 == OBJECTIVES_TITLE:
             web["objectives"] = parse_objectives(blocks)
-        elif h2.startswith("3.") and h3 is None:
+        elif h3 == BUILDER_TEXT_TITLE:
             web["builder"] = parse_builder(blocks)
         elif h2 == "Mechanism pages" and h3:
             web["tools"][h3] = parse_tool(blocks)
@@ -602,7 +603,7 @@ def check_structure(data, method, glossary):
     if not isinstance(items, list) or not items:
         error("'interventions' must be a non-empty list")
         return []
-    for key in ("siteTitle", "toolsIntro"):
+    for key in ("siteTitle",):
         present("data." + key, data.get(key))
     for key in ("introduction",):
         present("data." + key, data.get(key), list)
@@ -878,7 +879,7 @@ def check_site_text(data, method, glossary, web):
     eq("rules: table rows", ru.get("rows"), wr["table"][1:])
     eq("rules: closing paragraph", ru.get("closing"), [wr["closing"]])
 
-    eq("tools section: introduction (section 6)", [data.get("toolsIntro")], web["tools_intro"])
+    eq("mechanism explorer: no lead paragraph", web["tools_intro"], [])
     bd, wb = data.get("builder", {}), web["builder"]
     eq("package section: paragraphs before the list", bd.get("intro"), wb["intro"])
     eq("package section: line before the list", bd.get("supportingLead"), wb["supportingLead"])

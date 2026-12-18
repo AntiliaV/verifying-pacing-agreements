@@ -28,11 +28,6 @@
 window.PACING_DATA = {
   "siteTitle": "Verifying agreements to pace AI",
   "introduction": [
-    "An agreement to slow frontier AI development faces a practical problem: how can participants gain enough confidence that others are exercising the same restraint? A company that delays training may lose ground to a competitor. A state that accepts limits may fear a rival's undisclosed programme. Verification can reduce these uncertainties, but it also requires access to commercially and strategically sensitive information, infrastructure or decisions.",
-    "Pacing means deliberately moderating the development, deployment or spread of AI capabilities. Its purpose may be to give safety research, institutions and public deliberation more time to respond to emerging risks. Agreements can take different forms: a limit on training compute, a temporary pause, or a requirement to demonstrate specified safeguards before developing or releasing a model. Each creates a different verification task.",
-    "This note compares verification mechanisms: chip production ledgers, physical chip inspections, independent capability evaluations, interconnect bandwidth caps and cloud workload metering. It examines what each can establish, how that evidence could support pacing, and what compliance would require from governments, AI developers and infrastructure providers. Recent pacing proposals provide reference points for the comparison.",
-    "The central finding is that a credible regime would need complementary mechanisms. A ledger records where chips should be; inspections check those declarations; metering and network controls provide evidence about, or place limits on, their use; evaluations test selected model capabilities. None establishes, by itself, that frontier capability development has stopped.",
-    "The design challenge is therefore to obtain enough assurance about a specified restriction while limiting unnecessary disclosure, disruption and external control. More access can improve assurance, but it can also make an agreement harder to negotiate and sustain. Better technical design and governance may reduce both problems.",
     "This note develops one part of the research agenda in [*Pacing the Frontier*](https://pacing.tech/): understanding how verification requirements and the responses they induce affect the prospects for coordinated restraint."
   ],
   "summary": {
@@ -56,7 +51,7 @@ window.PACING_DATA = {
     ]
   },
   "proposals": {
-    "intro": "We use recently published pacing proposals as reference points; each mentions which verification mechanisms it would rely on.",
+    "intro": "We use recently published pacing proposals as reference points.",
     "items": [
       [
         {
@@ -411,7 +406,6 @@ window.PACING_DATA = {
       "Two rows stand out. Release gating rests on a single mechanism, so that mechanism's failure scenarios are the rule's. Limits on AI improving AI have no mechanism here that establishes any part of them: the proposals that impose them rely on evaluators' access inside companies."
     ]
   },
-  "toolsIntro": "The mechanisms address different parts of the problem: some establish an inventory and check its physical counterpart; others examine capabilities, restrict communication or account for compute use.",
   "builder": {
     "intro": [
       "The package builder combines verification mechanisms into packages and compares them on four dimensions. Assurance is the share of the chosen rules' objectives that a package establishes, an objective it only supports counting for half. Intrusiveness is the deepest access any of its mechanisms needs from AI labs. Cost is the heaviest burden any of them places on government. Feasibility is how soon its slowest mechanism is available, and how well each fits the chosen setting. One or several rules are ticked, or the rules of a proposal, and the setting is chosen: one state's law, or an agreement between states. Four weights then say how much each dimension matters. The builder lists every package that no other package beats on all four dimensions, shows the one that scores highest for the chosen weights, and reports for what share of all possible weights each package would come first. For each rule, the package page shows what the package establishes, what it only supports and what stays open. Mechanisms can then be added or removed by hand. It also lists what the package asks of AI labs and of government, and its blind spots: the routes to more capable AI that no mechanism in it reaches, and the actors expected to work around it.",

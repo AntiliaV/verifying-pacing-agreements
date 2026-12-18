@@ -675,7 +675,7 @@
       h("div", { id: "strategic-considerations", class: "subsection strategy" }, [h("h3", null, L.strategicConsiderations)].concat(
         DATA.strategy.paragraphs.map(function (ptext, i, list) { return h("p", { class: i === list.length - 1 ? "strategy-sources" : null }, rich(ptext, pageCtx)); }))),
       h("div", { id: "explore-mechanisms", class: "subsection" }, [
-        h("h3", null, L.exploreMechanisms), para(DATA.toolsIntro, pageCtx),
+        h("h3", null, L.exploreMechanisms),
         h("div", { class: "explore" }, [
           searchBox("mechanism-search", L.searchMechanisms, function (q) { query = q; drawCards(); }),
           h("div", { class: "filters" }, [
@@ -1281,19 +1281,6 @@
 
   function renderBuilder(pageCtx) {
     var s = h("section", { id: "builder", "aria-labelledby": "builder-title" }, [sectionHead("builder", T.builder)]);
-    var bt = DATA.builder;
-    s.appendChild(h("div", { class: "builder-text" }, [
-      bt.intro.map(function (p) { return para(p, pageCtx); }),
-      h("details", { class: "supporting-details" }, [
-        h("summary", null, ["Supporting measures", h("span", { class: "disclosure-icon", "aria-hidden": "true" })]),
-        h("div", { class: "reference-body" }, [
-          para(bt.supportingLead, pageCtx),
-          h("ul", { class: "bullets" }, bt.supporting.map(function (it) { return h("li", null, rich(it, pageCtx)); })),
-          bt.closing.map(function (p) { return para(p, pageCtx); })
-        ])
-      ])
-    ]));
-
     var resultsLink = h("a", {
       class: "view-results", href: packageHref(), target: "_blank", rel: "noopener",
       "aria-label": "View suggested package (opens in a new tab)"
