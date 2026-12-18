@@ -307,6 +307,111 @@
 
   // ---------- rules 4 to 8 together ----------
 
+  // ---------- packages compared on four dimensions ----------
+
+  // Every package that can be formed is measured on four dimensions, each turned into a
+  // value from 0 (worst) to 1 (best):
+  //   assurance      share of the objectives in scope that the package establishes, an
+  //                  objective it only supports counting for half;
+  //   intrusiveness  the deepest access any of its mechanisms needs (its highest
+  //                  invasiveness score), turned round;
+  //   cost           the heaviest burden any of them places on government, turned round;
+  //   feasibility    the lowest, over its mechanisms, of how soon the mechanism is available
+  //                  and how well it fits the setting (one state's law, or an agreement).
+  // Nothing is added up across mechanisms, so the 1-to-5 scores are only compared.
+  var DIMENSIONS = ["assurance", "intrusiveness", "cost", "feasibility"];
+  function readinessValue(v) { return v === "Now" ? 1 : v === "In 1\u20133 years" ? 0.5 : 0; }
+  function settingFit(req, setting) {
+    if (setting !== "national") { return 1; }
+    return req.national === "Yes" ? 1 : req.national === "Partly" ? 0.5 : 0;
+  }
+  function measure(data, ruleIds, ids, setting) {
+    var map = byId(data.interventions);
+    var cov = coverage(data, ruleIds, ids);
+    var supported = 0;
+    cov.rules.forEach(function (r) { r.objectives.forEach(function (o) { if (o.status === "supported") { supported += 1; } }); });
+    var inv = Math.max.apply(null, ids.map(function (id) { return map[id].scores.invasiveness.score; }));
+    var bur = Math.max.apply(null, ids.map(function (id) { return map[id].scores.burden.score; }));
+    var feas = Math.min.apply(null, ids.map(function (id) {
+      var req = requirementsOf(data, map[id]);
+      return Math.min(readinessValue(req.available), settingFit(req, setting));
+    }));
+    return { ids: ids, established: cov.established, supported: supported, total: cov.total, invasiveness: inv, burden: bur, feasibility: feas,
+      values: { assurance: cov.total ? (cov.established + 0.5 * supported) / cov.total : 0, intrusiveness: (5 - inv) / 4, cost: (5 - bur) / 4, feasibility: feas } };
+  }
+
+  // The packages that can be formed: every set of mechanisms that bear on what is to be
+  // verified and fit the setting, each with the supporting measures it requires.
+  function candidatePackages(data, scope, setting) {
+    var map = byId(data.interventions);
+    var cells = ruleCells(data);
+    var usable = function (id) { return settingFit(requirementsOf(data, map[id]), setting) > 0; };
+    var pool = data.interventions.filter(function (iv) {
+      var bears = !scope.filter || scope.ruleIds.some(function (rid) { return bearsOnRule(iv.id, rid, cells); });
+      return bears && usable(iv.id) && supportChain(iv.id, map).every(usable);
+    }).map(function (iv) { return iv.id; });
+    var order = data.interventions.map(function (iv) { return iv.id; });
+    var seen = {}, out = [];
+    for (var mask = 1; mask < (1 << pool.length); mask += 1) {
+      var picked = pool.filter(function (id, i) { return mask & (1 << i); });
+      var closed = resolveDependencies(picked, data.interventions).ids;
+      var ids = order.filter(function (id) { return closed.indexOf(id) !== -1; });
+      var key = ids.join(",");
+      if (!seen[key]) { seen[key] = true; out.push(ids); }
+    }
+    return out;
+  }
+
+  function weightedScore(values, weights) {
+    var total = 0, sum = 0;
+    DIMENSIONS.forEach(function (d, i) { total += weights[i] * values[d]; sum += weights[i]; });
+    return sum ? total / sum : 0;
+  }
+  // The best package for a set of weights; ties go to more assurance, then to fewer mechanisms.
+  function bestFor(list, weights) {
+    var best = null, bestScore = -1;
+    list.forEach(function (c) {
+      var s = weightedScore(c.values, weights);
+      var better = !best || s > bestScore + 1e-9 ||
+        (Math.abs(s - bestScore) <= 1e-9 && (c.values.assurance > best.values.assurance + 1e-9 ||
+          (Math.abs(c.values.assurance - best.values.assurance) <= 1e-9 && c.ids.length < best.ids.length)));
+      if (better) { best = c; bestScore = s; }
+    });
+    return best;
+  }
+
+  // Compare the candidate packages: keep those that no other package beats on all four
+  // dimensions, pick the one that scores highest for the weights, and count for what share
+  // of all possible weights (a grid over every split of the total between the four
+  // dimensions) each would come first.
+  function comparePackages(data, scope, setting, weights) {
+    var all = candidatePackages(data, scope, setting).map(function (ids) { return measure(data, scope.ruleIds, ids, setting); });
+    function geq(a, b) { return DIMENSIONS.every(function (d) { return a.values[d] >= b.values[d] - 1e-9; }); }
+    function same(a, b) { return geq(a, b) && geq(b, a); }
+    var frontier = all.filter(function (c, i) {
+      return !all.some(function (o, j) {
+        if (i === j) { return false; }
+        if (same(o, c)) { return o.ids.length < c.ids.length || (o.ids.length === c.ids.length && j < i); }
+        return geq(o, c);
+      });
+    });
+    var steps = 10, points = 0;
+    frontier.forEach(function (c) { c.firstFor = 0; });
+    for (var a = 0; a <= steps; a += 1) {
+      for (var b = 0; a + b <= steps; b += 1) {
+        for (var c2 = 0; a + b + c2 <= steps; c2 += 1) {
+          var win = bestFor(frontier, [a, b, c2, steps - a - b - c2]);
+          if (win) { win.firstFor += 1; }
+          points += 1;
+        }
+      }
+    }
+    frontier.forEach(function (c) { c.share = points ? c.firstFor / points : 0; });
+    frontier.sort(function (x, y) { return y.values.assurance - x.values.assurance || x.ids.length - y.ids.length; });
+    var use = weights.some(function (w) { return w > 0; }) ? weights : [1, 1, 1, 1];
+    return { candidates: all.length, frontier: frontier, winner: bestFor(frontier, use), weights: weights, setting: setting };
+  }
+
   function normaliseChoices(choices, method) {
     choices = choices || {};
     var valid = method.criteria.map(function (c) { return c.id; });
@@ -324,7 +429,12 @@
       maxBurden: method.builder.invasivenessLimits.hasOwnProperty(choices.maxBurden) ? choices.maxBurden : "any",
       must: (Array.isArray(choices.must) ? choices.must : []).filter(function (m, i, list) { return MUST.indexOf(m) !== -1 && list.indexOf(m) === i; }),
       proposal: typeof choices.proposal === "string" && choices.proposal ? choices.proposal : "any",
-      tools: Array.isArray(choices.tools) && choices.tools.length ? choices.tools.filter(function (t) { return typeof t === "string"; }) : null
+      tools: Array.isArray(choices.tools) && choices.tools.length ? choices.tools.filter(function (t) { return typeof t === "string"; }) : null,
+      // Four weights (assurance, intrusiveness, cost, feasibility), each from 0 to the
+      // maximum; when given, packages are compared on the four dimensions.
+      weights: Array.isArray(choices.weights) && choices.weights.length === 4 &&
+        choices.weights.every(function (w) { return typeof w === "number" && w >= 0 && w <= (method.builder.weightMax || 4); }) ? choices.weights.slice() : null,
+      setting: choices.setting === "national" ? "national" : "states"
     };
   }
 
@@ -387,6 +497,15 @@
 
     if (choices.tools) { selected = choices.tools.slice(); noneQualify = false; noneWithinLimit = false; }
 
+    // Weights given: the package is the one that scores highest on the four dimensions.
+    var optimised = null;
+    if (!choices.tools && choices.weights) {
+      optimised = comparePackages(data, scope, choices.setting, choices.weights);
+      selected = optimised.winner ? optimised.winner.ids.slice() : [];
+      noneQualify = false;
+      noneWithinLimit = !optimised.winner;
+    }
+
     // Rule 6: dependencies.
     var resolved = resolveDependencies(selected, interventions);
 
@@ -411,7 +530,7 @@
     });
 
     var excluded = rows.filter(function (r) { return resolved.ids.indexOf(r.id) === -1; }).map(function (r) {
-      var reason = choices.tools ? "notChosen" : !r.bearsOnRule ? "rule"
+      var reason = choices.tools ? "notChosen" : !r.bearsOnRule ? "rule" : optimised ? "weights"
         : r.violated.length ? (r.violated.length === 1 && r.violated[0] === "invasiveness" ? "invasiveness" : "constraint")
         : r.blockedBy.length ? "supportingMeasure" : "fit";
       var blockedWhy = {};
@@ -447,7 +566,7 @@
     // package does not, with the mechanisms that would restore it and why each is left out.
     var packageCoverage = noneWithinLimit ? null : coverage(data, scope.ruleIds, resolved.ids);
     var cost = null;
-    if (packageCoverage && !choices.tools) {
+    if (packageCoverage && !choices.tools && !optimised) {
       var baseline = coverage(data, scope.ruleIds, interventions.map(function (iv) { return iv.id; }));
       var rank = { open: 0, supported: 1, established: 2 };
       var excludedById = {};
@@ -484,6 +603,7 @@
       blindSpots: { missedRoutes: missedRoutes, partlyRoutes: partlyRoutes, workarounds: workarounds },
       asks: asks,
       manual: !!choices.tools,
+      optimised: optimised,
       scope: scope,
       coverage: packageCoverage,
       cost: cost
@@ -575,7 +695,15 @@
       return out;
     }
 
-    if (result.manual) {
+    if (result.optimised && !result.noneWithinLimit) {
+      // Packages compared on four dimensions: say what was weighed and where this package stands.
+      var op = result.optimised;
+      out.priorities = "The weights are " + DIMENSIONS.map(function (d, i) { return d + " " + op.weights[i]; }).join(", ") +
+        ", for " + (op.setting === "national" ? "rules under one state's law" : "an agreement between states") + ".";
+      out.why.push(op.candidates + (op.candidates === 1 ? " package" : " packages") + " can be formed from the mechanisms that bear on what is to be verified; " +
+        op.frontier.length + (op.frontier.length === 1 ? " is" : " are") + " not beaten by another on all four dimensions.");
+      out.why.push("This one scores highest for these weights, and would come first for " + Math.round(op.winner.share * 100) + "% of all possible weights.");
+    } else if (result.manual) {
       // Mechanisms picked by hand: the selection rules were not applied, so there is nothing
       // to say about fit; only the supporting measures that were added.
       out.priorities = "The mechanisms in this package were chosen by hand, so the priorities and the limit on invasiveness were not applied.";
@@ -785,6 +913,10 @@
         result.scope.ruleIds.map(function (rid) { return ruleById(data, rid).name; }).join(", ") + ")");
     }
     if (result.manual) { lines.push("Mechanisms chosen by hand."); }
+    if (result.optimised) {
+      lines.push("Setting: " + (result.optimised.setting === "national" ? "one state's law" : "an agreement between states"));
+      lines.push("Weights: " + DIMENSIONS.map(function (d, i) { return d + " " + result.optimised.weights[i]; }).join(", "));
+    }
     lines.push("Priorities: " + (result.choices.priorities.length
       ? result.choices.priorities.map(function (p) { return criterionById(method, p).priorityLabel; }).join(", ") : "all criteria equally"));
     lines.push("Maximum invasiveness for AI labs: " + (limitWords[result.choices.maxInvasiveness] || result.choices.maxInvasiveness));
@@ -802,6 +934,14 @@
     lines.push(text.priorities + " " + text.why.join(" "));
     if (text.givesUp) { lines.push(text.givesUp); }
     text.notes.forEach(function (n) { lines.push("- " + n); });
+    if (result.optimised) {
+      lines.push("");
+      lines.push("Packages that no other package beats:");
+      result.optimised.frontier.forEach(function (c) {
+        lines.push("- " + c.ids.map(function (id) { return map[id].name; }).join(" + ") + ": " + c.established + " of " + c.total + " objectives established, " +
+          c.supported + " supported; comes first for " + Math.round(c.share * 100) + "% of all weights");
+      });
+    }
     lines.push("");
     lines.push("What this package establishes:");
     var statusWord = { established: "Established", supported: "Supported", open: "Open" };
@@ -851,6 +991,10 @@
     bearsOnRule: bearsOnRule,
     toolsInCell: toolsInCell,
     requirementsOf: requirementsOf,
+    comparePackages: comparePackages,
+    candidatePackages: candidatePackages,
+    measure: measure,
+    DIMENSIONS: DIMENSIONS,
     violations: violations,
     objectivesFor: objectivesFor,
     proposalList: proposalList,

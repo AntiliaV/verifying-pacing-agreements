@@ -91,7 +91,7 @@ STANCES = ["cooperate", "circumvent", "undermine"]
 TOOL_KEYWORDS = {"ledger": ["ledger"], "inspections": ["inspection"], "evaluations": ["evaluation"],
                  "bandwidth": ["interconnect", "bandwidth"], "metering": ["metering"]}
 # Top-level fields of data/interventions.js (anything else is left over from an older version).
-DATA_KEYS = ["siteTitle", "introduction", "summary", "proposals", "ranking", "rules", "toolsIntro", "builder", "requirements", "objectives", "interventions"]
+DATA_KEYS = ["siteTitle", "introduction", "summary", "proposals", "ranking", "rules", "toolsIntro", "builder", "strategy", "requirements", "objectives", "interventions"]
 # Section titles in data/method.js.
 TITLE_KEYS = ["summary", "proposals", "tools", "builder", "appendix", "howWeScore", "glossary"]
 # The four routes to more capable AI (Agenda section 3.2), as the "routes" field of each tool names them,
@@ -112,6 +112,7 @@ SAYS_TITLE = "What kind of verification does each proposal entail?"
 RULES_TITLE = "The rules"
 RELIES_TITLE = "Verification mechanisms most core to the proposals"
 EXPLORE_TOOLS_TITLE = "Explore verification mechanisms"
+STRATEGY_TITLE = "Strategic considerations"
 # The filters of "Explore proposals": one value per proposal and per filter, from a fixed list.
 FILTERS_TITLE = "Filters for proposals"
 FILTERS_HEADER = ["Proposal", "How it handles physical compute", "How it handles software progress", "Who it binds"]
@@ -323,6 +324,8 @@ def parse_website(path):
             web["rules"] = {"intro": paras[0], "table": [b[1] for b in blocks if b[0] == "table"][0], "closing": paras[1]}
         elif h3 == RELIES_TITLE:
             web.setdefault("ranking", {}).update({"intro": paras[0] if len(paras) > 1 else None, "table": [b[1] for b in blocks if b[0] == "table"][0], "legend": paras[-1]})
+        elif h3 == STRATEGY_TITLE:
+            web["strategy"] = paras
         elif h3 == EXPLORE_TOOLS_TITLE:
             web["tools_intro"] = [p for p in paras if not p.startswith("**")]
             web["tool_descriptions"] = paras
@@ -969,7 +972,8 @@ def check_site_text(data, method, glossary, web):
         "howWeScore": "How we score",
     }
     labels = method.get("labels", {})
-    for key, want in (("exploreProposals", CONSIDERED_TITLE), ("whatEachSays", SAYS_TITLE), ("reliesOn", RELIES_TITLE), ("exploreMechanisms", EXPLORE_TOOLS_TITLE)):
+    eq("strategic considerations: paragraphs", (data.get("strategy") or {}).get("paragraphs"), web.get("strategy"))
+    for key, want in (("exploreProposals", CONSIDERED_TITLE), ("whatEachSays", SAYS_TITLE), ("reliesOn", RELIES_TITLE), ("strategicConsiderations", STRATEGY_TITLE), ("exploreMechanisms", EXPLORE_TOOLS_TITLE)):
         eq("subsection title '%s'" % key, labels.get(key), want)
     for key, want in expect.items():
         eq("section title '%s'" % key, titles.get(key), want)

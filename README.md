@@ -68,3 +68,7 @@ A design and writing guide is kept with the drafting files, outside this reposit
 ## Vocabulary
 
 One word per level, on every page: proposal, rule, objective, verification mechanism, package. The data files and the code keep older names (`interventions`, `tool.html`, `toolHref`); they are not shown to readers.
+
+## The package builder's two steps
+
+Step 1: the rules to verify (ticked, or a proposal's rules) and the setting (`setting=national` for one state's law; otherwise an agreement between states). Step 2: four weights, 0 to 4, on assurance, intrusiveness, cost and feasibility (`w=2,2,2,2`). `js/builder.js` (`comparePackages`) forms every set of mechanisms that bear on the rules, each with its supporting measures; measures each on the four dimensions without adding scores across mechanisms (share of objectives established, an objective only supported counting for half; highest invasiveness; highest burden; lowest of readiness and fit with the setting); keeps the packages that no other beats on all four; shows the one with the highest weighted total; and counts, over every split of ten points between the four dimensions, for what share of weights each would come first. A package page reached by an older address without `w=` still uses the earlier rules (priorities, limits, conditions), which the form no longer offers.

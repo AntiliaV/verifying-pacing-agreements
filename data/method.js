@@ -107,7 +107,28 @@ window.PACING_METHOD = {
     "filterStage": "Where it acts",
     "anyOption": "Any",
     "showAllProposals": "Show all proposals",
-    "hideProposals": "Hide the list"
+    "hideProposals": "Hide the list",
+    "strategicConsiderations": "Strategic considerations",
+    "setting": "Who the rules would bind",
+    "settingNational": "One state's law",
+    "settingStates": "An agreement between states",
+    "weightsLegend": "How much does each matter?",
+    "weightsHint": "From 0 (does not matter) to 4 (matters most).",
+    "dimAssurance": "Assurance",
+    "dimIntrusiveness": "Low intrusiveness for AI labs",
+    "dimCost": "Low cost for government",
+    "dimFeasibility": "Feasibility",
+    "colAssurance": "Assurance",
+    "colIntrusiveness": "Intrusiveness",
+    "colCost": "Cost",
+    "colFeasibility": "Feasibility",
+    "frontier": "Packages that no other package beats",
+    "frontierPackage": "Package",
+    "frontierBestFor": "Comes first for",
+    "frontierThis": "Shown above",
+    "frontierOpen": "Show this package",
+    "weights": "Weights",
+    "ofAllWeights": "of all weights"
   },
   "howWeScore": {
     "intro": "We score each mechanism on six criteria, shown on five-point meters (dots for what a mechanism achieves, squares for what it costs). A verification mechanism does not itself slow AI development; what matters is whether the rule it lets us check would slow it if fully respected. \"Relevance to pacing\" therefore asks how many routes to more capable AI the verified rule would close. We distinguish four routes: more computing power for training, better algorithms, more training after the main run, and better ways of drawing out what a model can already do.",
@@ -255,7 +276,9 @@ window.PACING_METHOD = {
       "medium": 3,
       "low": 2
     },
-    "ruleAny": "any"
+    "ruleAny": "any",
+    "weightMax": 4,
+    "weightDefault": 2
   },
   "routes": {
     "compute": "more computing power for training",

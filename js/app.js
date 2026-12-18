@@ -306,7 +306,7 @@
   // The contents list: the numbered sections, each with its subsections.
   var homeContents = [
     { id: "proposals", label: T.proposals, children: [{ id: "explore-proposals", label: L.exploreProposals }, { id: "what-each-says", label: L.whatEachSays }] },
-    { id: "tools", label: T.tools, children: [{ id: "most-core", label: L.reliesOn }, { id: "explore-mechanisms", label: L.exploreMechanisms }] },
+    { id: "tools", label: T.tools, children: [{ id: "most-core", label: L.reliesOn }, { id: "strategic-considerations", label: L.strategicConsiderations }, { id: "explore-mechanisms", label: L.exploreMechanisms }] },
     { id: "builder", label: T.builder },
     { id: "appendix", label: T.appendix, children: [{ id: "how-we-score", label: T.howWeScore }, { id: "glossary", label: T.glossary }] }
   ];
@@ -672,6 +672,8 @@
     return h("section", { id: "tools", "aria-labelledby": "tools-title" }, [
       sectionHead("tools", T.tools),
       h("div", { id: "most-core", class: "subsection relies-block" }, [h("h3", null, L.reliesOn), coreBox]),
+      h("div", { id: "strategic-considerations", class: "subsection strategy" }, [h("h3", null, L.strategicConsiderations)].concat(
+        DATA.strategy.paragraphs.map(function (ptext, i, list) { return h("p", { class: i === list.length - 1 ? "strategy-sources" : null }, rich(ptext, pageCtx)); }))),
       h("div", { id: "explore-mechanisms", class: "subsection" }, [
         h("h3", null, L.exploreMechanisms), para(DATA.toolsIntro, pageCtx),
         h("div", { class: "explore" }, [
@@ -865,6 +867,11 @@
       maxBurden: params.get("burden"),
       must: (params.get("must") || "").split(",").filter(Boolean),
       proposal: params.get("proposal"),
+      setting: params.get("setting"),
+      // Four weights, as "w=2,2,2,2". The form always works with weights; a package page
+      // reached by an older address, without them, keeps the earlier selection rules.
+      weights: params.get("w") ? params.get("w").split(",").map(Number)
+        : (page === "package" ? null : [1, 2, 3, 4].map(function () { return METHOD.builder.weightDefault; })),
       // Mechanisms picked by hand belong to the package page only.
       tools: page === "package" ? (params.get("tools") || "").split(",").filter(Boolean) : []
     }, METHOD);
@@ -892,6 +899,14 @@
 
   function choicesQuery() {
     var params = new URLSearchParams();
+    if (builderState.weights) {
+      if (builderState.rules && builderState.rules.length) { params.set("rules", builderState.rules.join(",")); }
+      if (builderState.proposal && builderState.proposal !== "any") { params.set("proposal", builderState.proposal); }
+      if (builderState.setting === "national") { params.set("setting", "national"); }
+      params.set("w", builderState.weights.join(","));
+      if (page === "package" && builderState.tools && builderState.tools.length) { params.set("tools", builderState.tools.join(",")); }
+      return "?" + params.toString();
+    }
     if (builderState.priorities.length) { params.set("priorities", builderState.priorities.join(",")); }
     params.set("limit", builderState.maxInvasiveness);
     if (builderState.maxBurden && builderState.maxBurden !== "any") { params.set("burden", builderState.maxBurden); }
@@ -1074,6 +1089,44 @@
     return nodes;
   }
 
+  // The packages that no other package beats on all four dimensions, most assurance first,
+  // with the share of all weights for which each would come first.
+  function frontierBlock(result, headingTag) {
+    var op = result.optimised;
+    var inv = criterion("invasiveness"), bur = criterion("burden");
+    var feasWord = function (v) { return v >= 1 ? "High" : v >= 0.5 ? "Medium" : "Low"; };
+    var shown = result.layers.map(function (l) { return l.id; }).sort().join();
+    var rows = op.frontier.map(function (c) {
+      var isShown = c.ids.slice().sort().join() === shown;
+      var q = new URLSearchParams(choicesQuery().slice(1)); q.set("tools", c.ids.join(","));
+      return [
+        [h("ul", { class: "cell-list" }, c.ids.map(function (id) { return h("li", null, h("a", { href: toolHref(id) }, byId[id].name)); })),
+          isShown ? h("span", { class: "rank rank-core" }, L.frontierThis) : h("a", { class: "rule-detail", href: "package.html?" + q.toString() }, L.frontierOpen + " \u2192")],
+        c.established + " of " + c.total + " objectives established, " + c.supported + " supported",
+        B.wordFor(inv, c.invasiveness, METHOD), B.wordFor(bur, c.burden, METHOD), feasWord(c.feasibility),
+        Math.round(c.share * 100) + "% " + L.ofAllWeights
+      ];
+    });
+    return [h(headingTag, { id: "frontier" }, L.frontier),
+      table([L.frontierPackage, L.colAssurance, L.colIntrusiveness, L.colCost, L.colFeasibility, L.frontierBestFor], rows, "frontier-table", true, L.frontier)];
+  }
+
+  function weightsWorkedOut(result) {
+    var op = result.optimised;
+    return h("details", { class: "worked", id: "package-method" }, [
+      h("summary", null, "How this was worked out"),
+      h("div", { class: "worked-body" }, h("ol", { class: "plain-list" }, [
+        h("li", null, "Every set of mechanisms that bear on what is to be verified is formed, each with the supporting measures it requires: " + op.candidates + " packages."),
+        h("li", null, "Assurance is the share of the objectives the package establishes, an objective it only supports counting for half."),
+        h("li", null, "Intrusiveness is the highest invasiveness score among its mechanisms, and cost the highest burden score. Scores are compared, never added up."),
+        h("li", null, "Feasibility is the lowest, over its mechanisms, of how soon the mechanism is available and how well it fits the setting."),
+        h("li", null, "A package is dropped if another is at least as good on all four dimensions and better on one. " + op.frontier.length + " remain."),
+        h("li", null, "Each dimension is put on a scale from 0 to 1 and multiplied by its weight; the package with the highest total is shown."),
+        h("li", null, "The share of all weights is counted over every way of splitting ten points between the four dimensions.")
+      ]))
+    ]);
+  }
+
   // On the package page, mechanisms can be added or removed by hand. The choice travels in the
   // address ("tools="); supporting measures are still added by the builder.
   function toolPicker(result, rerender) {
@@ -1134,6 +1187,8 @@
     if (page === "package") {
       box.appendChild(toolPicker(result, function () { renderOutput(box, formCtx, status, hideHeading); }));
     }
+
+    if (result.optimised) { frontierBlock(result, page === "package" ? "h2" : "h4").forEach(function (n) { box.appendChild(n); }); }
 
     // What the package establishes, rule by rule.
     coverageBlock(result, ctx, page === "package" ? "h2" : "h4").forEach(function (n) { box.appendChild(n); });
@@ -1202,7 +1257,8 @@
     box.appendChild(h(page === "package" ? "h2" : "h4", { id: "blind-spots" }, "Blind spots"));
     box.appendChild(h("ul", { class: "notes" }, text.blindSpots.map(function (b) { return h("li", null, rich(b, ctx)); })));
 
-    if (!result.manual) { box.appendChild(workedOut(result)); }
+    if (result.optimised) { box.appendChild(weightsWorkedOut(result)); }
+    else if (!result.manual) { box.appendChild(workedOut(result)); }
 
     // Copy the package as plain text.
     var copyStatus = h("span", { class: "copy-status", role: "status" });
@@ -1282,6 +1338,10 @@
       var chosen = B.proposalList(DATA).filter(function (pr) { return pr.id === e.target.value; })[0];
       builderState.proposal = chosen ? chosen.id : "any";
       if (chosen) {
+        // A proposal that is national law sets the setting; any other is read as an agreement.
+        var binds = (DATA.proposals.filters.rows.filter(function (row) { return row[0] === chosen.name; })[0] || [])[3];
+        builderState.setting = binds === "National law" ? "national" : "states";
+        settingSelect.value = builderState.setting;
         builderState.rules = chosen.rules.slice();
         ruleBoxes.forEach(function (box) { box.checked = chosen.rules.indexOf(box.value) !== -1; });
       }
@@ -1307,34 +1367,37 @@
       }))
     ]);
 
-    var limitOptions = [{ value: "any", label: limitLabels.any }, { value: "medium", label: limitLabels.medium }, { value: "low", label: limitLabels.low }];
-    var mustField = h("fieldset", { class: "field field-priorities field-must" }, [
-      h("legend", null, L.mustLegend),
-      h("div", { class: "choices" }, ["now", "national", "unilateral"].map(function (id) {
-        var input = h("input", { type: "checkbox", name: "must", value: id });
-        input.checked = builderState.must.indexOf(id) !== -1;
-        input.addEventListener("change", function () {
-          builderState.must = builderState.must.filter(function (m) { return m !== id; });
-          if (input.checked) { builderState.must.push(id); }
-          refresh();
-        });
-        return h("label", { class: "choice" }, [input, h("span", null, mustLabels[id])]);
-      }))
+    var settingSelect = h("select", { id: "setting-select", onchange: function (e) { builderState.setting = e.target.value; refresh(); } }, [
+      h("option", { value: "states", selected: builderState.setting !== "national" }, L.settingStates),
+      h("option", { value: "national", selected: builderState.setting === "national" }, L.settingNational)
+    ]);
+    ruleField.appendChild(h("label", { for: "setting-select", class: "field-label" }, L.setting));
+    ruleField.appendChild(settingSelect);
+
+    var dimensionLabels = [L.dimAssurance, L.dimIntrusiveness, L.dimCost, L.dimFeasibility];
+    var sliders = [];
+    var weightField = h("fieldset", { class: "field field-weights" }, [
+      h("legend", null, L.weightsLegend),
+      h("p", { class: "field-hint" }, L.weightsHint),
+      dimensionLabels.map(function (label, i) {
+        var out = h("output", { class: "weight-value", for: "weight-" + i }, String(builderState.weights[i]));
+        var input = h("input", { type: "range", id: "weight-" + i, min: "0", max: String(METHOD.builder.weightMax), step: "1", value: String(builderState.weights[i]) });
+        input.addEventListener("input", function () { builderState.weights[i] = Number(input.value); out.textContent = input.value; refresh(); });
+        sliders.push({ input: input, out: out });
+        return h("div", { class: "weight-row" }, [h("label", { for: "weight-" + i }, label), input, out]);
+      })
     ]);
 
     var form = h("form", { class: "builder-form", "aria-label": "Choices", onsubmit: function (e) { e.preventDefault(); } }, [
       ruleField,
-      radioGroup(L.maxInvasiveness, "limit", limitOptions, builderState.maxInvasiveness, function (v) { builderState.maxInvasiveness = v; refresh(); }),
-      radioGroup(L.maxBurden, "burden", limitOptions, builderState.maxBurden, function (v) { builderState.maxBurden = v; refresh(); }),
-      mustField,
-      priorityField,
+      weightField,
       h("button", { type: "button", class: "btn", onclick: function () {
-        builderState = { priorities: [], maxInvasiveness: "any", maxBurden: "any", must: [], rule: "any", rules: [], proposal: "any", tools: null };
-        Array.prototype.forEach.call(form.querySelectorAll("input"), function (input) {
-          input.checked = (input.name === "limit" || input.name === "burden") && input.value === "any";
-        });
+        var d = METHOD.builder.weightDefault;
+        builderState = { priorities: [], maxInvasiveness: "any", maxBurden: "any", must: [], rule: "any", rules: [], proposal: "any", tools: null, setting: "states", weights: [d, d, d, d] };
+        ruleBoxes.forEach(function (box) { box.checked = false; });
         proposalSelect.value = "any";
-        pickStatus.textContent = pickText();
+        settingSelect.value = "states";
+        sliders.forEach(function (s) { s.input.value = String(d); s.out.textContent = String(d); });
         refresh();
       } }, "Reset choices")
     ]);
@@ -1355,6 +1418,15 @@
       h("p", { class: "eyebrow" }, "Package builder"),
       h("h1", { tabindex: "-1" }, "Suggested package")
     ]));
+    if (builderState.weights) {
+      view.appendChild(h("dl", { class: "package-choices" }, [
+        h("div", null, [h("dt", null, L.rulesToVerify), h("dd", null, verifyLabel(builderState))]),
+        h("div", null, [h("dt", null, L.setting), h("dd", null, builderState.setting === "national" ? L.settingNational : L.settingStates)]),
+        h("div", null, [h("dt", null, L.weights), h("dd", null, [L.colAssurance, L.colIntrusiveness, L.colCost, L.colFeasibility].map(function (name, i) {
+          return name + " " + builderState.weights[i];
+        }).join(", "))])
+      ]));
+    } else
     view.appendChild(h("dl", { class: "package-choices" }, [
       h("div", null, [h("dt", null, L.rulesToVerify), h("dd", null, verifyLabel(builderState))]),
       h("div", null, [h("dt", null, L.maxInvasiveness), h("dd", null, limitLabels[builderState.maxInvasiveness])]),
@@ -1373,6 +1445,7 @@
     view.appendChild(output);
     var sections = [
       { id: "package-report", label: "Suggested package" },
+      { id: "frontier", label: L.frontier },
       { id: "establishes", label: L.establishes },
       { id: "cost", label: L.cost },
       { id: "why-package", label: "Why this package" },

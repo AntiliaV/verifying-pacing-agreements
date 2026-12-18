@@ -175,7 +175,7 @@
     var ledgerData = tool(DATA, "ledger");
     check("(f) the note repeats the data's trailing-state stance and reason",
       ledgerNote && ledgerNote.stances.join(",") === ledgerData.stances.trailingState.join(",") && ledgerNote.note === ledgerData.why.trailingState);
-    check("(f) the choices no longer include a setting", plain.choices.setting === undefined && B.normaliseChoices({ setting: "rivals" }, METHOD).setting === undefined);
+    check("(f) the setting is one state's law or an agreement between states; anything else is read as an agreement", plain.choices.setting === "states" && B.normaliseChoices({ setting: "rivals" }, METHOD).setting === "states" && B.normaliseChoices({ setting: "national" }, METHOD).setting === "national");
     var none = B.buildPackage(DATA, METHOD, { maxInvasiveness: "low", priorities: [] });
     check("(f) a package with no mechanisms has no notes", none.layers.length === 0 ? none.rivalNotes.length === 0 : true);
   })();
@@ -510,6 +510,47 @@
     check("(m) with a priority picked, mechanisms that establish a part stay in whatever their fit, and the others need the fit",
       picky.rows.filter(function (r) { return r.establishes; }).every(function (r) { return ids(picky.layers).indexOf(r.id) !== -1; }) &&
       picky.rows.filter(function (r) { return !r.establishes && !r.meetsThreshold; }).every(function (r) { return picky.selected.indexOf(r.id) === -1; }), ids(picky.layers).join(","));
+  })();
+
+  // (n) Packages compared on four dimensions, with weights.
+  (function () {
+    var scope = B.scopeOf(DATA, B.normaliseChoices({ rules: ["training-pause"] }, METHOD));
+    var cmp = B.comparePackages(DATA, scope, "states", [2, 2, 2, 2]);
+    var dims = B.DIMENSIONS;
+    function beats(a, b) {
+      return dims.every(function (d) { return a.values[d] >= b.values[d] - 1e-9; }) && dims.some(function (d) { return a.values[d] > b.values[d] + 1e-9; });
+    }
+    var all = B.candidatePackages(DATA, scope, "states");
+    check("(n) every candidate package contains the supporting measures its mechanisms require",
+      all.length > 0 && all.every(function (ids) { return (ids.indexOf("bandwidth") === -1 || ids.indexOf("inspections") !== -1) && (ids.indexOf("inspections") === -1 || ids.indexOf("ledger") !== -1); }), String(all.length));
+    check("(n) no package kept is beaten by another candidate on all four dimensions",
+      cmp.frontier.length > 0 && cmp.frontier.every(function (c) { return !all.some(function (ids) { return beats(B.measure(DATA, scope.ruleIds, ids, "states"), c); }); }), String(cmp.frontier.length));
+    check("(n) every candidate left out is beaten, or equalled by a smaller package",
+      all.every(function (ids) {
+        var c = B.measure(DATA, scope.ruleIds, ids, "states");
+        return cmp.frontier.some(function (f) { return f.ids.join() === ids.join() || dims.every(function (d) { return f.values[d] >= c.values[d] - 1e-9; }); });
+      }));
+    var shares = cmp.frontier.reduce(function (s, c) { return s + c.share; }, 0);
+    check("(n) the shares of weights for which each package comes first add up to one", Math.abs(shares - 1) < 1e-9, String(shares));
+    check("(n) the package shown is one of those kept", cmp.frontier.indexOf(cmp.winner) !== -1);
+    var forAssurance = B.comparePackages(DATA, scope, "states", [4, 0, 0, 0]).winner;
+    check("(n) all the weight on assurance: the package with the most assurance comes first",
+      cmp.frontier.every(function (c) { return forAssurance.values.assurance >= c.values.assurance - 1e-9; }), forAssurance.ids.join(","));
+    var forAccess = B.comparePackages(DATA, scope, "states", [0, 4, 0, 0]).winner;
+    check("(n) all the weight on intrusiveness: the least intrusive package comes first",
+      cmp.frontier.every(function (c) { return forAccess.invasiveness <= c.invasiveness; }), forAccess.ids.join(","));
+    check("(n) no weight at all is read as equal weights", B.comparePackages(DATA, scope, "states", [0, 0, 0, 0]).winner.ids.join() === B.comparePackages(DATA, scope, "states", [1, 1, 1, 1]).winner.ids.join());
+    var m = B.measure(DATA, ["training-pause"], ["ledger", "inspections", "bandwidth"], "states");
+    check("(n) assurance counts an objective established as one and an objective only supported as half",
+      m.established === 3 && Math.abs(m.values.assurance - (m.established + 0.5 * m.supported) / m.total) < 1e-9, JSON.stringify(m.values));
+    var national = B.measure(DATA, ["compute-cap"], ["ledger"], "national"), states = B.measure(DATA, ["compute-cap"], ["ledger"], "states");
+    check("(n) under one state's law, a mechanism that works only partly there is less feasible", national.feasibility < states.feasibility, national.feasibility + " vs " + states.feasibility);
+    var built = B.buildPackage(DATA, METHOD, { rules: ["training-pause"], weights: [4, 0, 0, 0] });
+    check("(n) with weights, the package built is the one that comes first, and the explanation says so",
+      built.optimised && ids(built.layers).slice().sort().join() === forAssurance.ids.slice().sort().join() && /scores highest for these weights/.test(B.explain(built, DATA, METHOD).why.join(" ")), ids(built.layers).join(","));
+    check("(n) mechanisms ticked by hand take precedence over the weights", B.buildPackage(DATA, METHOD, { rules: ["training-pause"], weights: [4, 0, 0, 0], tools: ["metering"] }).manual === true);
+    check("(n) weights that are not four numbers in range are ignored", B.normaliseChoices({ weights: [1, 2, 9, 0] }, METHOD).weights === null && B.normaliseChoices({ weights: [1, 2] }, METHOD).weights === null);
+    check("(n) the plain-text copy lists the packages kept", /Packages that no other package beats:/.test(B.asText(built, DATA, METHOD)) && /Weights: assurance 4/.test(B.asText(built, DATA, METHOD)));
   })();
 
   // ---------- report ----------
