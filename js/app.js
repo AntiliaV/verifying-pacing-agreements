@@ -1,4 +1,4 @@
-// Pacing explorer: draws the main page (index.html) and the tool pages (tool.html#<id>).
+// Pacing explorer: draws the main page (index.html) and the mechanism pages (tool.html#<id>).
 // Data comes from data/*.js, the package-builder rules from js/builder.js.
 // No network calls, no storage, no tracking.
 
@@ -302,9 +302,31 @@
   // THE MAIN PAGE
   // =====================================================================
 
-  var homeOrder = ["introduction", "proposals", "ranking", "tools", "builder", "appendix"];
-  var homeLabels = { introduction: L.introduction, proposals: T.proposals, ranking: T.ranking,
-    tools: T.tools, builder: T.builder, appendix: T.appendix };
+  var homeOrder = ["proposals", "tools", "builder", "appendix"];
+  // The contents list: the numbered sections, each with its subsections.
+  var homeContents = [
+    { id: "proposals", label: T.proposals, children: [{ id: "explore-proposals", label: L.exploreProposals }, { id: "what-each-says", label: L.whatEachSays }] },
+    { id: "tools", label: T.tools, children: [{ id: "most-core", label: L.reliesOn }, { id: "explore-mechanisms", label: L.exploreMechanisms }] },
+    { id: "builder", label: T.builder },
+    { id: "appendix", label: T.appendix, children: [{ id: "how-we-score", label: T.howWeScore }, { id: "glossary", label: T.glossary }] }
+  ];
+
+  // The proposals ticked in "Explore proposals". The tables that follow show only these.
+  // The choice travels in the address ("proposals="); nothing is stored in the browser.
+  function slug(name) { return name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""); }
+  var selectedProposals = (new URLSearchParams(location.search).get("proposals") || "").split(",").filter(Boolean);
+  var selectionListeners = [];
+  function selectedNames() {
+    return DATA.proposals.filters.rows.map(function (row) { return row[0]; }).filter(function (name) { return selectedProposals.indexOf(slug(name)) !== -1; });
+  }
+  function setSelectedProposals(ids) {
+    selectedProposals = ids;
+    var params = new URLSearchParams(location.search);
+    if (ids.length) { params.set("proposals", ids.join(",")); } else { params.delete("proposals"); }
+    var query = params.toString();
+    history.replaceState(null, "", location.pathname + (query ? "?" + query : "") + location.hash);
+    selectionListeners.forEach(function (fn) { fn(); });
+  }
   var TOP_N = METHOD.topN || 5;
 
   function sectionHead(id, title) {
@@ -324,10 +346,15 @@
         h("span", { class: "menu-icon", "aria-hidden": "true" })
       ]),
       h("ol", { id: "contents-list" }, entries.map(function (entry, i) {
-        return h("li", null, h("a", { href: entry.href || "#" + entry.id, "data-section": entry.id }, [
-          h("span", { class: "toc-number", "aria-hidden": "true" }, "0" + (i + 1)),
-          h("span", null, entry.label)
-        ]));
+        return h("li", null, [
+          h("a", { href: entry.href || "#" + entry.id, "data-section": entry.id }, [
+            h("span", { class: "toc-number", "aria-hidden": "true" }, "0" + (i + 1)),
+            h("span", null, entry.label)
+          ]),
+          entry.children ? h("ol", { class: "toc-sub" }, entry.children.map(function (child) {
+            return h("li", null, h("a", { class: "toc-sub-link", href: "#" + child.id, "data-section": child.id }, h("span", null, child.label)));
+          })) : null
+        ]);
       })),
       extra || null,
       h("a", { class: "back-top", href: "#", "data-top": true }, "Back to top ↑")
@@ -400,7 +427,7 @@
     ]);
   }
 
-  // A cell that lists names ("; "-separated) becomes a bulleted list; tool names link to their page.
+  // A cell that lists names ("; "-separated) becomes a bulleted list; mechanism names link to their page.
   function toolList(cell) {
     if (cell === "\u2014") { return "\u2014"; }
     var idByName = {};
@@ -410,72 +437,110 @@
     }));
   }
 
-  // The rules summary: the rules imposed by most proposals first, the most popular shown.
-  function rulesSummary(ctx) {
-    var ru = DATA.rules;
-    var counted = ru.rows.map(function (row, i) {
-      return { row: row, item: ru.items[i], count: row[2] === "\u2014" ? 0 : row[2].split("; ").length, order: i };
-    });
-    counted.sort(function (a, b) { return b.count - a.count || a.order - b.order; });
-    var shown = counted.slice(0, TOP_N);
-    var block = h("div", { class: "rules-block", id: "rules-summary" }, [h("h3", null, L.rulesSummary), para(ru.intro, ctx), caption("rules", L.rulesTable)]);
-    // The last two columns are computed: what every tool on the site, taken together,
-    // establishes for the rule, and the parts that no tool establishes.
-    var allTools = interventions.map(function (iv) { return iv.id; });
-    block.appendChild(table(ru.header.concat([L.rulesEstablished, L.rulesOpen]), shown.map(function (c) {
-      var cov = B.coverage(DATA, [c.item.id], allTools).rules[0];
-      var establishing = allTools.filter(function (id) {
-        return cov.objectives.some(function (o) { return o.establishedBy.some(function (x) { return x.id === id; }); });
-      });
-      var open = cov.objectives.filter(function (o) { return o.status !== "established"; });
-      return [h("span", { class: "rule-name", id: "rule-" + c.item.id }, c.row[0]), rich(c.row[1], ctx), toolList(c.row[2]),
-        [h("p", { class: "rule-count" }, cov.established + " of " + cov.total + " " + L.rulesParts),
-          establishing.length ? h("ul", { class: "cell-list" }, establishing.map(function (id) { return h("li", null, h("a", { href: toolHref(id) }, byId[id].name)); })) : null,
-          h("a", { class: "rule-detail", href: "package.html?limit=any&rules=" + c.item.id }, L.rulesDetail)],
-        open.length ? h("ul", { class: "cell-list" }, open.map(function (o) { return h("li", null, rich(o.text, ctx)); })) : "\u2014"];
-    }), "rules-table", true, L.rulesTable));
-    ru.closing.forEach(function (ptext) { block.appendChild(para(ptext, ctx)); });
-    return block;
+  // A search box and groups of filter chips, shared by the two "Explore" subsections.
+  function searchBox(id, label, onInput) {
+    return h("div", { class: "explore-search" }, [
+      h("label", { for: id, class: "visually-hidden" }, label),
+      h("input", { type: "search", id: id, placeholder: label, oninput: function (e) { onInput(e.target.value.trim().toLowerCase()); } })
+    ]);
+  }
+  function chipGroup(legend, options, picked, onChange) {
+    return h("fieldset", { class: "filter-group" }, [
+      h("legend", null, legend),
+      h("div", { class: "chips" }, options.map(function (opt) {
+        var input = h("input", { type: "checkbox", value: opt });
+        input.addEventListener("change", function () {
+          var at = picked.indexOf(opt);
+          if (input.checked && at === -1) { picked.push(opt); }
+          if (!input.checked && at !== -1) { picked.splice(at, 1); }
+          onChange();
+        });
+        return h("label", { class: "chip" }, [input, h("span", null, opt)]);
+      }))
+    ]);
+  }
+  // An item passes a group of filters when no option is ticked, or one of its values is.
+  function passes(values, picked) {
+    return !picked.length || values.some(function (v) { return picked.indexOf(v) !== -1; });
   }
 
-  function renderProposals(ctx) {
-    var list = h("ul", { class: "proposal-list" }, DATA.proposals.items.map(function (blocks, i) {
-      var match = /^\[\*\*([^*]+)\*\*\]/.exec(blocks[0].text);
-      return h("li", null, h("details", { class: "proposal" }, [
-        h("summary", null, [
-          h("span", { class: "proposal-number", "aria-hidden": "true" }, "0" + (i + 1)),
-          h("span", null, match ? match[1] : "Proposal " + (i + 1)),
-          h("span", { class: "disclosure-icon", "aria-hidden": "true" })
-        ]),
-        h("div", { class: "proposal-body" }, richBlocks(blocks, ctx))
-      ]));
-    }));
-    var expand = h("button", { type: "button", class: "text-button", onclick: function () {
-      var open = expand.getAttribute("aria-expanded") !== "true";
-      Array.prototype.forEach.call(list.querySelectorAll("details"), function (d) { d.open = open; });
-      expand.setAttribute("aria-expanded", String(open));
-      expand.textContent = open ? "Collapse all" : "Expand all";
-    }, "aria-expanded": "false" }, "Expand all");
-    list.addEventListener("toggle", function () {
-      var allOpen = Array.prototype.every.call(list.querySelectorAll("details"), function (d) { return d.open; });
-      expand.setAttribute("aria-expanded", String(allOpen));
-      expand.textContent = allOpen ? "Collapse all" : "Expand all";
-    }, true);
-    var sg = DATA.proposals.strategic;
-    var strategic = h("div", { class: "strategic-block", id: "strategic-differences" }, [
-      h("h3", null, L.strategicDifferences),
-      para(sg.intro, ctx),
-      caption("strategic", L.strategicTable),
-      table(sg.header, sg.rows.map(function (row) {
-        return row.map(function (cell, i) { return i === 0 ? cell : cellList(cell, ctx); });
-      }), "strategic-table", true, L.strategicTable)
-    ]);
+  // Section 01: explore the proposals (search, filter, tick), then what each ticked
+  // proposal says about its own verification.
+  function renderProposals(pageCtx) {
+    var fl = DATA.proposals.filters;
+    var proposals = fl.rows.map(function (row, i) {
+      var blocks = DATA.proposals.items.filter(function (b) { var m = /^\[\*\*([^*]+)\*\*\]/.exec(b[0].text); return m && m[1] === row[0]; })[0] || DATA.proposals.items[i];
+      return { id: slug(row[0]), name: row[0], values: row.slice(1), blocks: blocks, text: (row.join(" ") + " " + JSON.stringify(blocks)).toLowerCase() };
+    });
+    var query = "";
+    var picked = fl.header.slice(1).map(function () { return []; });
+    var pickList = h("ul", { class: "pick-list" });
+    var chosenBox = h("div", { class: "chosen-proposals" });
+    var saysBox = h("div", { class: "says-box" });
+    function isSelected(p) { return selectedProposals.indexOf(p.id) !== -1; }
+    function shown() {
+      return proposals.filter(function (p) {
+        return (!query || p.text.indexOf(query) !== -1) && picked.every(function (set, k) { return passes([p.values[k]], set); });
+      });
+    }
+    function select(ids) { setSelectedProposals(proposals.map(function (p) { return p.id; }).filter(function (id) { return ids.indexOf(id) !== -1; })); }
+    function drawList() {
+      pickList.textContent = "";
+      var list = shown();
+      if (!list.length) { pickList.appendChild(h("li", { class: "empty-state" }, L.noMatch)); return; }
+      list.forEach(function (p) {
+        var input = h("input", { type: "checkbox", value: p.id });
+        input.checked = isSelected(p);
+        input.addEventListener("change", function () {
+          select(input.checked ? selectedProposals.concat([p.id]) : selectedProposals.filter(function (id) { return id !== p.id; }));
+        });
+        pickList.appendChild(h("li", null, h("label", { class: "choice pick" }, [input, h("span", { class: "pick-name" }, p.name),
+          h("span", { class: "pick-tags" }, p.values.map(function (v) { return h("span", { class: "tag" }, v); }))])));
+      });
+    }
+    function drawChosen() {
+      chosenBox.textContent = "";
+      var list = proposals.filter(isSelected);
+      if (!list.length) { chosenBox.appendChild(h("p", { class: "empty-state" }, L.noneSelected)); return; }
+      chosenBox.appendChild(h("ul", { class: "proposal-list" }, list.map(function (p, i) {
+        return h("li", null, h("details", { class: "proposal" }, [
+          h("summary", null, [
+            h("span", { class: "proposal-number", "aria-hidden": "true" }, "0" + (i + 1)),
+            h("span", null, p.name),
+            h("span", { class: "disclosure-icon", "aria-hidden": "true" })
+          ]),
+          h("div", { class: "proposal-body" }, richBlocks(p.blocks, newCtx(pageCtx)))
+        ]));
+      })));
+    }
+    function drawSays() {
+      saysBox.textContent = "";
+      var names = selectedNames();
+      if (!names.length) { saysBox.appendChild(h("p", { class: "empty-state" }, L.noneSelectedSays)); return; }
+      saysBox.appendChild(caption("proposalsTable", L.saysTable));
+      saysBox.appendChild(saysGrid(newCtx(pageCtx), names));
+    }
+    selectionListeners.push(function () { drawList(); drawChosen(); drawSays(); refreshScrollCues(); });
+    drawList(); drawChosen(); drawSays();
     return h("section", { id: "proposals", "aria-labelledby": "proposals-title" }, [
       sectionHead("proposals", T.proposals),
-      h("h3", { id: "proposals-considered" }, L.proposalsConsidered), para(DATA.proposals.intro, ctx),
-      h("div", { class: "section-actions" }, expand), list,
-      strategic,
-      renderMap(ctx)
+      h("div", { id: "explore-proposals", class: "subsection" }, [
+        h("h3", null, L.exploreProposals), para(DATA.proposals.intro, pageCtx),
+        h("div", { class: "explore" }, [
+          searchBox("proposal-search", L.searchProposals, function (q) { query = q; drawList(); }),
+          h("div", { class: "filters" }, fl.header.slice(1).map(function (label, k) { return chipGroup(label, METHOD.proposalFilterOptions[k], picked[k], drawList); })),
+          h("p", { class: "field-hint" }, L.selectProposals),
+          pickList,
+          h("div", { class: "section-actions" }, [
+            h("button", { type: "button", class: "text-button", onclick: function () { select(selectedProposals.concat(shown().map(function (p) { return p.id; }))); } }, L.selectAll),
+            " ",
+            h("button", { type: "button", class: "text-button", onclick: function () { select([]); } }, L.selectNone)
+          ])
+        ]),
+        h("h4", { class: "chosen-title" }, L.selectedProposals),
+        chosenBox
+      ]),
+      h("div", { id: "what-each-says", class: "subsection summary-block" }, [h("h3", null, L.whatEachSays), saysBox])
     ]);
   }
 
@@ -490,13 +555,13 @@
 
   // What each proposal says and leaves unsaid: a grid. Each rule points to the verification
   // the proposal names, or on to "Checks?" when it names none.
-  function saysGrid(ctx) {
+  function saysGrid(ctx, names) {
     var sm = DATA.ranking.summary;
     var grid = h("div", { class: "says", role: "table", "aria-label": L.saysTable });
     grid.appendChild(h("div", { class: "says-head", role: "row" }, [sm.header[0], L.saysRule, L.saysNamed, L.saysLeft].map(function (c) {
       return h("div", { class: "says-h", role: "columnheader" }, c);
     })));
-    sm.rows.forEach(function (row) {
+    sm.rows.filter(function (row) { return !names || names.indexOf(row[0]) !== -1; }).forEach(function (row) {
       var items = row[1].split("; ");
       var cells = [h("div", { class: "says-name", role: "rowheader", style: "grid-row: span " + items.length }, row[0])];
       items.forEach(function (item) {
@@ -519,25 +584,23 @@
     return h("div", { class: "table-scroll", tabindex: "0", role: "region", "aria-label": L.saysTable }, grid);
   }
 
-  // The centrality matrix, ranked by a weighted count (Core 1, Partial 0.5, Option 0.2; ties to
-  // more Core entries), the most core shown.
-  function coreSummary(ctx) {
+  // The centrality matrix for the ticked proposals, ranked by a weighted count (Core 1,
+  // Partial 0.5, Option 0.2; ties to more Core entries), the most core shown.
+  function coreSummary(ctx, names) {
     var rk = DATA.ranking;
     var weight = { Core: 1, Partial: 0.5, Option: 0.2 };
+    var columns = rk.header.map(function (name, i) { return i > 0 && names.indexOf(name) !== -1 ? i : -1; }).filter(function (i) { return i > 0; });
     var scored = rk.rows.map(function (row, i) {
-      var cells = row.slice(1);
-      return { row: row, order: i,
+      var cells = columns.map(function (c) { return row[c]; });
+      return { name: row[0], cells: cells, order: i,
         total: cells.reduce(function (s, c) { return s + (weight[c] || 0); }, 0),
         cores: cells.filter(function (c) { return c === "Core"; }).length };
     });
     scored.sort(function (a, b) { return b.total - a.total || b.cores - a.cores || a.order - b.order; });
-    var shown = scored.slice(0, TOP_N);
-    var block = h("div", { class: "relies-block", id: "relies-on" }, [h("h3", null, L.reliesOn), rk.intro ? para(rk.intro, ctx) : null, caption("ranking", L.reliesTable)]);
-    block.appendChild(table(["Rank"].concat(rk.header), shown.map(function (s, i) {
-      return [String(i + 1)].concat(s.row.map(function (cell, j) {
-        if (j === 0) { var iv = byName[cell]; return iv ? h("a", { href: toolHref(iv.id) }, cell) : cell; }
-        return rankBadge(cell);
-      }));
+    var block = h("div", null, [caption("ranking", L.reliesTable)]);
+    block.appendChild(table(["Rank", rk.header[0]].concat(columns.map(function (c) { return rk.header[c]; })), scored.slice(0, TOP_N).map(function (s, i) {
+      var iv = byName[s.name];
+      return [String(i + 1), iv ? h("a", { href: toolHref(iv.id) }, s.name) : s.name].concat(s.cells.map(rankBadge));
     }), "ranking-table", false, L.reliesTable));
     var legend = h("ul", { class: "rank-legend" });
     var re = /\*\*([^*]+?):\*\*\s*([^*]+)/g;
@@ -549,32 +612,70 @@
     return block;
   }
 
-  function renderRanking(ctx) {
-    var rk = DATA.ranking;
-    var s = h("section", { id: "ranking", "aria-labelledby": "ranking-title" }, [sectionHead("ranking", T.ranking)]);
-    s.appendChild(h("div", { class: "summary-block", id: "what-each-says" }, [
-      h("h3", null, L.whatEachSays),
-      rk.summary.intro ? para(rk.summary.intro, ctx) : null,
-      caption("proposalsTable", L.saysTable),
-      saysGrid(ctx)
-    ]));
-    s.appendChild(rulesSummary(ctx));
-    s.appendChild(coreSummary(ctx));
-    return s;
-  }
+  // Section 02: the mechanisms the ticked proposals rely on most, then every mechanism,
+  // with a search box and filters.
+  function renderMechanisms(pageCtx) {
+    var coreBox = h("div", { class: "core-box" });
+    function drawCore() {
+      coreBox.textContent = "";
+      var names = selectedNames();
+      if (!names.length) { coreBox.appendChild(h("p", { class: "empty-state" }, L.noneSelectedCore)); return; }
+      coreBox.appendChild(coreSummary(newCtx(pageCtx), names));
+    }
+    selectionListeners.push(drawCore);
+    drawCore();
 
-  function renderCards(ctx) {
-    var s = h("section", { id: "tools", "aria-labelledby": "tools-title" }, [sectionHead("tools", T.tools)]);
-    s.appendChild(para(DATA.toolsIntro, ctx));
-    s.appendChild(h("ul", { class: "cards" }, interventions.map(function (iv) {
-      return h("li", { class: "card" }, [
-        h("span", { class: "card-number", "aria-hidden": "true" }, "0" + (interventions.indexOf(iv) + 1)),
-        h("h3", null, iv.name),
-        h("p", { class: "card-text" }, iv.description),
-        h("a", { class: "card-link", href: toolHref(iv.id), "aria-label": "Learn more: " + iv.name }, L.learnMore)
-      ]);
-    })));
-    return s;
+    var cells = B.ruleCells(DATA);
+    var kinds = [];
+    DATA.objectives.rules.forEach(function (entry) { entry.rows.forEach(function (row) { if (kinds.indexOf(row[1]) === -1) { kinds.push(row[1]); } }); });
+    var mechanisms = interventions.map(function (iv) {
+      var establishes = [];
+      DATA.objectives.rules.forEach(function (entry) {
+        entry.rows.forEach(function (row) {
+          if (B.toolsInCell(row[2], DATA).some(function (x) { return x.id === iv.id; }) && establishes.indexOf(row[1]) === -1) { establishes.push(row[1]); }
+        });
+      });
+      return { iv: iv,
+        rules: DATA.rules.items.filter(function (r) { return cells[r.id] && cells[r.id][iv.id] !== "\u2014"; }).map(function (r) { return r.name; }),
+        kinds: establishes,
+        stages: (B.requirementsOf(DATA, iv).acts || "").split("; "),
+        text: (iv.name + " " + iv.description).toLowerCase() };
+    });
+    var query = "";
+    var picked = [[], [], []];
+    var cards = h("ul", { class: "cards" });
+    function drawCards() {
+      cards.textContent = "";
+      var list = mechanisms.filter(function (m) {
+        return (!query || m.text.indexOf(query) !== -1) && passes(m.rules, picked[0]) && passes(m.kinds, picked[1]) && passes(m.stages, picked[2]);
+      });
+      if (!list.length) { cards.appendChild(h("li", { class: "empty-state" }, L.noMatch)); return; }
+      list.forEach(function (m) {
+        cards.appendChild(h("li", { class: "card" }, [
+          h("span", { class: "card-number", "aria-hidden": "true" }, "0" + (interventions.indexOf(m.iv) + 1)),
+          h("h4", { class: "card-title" }, m.iv.name),
+          h("p", { class: "card-text" }, m.iv.description),
+          h("a", { class: "card-link", href: toolHref(m.iv.id), "aria-label": "Learn more: " + m.iv.name }, L.learnMore)
+        ]));
+      });
+    }
+    drawCards();
+    return h("section", { id: "tools", "aria-labelledby": "tools-title" }, [
+      sectionHead("tools", T.tools),
+      h("div", { id: "most-core", class: "subsection relies-block" }, [h("h3", null, L.reliesOn), coreBox]),
+      h("div", { id: "explore-mechanisms", class: "subsection" }, [
+        h("h3", null, L.exploreMechanisms), para(DATA.toolsIntro, pageCtx),
+        h("div", { class: "explore" }, [
+          searchBox("mechanism-search", L.searchMechanisms, function (q) { query = q; drawCards(); }),
+          h("div", { class: "filters" }, [
+            chipGroup(L.filterRule, DATA.rules.items.map(function (r) { return r.name; }), picked[0], drawCards),
+            chipGroup(L.filterKind, kinds, picked[1], drawCards),
+            chipGroup(L.filterStage, METHOD.lifecycle, picked[2], drawCards)
+          ])
+        ]),
+        cards
+      ])
+    ]);
   }
 
   function renderAppendix(ctx) {
@@ -619,11 +720,10 @@
     ]));
     view.appendChild(renderSummary(ctx));
     view.appendChild(h("section", { id: "introduction", class: "intro", "aria-labelledby": "introduction-title" },
-      [sectionHead("introduction", L.introduction)].concat(DATA.introduction.map(function (p) { return para(p, ctx); }))));
-    view.appendChild(contents(homeOrder.map(function (id) { return { id: id, label: homeLabels[id] }; })));
+      [h("div", { class: "section-heading" }, h("h2", { id: "introduction-title" }, L.introduction))].concat(DATA.introduction.map(function (p) { return para(p, ctx); }))));
+    view.appendChild(contents(homeContents));
     view.appendChild(renderProposals(ctx));
-    view.appendChild(renderRanking(ctx));
-    view.appendChild(renderCards(ctx));
+    view.appendChild(renderMechanisms(ctx));
     view.appendChild(renderBuilder(ctx));
     view.appendChild(renderAppendix(ctx));
     if (location.hash) { window.requestAnimationFrame(function () { scrollToSection(location.hash.slice(1)); }); }
@@ -732,7 +832,7 @@
       h("ul", { class: "source-list" }, iv.sources.map(function (s) { return h("li", null, rich(s, null)); }))
     ]));
 
-    // Previous and next tool
+    // Previous and next mechanism
     var prev = interventions[(index + interventions.length - 1) % interventions.length];
     var next = interventions[(index + 1) % interventions.length];
     view.appendChild(h("nav", { class: "prevnext", "aria-label": L.allTools }, [
@@ -756,7 +856,7 @@
       maxBurden: params.get("burden"),
       must: (params.get("must") || "").split(",").filter(Boolean),
       proposal: params.get("proposal"),
-      // Tools picked by hand belong to the package page only.
+      // Mechanisms picked by hand belong to the package page only.
       tools: page === "package" ? (params.get("tools") || "").split(",").filter(Boolean) : []
     }, METHOD);
   }
@@ -871,7 +971,7 @@
         result.scope.filter ? h("tr", null, [
           h("th", { scope: "row" }, "Bears on what is to be verified?"),
           h("td", null, ""),
-          result.rows.map(function (row) { return h("td", null, row.establishes ? "Yes: establishes part of it" : row.bearsOnRule ? "Yes: adds evidence only" : "No"); })
+          result.rows.map(function (row) { return h("td", null, row.establishes ? "Yes: establishes an objective" : row.bearsOnRule ? "Yes: adds evidence only" : "No"); })
         ]) : null,
         h("tr", null, [
           h("th", { scope: "row" }, "Within the invasiveness limit?"),
@@ -913,12 +1013,12 @@
           h("li", null, "Fit is the sum of score × weight, divided by the sum of the weights. It stays on the 1 to 5 scale."),
           h("li", null, "The invasiveness limit (" +
             (limit >= 5 ? "no limit was set" : "scores up to " + limit + " out of 5 were allowed") +
-            ") applies to each tool together with every supporting measure it requires, directly or through another supporting measure. If any of them is above the limit, the tool is left out, and the explanation names the supporting measure that caused this."),
-          h("li", null, "The limit on government burden and the conditions each tool must meet work the same way: a tool that breaks one, or needs a supporting measure that does, is left out."),
-          h("li", null, "If rules to verify are chosen, a tool that neither establishes nor supports any part of them is left out. With no priority picked, every other tool that passes these checks is included."),
-          h("li", null, "With priorities picked, a tool that establishes part of a chosen rule is included whatever its fit; any other tool is included if its fit is at least " + threshold + "."),
-          h("li", null, "If no tool qualifies, the single best tool that passes the check is shown, with a note that it falls short. If no tool passes the check, there is no package."),
-          h("li", null, "The supporting measures of each included tool are added, even if they did not qualify on fit by themselves. Supporting measures are never added above the invasiveness limit.")
+            ") applies to each mechanism together with every supporting measure it requires, directly or through another supporting measure. If any of them is above the limit, the mechanism is left out, and the explanation names the supporting measure that caused this."),
+          h("li", null, "The limit on government burden and the conditions each mechanism must meet work the same way: a mechanism that breaks one, or needs a supporting measure that does, is left out."),
+          h("li", null, "If rules to verify are chosen, a mechanism that neither establishes nor supports any of their objectives is left out. With no priority picked, every other mechanism that passes these checks is included."),
+          h("li", null, "With priorities picked, a mechanism that establishes an objective of a chosen rule is included whatever its fit; any other mechanism is included if its fit is at least " + threshold + "."),
+          h("li", null, "If no mechanism qualifies, the single best mechanism that passes the check is shown, with a note that it falls short. If no mechanism passes the check, there is no package."),
+          h("li", null, "The supporting measures of each included mechanism are added, even if they did not qualify on fit by themselves. Supporting measures are never added above the invasiveness limit.")
         ]),
         h("div", { class: "table-scroll", tabindex: "0", role: "region", "aria-label": "Fit arithmetic" }, tbl)
       ])
@@ -926,7 +1026,7 @@
   }
 
   // What the package establishes: for each rule in scope, each thing that must be
-  // established, where the package leaves it, the tools involved and what stays open.
+  // established, where the package leaves it, the mechanisms involved and what stays open.
   function statusBadge(status) {
     var kind = { established: "core", supported: "partial", open: "option" }[status];
     var word = { established: L.statusEstablished, supported: L.statusSupported, open: L.statusOpen }[status];
@@ -953,7 +1053,7 @@
         if (!toolsCell.length) { toolsCell.push("\u2014"); }
         return [[o.text, h("span", { class: "cov-kind" }, o.kind)], statusBadge(o.status), toolsCell, rich(o.open, ctx)];
       });
-      var title = r.name + ": " + r.established + " of " + r.total + " established";
+      var title = r.name + ": " + r.established + " of " + r.total + " objectives established";
       var tbl = table([O.header[0], L.status, L.tools, O.header[4]], rows, "cov-table", true, title);
       if (cov.rules.length === 1) {
         nodes.push(h("p", { class: "cov-count" }, title));
@@ -965,7 +1065,7 @@
     return nodes;
   }
 
-  // On the package page, tools can be added or removed by hand. The choice travels in the
+  // On the package page, mechanisms can be added or removed by hand. The choice travels in the
   // address ("tools="); supporting measures are still added by the builder.
   function toolPicker(result, rerender) {
     var inPackage = {};
@@ -1007,7 +1107,7 @@
 
     if (result.noneWithinLimit) {
       box.appendChild(h("p", { class: "why" }, text.priorities + " " + text.why.join(" ")));
-      status.textContent = "No tool, together with its supporting measures, is within the invasiveness limit.";
+      status.textContent = "No mechanism, together with its supporting measures, is within the invasiveness limit.";
       box.appendChild(workedOut(result));
       return;
     }
@@ -1020,7 +1120,7 @@
     });
     box.appendChild(chainNode);
 
-    // The tools in the package, supporting measures first.
+    // The mechanisms in the package, supporting measures first.
     box.appendChild(h("ol", { class: "layers" }, result.layers.map(function (l) { return layerCard(l, result); })));
     if (page === "package") {
       box.appendChild(toolPicker(result, function () { renderOutput(box, formCtx, status, hideHeading); }));
@@ -1029,7 +1129,7 @@
     // What the package establishes, rule by rule.
     coverageBlock(result, ctx, page === "package" ? "h2" : "h4").forEach(function (n) { box.appendChild(n); });
 
-    // What the choices cost: the parts the tools on the site would cover and this package does not.
+    // What the choices cost: the parts the mechanisms on the site would cover and this package does not.
     if (text.cost) {
       box.appendChild(h(page === "package" ? "h2" : "h4", { id: "cost" }, L.cost));
       box.appendChild(h("p", { class: "why" }, text.cost.lead));
@@ -1062,8 +1162,8 @@
       ]));
     });
 
-    // Who would work around it: every actor expected to circumvent or undermine a tool in
-    // the package, with the tool, the stance and the reason from the tool page.
+    // Who would work around it: every actor expected to circumvent or undermine a mechanism in
+    // the package, with the mechanism, the stance and the reason from the mechanism page.
     box.appendChild(h(page === "package" ? "h2" : "h4", { id: "workarounds" }, L.workarounds));
     if (text.workarounds.length) {
       text.workarounds.forEach(function (group) {
@@ -1076,7 +1176,7 @@
       box.appendChild(h("p", null, L.noWorkarounds));
     }
 
-    // What it asks for: one row per tool, invasiveness and burden.
+    // What it asks for: one row per mechanism, invasiveness and burden.
     var inv = criterion("invasiveness");
     var bur = criterion("burden");
     box.appendChild(h(page === "package" ? "h2" : "h4", { id: "what-it-asks" }, "What it asks for"));
@@ -1194,9 +1294,8 @@
           refresh();
         });
         ruleBoxes.push(input);
-        return h("label", { class: "choice" }, [input, h("span", null, r.name)]);
-      })),
-      h("p", { class: "field-hint" }, [h("a", { href: "#rules-summary", onclick: function () { scrollToSection("ranking", true); } }, "What the rules mean \u2191")])
+        return h("label", { class: "choice" }, [input, h("span", null, [r.name, h("span", { class: "choice-note" }, r.text)])]);
+      }))
     ]);
 
     var limitOptions = [{ value: "any", label: limitLabels.any }, { value: "medium", label: limitLabels.medium }, { value: "low", label: limitLabels.low }];
@@ -1242,9 +1341,9 @@
     var editHref = "index.html" + choicesQuery() + "#builder";
     document.title = "Suggested package | " + DATA.siteTitle;
     view.textContent = "";
-    view.appendChild(h("p", { class: "package-toolbar crumbs" }, h("a", { href: editHref }, "← Back to package explorer")));
+    view.appendChild(h("p", { class: "package-toolbar crumbs" }, h("a", { href: editHref }, "← Back to package builder")));
     view.appendChild(h("header", { class: "package-head" }, [
-      h("p", { class: "eyebrow" }, "Package explorer"),
+      h("p", { class: "eyebrow" }, "Package builder"),
       h("h1", { tabindex: "-1" }, "Suggested package")
     ]));
     view.appendChild(h("dl", { class: "package-choices" }, [
@@ -1360,7 +1459,7 @@
     var tableResize = new ResizeObserver(refreshScrollCues);
     tableResize.observe(view);
   }
-  // Builder results and tool pages are replaced in place; update their scroll regions too.
+  // Builder results and mechanism pages are replaced in place; update their scroll regions too.
   var presentationObserver = new MutationObserver(function (records) {
     if (records.some(function (record) { return record.type === "childList"; })) { refreshScrollCues(); }
   });
@@ -1375,9 +1474,9 @@
     renderTool();
     var currentTool = location.hash.split("/")[0];
     function handleToolRoute() {
-      var tool = location.hash.split("/")[0];
-      if (tool !== currentTool) {
-        hideTip(); renderTool(); setupContents(); currentTool = tool;
+      var mechanism = location.hash.split("/")[0];
+      if (mechanism !== currentTool) {
+        hideTip(); renderTool(); setupContents(); currentTool = mechanism;
         window.scrollTo(0, 0);
         var heading = view.querySelector("h1");
         if (heading) { heading.focus({ preventScroll: true }); }

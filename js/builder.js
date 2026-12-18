@@ -9,26 +9,26 @@
 //   3. Fit          fit = sum(weight x oriented score) / sum(weights), on a 1 to 5 scale.
 //   4. Constraints  the invasiveness ceiling applies to each candidate together with its
 //                   full chain of supporting measures (dependsOn, followed recursively).
-//                   If any tool in that chain is above the ceiling, the candidate is left
+//                   If any mechanism in that chain is above the ceiling, the candidate is left
 //                   out, and the explanation names the supporting measure that caused it.
-//                   If a rule to verify is chosen, a tool with no bearing on that rule
+//                   If a rule to verify is chosen, a mechanism with no bearing on that rule
 //                   (a "—" cell in the rules-by-tools table, data.rules) is left out too.
 //                   Supporting measures are still added whatever their cell says.
-//   5. Selection    every remaining tool with fit >= 3.0 is included. If none
-//                   qualifies, the single best remaining tool is included, with a note
-//                   that it falls short. If no tool remains, there is no package.
-//   6. Dependencies anything an included tool depends on is added as a supporting
+//   5. Selection    every remaining mechanism with fit >= 3.0 is included. If none
+//                   qualifies, the single best remaining mechanism is included, with a note
+//                   that it falls short. If no mechanism remains, there is no package.
+//   6. Dependencies anything an included mechanism depends on is added as a supporting
 //                   measure. By rule 4, it is never above the ceiling.
 //   7. Layout       layers are ordered with supporting measures first, then in card order.
-//   8. Other side   for each tool in the package, the trailing state's expected stance
+//   8. Other side   for each mechanism in the package, the trailing state's expected stance
 //                   and reason are listed (always, whatever the other choices).
 //   9. Wording      the explanation is generated from templates and the scores only.
-//  10. Blind spots  the routes to more capable AI (data/method.js "routes") that no tool in
-//                   the package reaches ("routes" field of each tool), and, listed
+//  10. Blind spots  the routes to more capable AI (data/method.js "routes") that no mechanism in
+//                   the package reaches ("routes" field of each mechanism), and, listed
 //                   separately by actor, every actor expected to circumvent or undermine
-//                   any tool in it, with the reason from the tool page (this list absorbs
+//                   any mechanism in it, with the reason from the mechanism page (this list absorbs
 //                   rule 8, which the pages no longer show on its own).
-//  11. Asks         for each tool in the package, its invasiveness and burden words.
+//  11. Asks         for each mechanism in the package, its invasiveness and burden words.
 //
 // The numbers (1, 3, 3.0, the invasiveness limits) live in data/method.js.
 
@@ -101,8 +101,8 @@
 
   // ---------- rule 4: constraints ----------
 
-  // Which tools bear on each rule, as {ruleId: {toolId: "Verifies" | "Helps" | "—"}}, read
-  // from the tables of what must be established: "Verifies" if the tool establishes at
+  // Which mechanisms bear on each rule, as {ruleId: {toolId: "Verifies" | "Helps" | "—"}}, read
+  // from the tables of what must be established: "Verifies" if the mechanism establishes at
   // least one part of the rule, "Helps" if it only supports one, "—" if neither. The
   // builder offers every rule, whether or not the page's summary shows it.
   function ruleCells(data) {
@@ -121,7 +121,7 @@
     return ((data.rules && data.rules.items) || []).filter(function (r) { return r.id === id; })[0] || null;
   }
 
-  // "—" means the tool has no bearing on the rule. No rule chosen: everything bears.
+  // "—" means the mechanism has no bearing on the rule. No rule chosen: everything bears.
   function bearsOnRule(toolId, ruleId, cells) {
     if (!ruleId || ruleId === "any" || !cells[ruleId]) { return true; }
     var cell = cells[ruleId][toolId];
@@ -130,7 +130,7 @@
 
   // ---------- what must be established to verify a rule ----------
 
-  // A cell of an objectives table names tools by name, each with an optional note in
+  // A cell of an objectives table names mechanisms by name, each with an optional note in
   // brackets, separated by "; ". Returns [{id, note}].
   function toolsInCell(cell, data) {
     var out = [];
@@ -176,7 +176,7 @@
 
   // What the choices ask to verify: the rules ticked, or the rules of a proposal, or
   // (nothing chosen) every rule. A proposal is kept as the name of the selection only when
-  // the rules ticked are exactly its rules. "filter" says whether tools with no bearing
+  // the rules ticked are exactly its rules. "filter" says whether mechanisms with no bearing
   // are left out.
   function scopeOf(data, choices) {
     var all = ((data.rules && data.rules.items) || []).map(function (r) { return r.id; });
@@ -192,17 +192,17 @@
 
   // ---------- limits and conditions ----------
 
-  // What each tool requires, from the table of that name: whether it is available now,
+  // What each mechanism requires, from the table of that name: whether it is available now,
   // whether it works under one state's law alone, and whether it needs the cooperation
   // of the state being verified.
   var MUST = ["now", "national", "unilateral"];
   function requirementsOf(data, iv) {
     var rows = (data.requirements && data.requirements.rows) || [];
     var row = rows.filter(function (r) { return r[0] === iv.name; })[0];
-    return row ? { available: row[1], national: row[2], cooperation: row[3] } : { available: "Now", national: "Yes", cooperation: "No" };
+    return row ? { available: row[1], national: row[2], cooperation: row[3], acts: row[4] } : { available: "Now", national: "Yes", cooperation: "No", acts: "" };
   }
 
-  // The limits and conditions a tool breaks, by name: "invasiveness", "burden" (scores
+  // The limits and conditions a mechanism breaks, by name: "invasiveness", "burden" (scores
   // above the chosen limit), "now", "national", "unilateral" (conditions asked for).
   function violations(iv, choices, method, data) {
     var out = [];
@@ -217,9 +217,9 @@
     return out;
   }
 
-  // For each rule, each thing that must be established and where a set of tools leaves it:
-  // "established" (a tool in the set can establish it), "supported" (a tool in the set
-  // supplies evidence only) or "open". Tools outside the set that would establish or
+  // For each rule, each thing that must be established and where a set of mechanisms leaves it:
+  // "established" (a mechanism in the set can establish it), "supported" (a mechanism in the set
+  // supplies evidence only) or "open". Mechanisms outside the set that would establish or
   // support it are listed, so that a reader can see what adding one would change.
   function coverage(data, ruleIds, toolIds) {
     var has = {};
@@ -253,8 +253,8 @@
     return intervention.scores.invasiveness.score <= limit;
   }
 
-  // Every supporting measure a tool requires, directly or through another supporting
-  // measure (dependsOn, followed recursively), nearest first. The tool itself is not included.
+  // Every supporting measure a mechanism requires, directly or through another supporting
+  // measure (dependsOn, followed recursively), nearest first. The mechanism itself is not included.
   function supportChain(id, map) {
     var chain = [];
     var queue = ((map[id] && map[id].dependsOn) || []).slice();
@@ -291,8 +291,8 @@
     return { ids: ids, supportFor: supportFor };
   }
 
-  // 0 for a tool that depends on nothing, 1 for a tool that depends only on
-  // such tools, and so on. Used to put supporting measures first.
+  // 0 for a mechanism that depends on nothing, 1 for a mechanism that depends only on
+  // such mechanisms, and so on. Used to put supporting measures first.
   function dependencyDepth(id, map, seen) {
     seen = seen || [];
     if (seen.indexOf(id) !== -1 || !map[id]) { return 0; }
@@ -338,12 +338,12 @@
     choices.rules = scope.filter ? scope.ruleIds.slice() : [];
     choices.rule = scope.rule ? scope.rule.id : "any";
     choices.proposal = scope.proposal ? scope.proposal.id : "any";
-    // Tools picked by hand replace the selection rules; unknown ids are dropped.
+    // Mechanisms picked by hand replace the selection rules; unknown ids are dropped.
     var manual = choices.tools ? interventions.map(function (iv) { return iv.id; }).filter(function (id) { return choices.tools.indexOf(id) !== -1; }) : [];
     choices.tools = manual.length ? manual : null;
 
-    // One row per tool: its fit and whether it passes each test. Rule 4 looks at the
-    // tool and at its whole chain of supporting measures, and at the chosen rule.
+    // One row per mechanism: its fit and whether it passes each test. Rule 4 looks at the
+    // mechanism and at its whole chain of supporting measures, and at the chosen rule.
     var rows = interventions.map(function (iv) {
       var fit = computeFit(iv, weights, method);
       var withinLimit = withinInvasivenessLimit(iv, choices.maxInvasiveness, method);
@@ -354,14 +354,14 @@
       var ruleCell = choices.rule !== "any" && cells[choices.rule] ? cells[choices.rule][iv.id] : null;
       var feasible = violated.length === 0 && blockedBy.length === 0 && bears;
       var meets = meetsThreshold(fit, method);
-      // A tool that establishes part of what is to be verified is included whatever its fit.
+      // A mechanism that establishes part of what is to be verified is included whatever its fit.
       var establishes = scope.filter && scope.ruleIds.some(function (rid) { return cells[rid] && cells[rid][iv.id] === "Verifies"; });
       return {
         id: iv.id, fit: fit, withinLimit: withinLimit, supportChain: chain, blockedBy: blockedBy,
         bearsOnRule: bears, ruleCell: ruleCell, establishes: establishes,
         violated: violated,
-        // Priorities decide only among tools that add evidence. With no priority picked,
-        // every tool that bears on what is to be verified is included, within the limits.
+        // Priorities decide only among mechanisms that add evidence. With no priority picked,
+        // every mechanism that bears on what is to be verified is included, within the limits.
         feasible: feasible, meetsThreshold: meets,
         qualifies: feasible && (meets || establishes || (scope.filter && !choices.priorities.length))
       };
@@ -419,13 +419,13 @@
       return { id: r.id, reason: reason, violated: r.violated.slice(), blockedBy: r.blockedBy.slice(), blockedWhy: blockedWhy, meetsThreshold: r.meetsThreshold, fit: r.fit };
     });
 
-    // Rule 8: the trailing state's stance and reason, for each tool in the package.
+    // Rule 8: the trailing state's stance and reason, for each mechanism in the package.
     var rivalNotes = layers.map(function (layer) {
       return { id: layer.id, stances: map[layer.id].stances.trailingState, note: map[layer.id].why.trailingState };
     });
 
-    // Rule 10: blind spots. Routes no tool in the package reaches; actors expected to
-    // circumvent or undermine any tool in it.
+    // Rule 10: blind spots. Routes no mechanism in the package reaches; actors expected to
+    // circumvent or undermine any mechanism in it.
     var routeNames = Object.keys(method.routes || {});
     var missedRoutes = routeNames.filter(function (r) {
       return !layers.some(function (l) { var v = (map[l.id].routes || {})[r]; return v === "yes" || v === "partly"; });
@@ -443,8 +443,8 @@
     });
 
     // Rule 12: what the package establishes, and what the choices cost. The cost is every
-    // part of a rule that all the tools on the site would establish or support and this
-    // package does not, with the tools that would restore it and why each is left out.
+    // part of a rule that all the mechanisms on the site would establish or support and this
+    // package does not, with the mechanisms that would restore it and why each is left out.
     var packageCoverage = noneWithinLimit ? null : coverage(data, scope.ruleIds, resolved.ids);
     var cost = null;
     if (packageCoverage && !choices.tools) {
@@ -505,7 +505,7 @@
     });
   }
 
-  // Why a tool breaks each limit or condition, as phrases ("its invasiveness for AI labs
+  // Why a mechanism breaks each limit or condition, as phrases ("its invasiveness for AI labs
   // (Heavy) is above the limit"). With "third", phrased for use after a name ("is above ...").
   function whyNot(violated, iv, method, third) {
     var inv = criterionById(method, "invasiveness"), bur = criterionById(method, "burden");
@@ -533,7 +533,7 @@
     var scope = result.scope || scopeOf(data, choices);
     if (!choices.priorities.length) {
       out.priorities = scope.filter
-        ? "No priority was selected, so every tool that bears on what is to be verified is included, within the limits."
+        ? "No priority was selected, so every mechanism that bears on what is to be verified is included, within the limits."
         : "No priority was selected, so every criterion counts equally.";
     } else {
       var phrases = choices.priorities.map(function (p) { return criterionById(method, p).phrase; });
@@ -553,32 +553,32 @@
       });
       var lower = function (name) { return name.charAt(0).toLowerCase() + name.slice(1); };
       var parts = [];
-      if (verifies.length) { parts.push(joinList(verifies) + (verifies.length === 1 ? " establishes part of what must be shown" : " each establish part of what must be shown")); }
+      if (verifies.length) { parts.push(joinList(verifies) + (verifies.length === 1 ? " establishes at least one objective" : " each establish at least one objective")); }
       if (helps.length) { parts.push(joinList(helps) + (helps.length === 1 ? " only adds" : " only add") + " supporting evidence"); }
       var ruleNames = joinList(scope.ruleIds.map(function (rid) { return lower(ruleById(data, rid).name); }));
       var lead = scope.proposal ? "For the proposal to verify (" + scope.proposal.name + "), which imposes " + ruleNames + ", "
         : rule ? "For the rule to verify (" + lower(rule.name) + "), "
         : "For the rules to verify (" + ruleNames + "), ";
-      out.rule = lead + (parts.length ? parts.join("; ") + "." : "no tool here bears on it.") +
-        (scope.proposal ? " Tools with no bearing on its rules are left out." : rule ? " Tools with no bearing on the rule are left out." : " Tools with no bearing on these rules are left out.");
+      out.rule = lead + (parts.length ? parts.join("; ") + "." : "no mechanism here bears on it.") +
+        (scope.proposal ? " Mechanisms with no bearing on its rules are left out." : rule ? " Mechanisms with no bearing on the rule are left out." : " Mechanisms with no bearing on these rules are left out.");
     }
 
     if (result.noneWithinLimit) {
       var noneBear = result.rows.every(function (r) { return !r.bearsOnRule; });
       out.why.push(noneBear
-        ? "No tool here bears on the chosen rule, so there is no package to show. This is a gap in the toolkit, not a result of the other choices."
+        ? "No mechanism here bears on the chosen rule, so there is no package to show. This is a gap in the toolkit, not a result of the other choices."
         : (choices.maxBurden !== "any" || choices.must.length)
-          ? "No tool" + (scope.filter ? " that bears on what is to be verified" : "") + " meets, together with its supporting measures, the limits and conditions selected, so there is no package to show. Relaxing one shows more options."
+          ? "No mechanism" + (scope.filter ? " that bears on what is to be verified" : "") + " meets, together with its supporting measures, the limits and conditions selected, so there is no package to show. Relaxing one shows more options."
         : rule
-          ? "No tool that bears on the rule is, together with its supporting measures, within the limit on invasiveness for AI labs, so there is no package to show. A higher limit shows more options."
-          : "No tool, together with its supporting measures, is within the limit on invasiveness for AI labs, so there is no package to show. A higher limit shows more options.");
+          ? "No mechanism that bears on the rule is, together with its supporting measures, within the limit on invasiveness for AI labs, so there is no package to show. A higher limit shows more options."
+          : "No mechanism, together with its supporting measures, is within the limit on invasiveness for AI labs, so there is no package to show. A higher limit shows more options.");
       return out;
     }
 
     if (result.manual) {
-      // Tools picked by hand: the selection rules were not applied, so there is nothing
+      // Mechanisms picked by hand: the selection rules were not applied, so there is nothing
       // to say about fit; only the supporting measures that were added.
-      out.priorities = "The tools in this package were chosen by hand, so the priorities and the limit on invasiveness were not applied.";
+      out.priorities = "The mechanisms in this package were chosen by hand, so the priorities and the limit on invasiveness were not applied.";
       result.layers.forEach(function (layer) {
         if (layer.role === "supporting") {
           out.why.push(map[layer.id].name + " is added as a supporting measure for " +
@@ -586,15 +586,15 @@
         }
       });
     } else {
-    // Sentence 2: why these tools.
+    // Sentence 2: why these mechanisms.
     if (result.noneQualify) {
       var closest = map[result.selected[0]];
       out.why.push("No option fits the priorities well: none reaches an overall fit of " + threshold +
         " out of 5. The closest is " + inText(closest) + ", shown here.");
     } else if (!choices.priorities.length) {
       out.why.push(scope.filter
-        ? "Each tool shown establishes part of what must be shown or adds evidence to it, or is needed as a supporting measure."
-        : "Each tool shown either has an overall fit of at least " + threshold +
+        ? "Each mechanism shown establishes an objective or adds evidence towards one, or is needed as a supporting measure."
+        : "Each mechanism shown either has an overall fit of at least " + threshold +
           " out of 5, or is needed as a supporting measure for one that does.");
     } else {
       // Group the picked priorities by the part of the package that is best on each.
@@ -627,7 +627,7 @@
       });
       out.why.push(clauses.join("; ") + ".");
 
-      // Optional pairing sentence: a selected tool is weak on a priority that
+      // Optional pairing sentence: a selected mechanism is weak on a priority that
       // another part of the package is strong on. Benefits only: costs add up,
       // they are not offset by pairing.
       var pairing = null;
@@ -673,7 +673,7 @@
       ? "What it gives up: " + parts.join("; ") + "."
       : "What it gives up: little on these scores. No criterion is rated Low for the package as a whole, and no part is rated Heavy.";
 
-    // Notes: one per tool that needs a word of explanation.
+    // Notes: one per mechanism that needs a word of explanation.
     result.layers.forEach(function (layer) {
       var iv = map[layer.id];
       if (layer.role === "supporting") {
@@ -722,8 +722,8 @@
     if (result.cost && result.cost.lost.length) {
       var statusWords = { established: "established", supported: "supported", open: "open" };
       out.cost = {
-        lead: "All the tools on the site together establish " + result.cost.established + " of " + result.cost.total +
-          " parts; this package establishes " + result.coverage.established + ".",
+        lead: "All the mechanisms on the site together establish " + result.cost.established + " of " + result.cost.total +
+          " objectives; this package establishes " + result.coverage.established + ".",
         items: result.cost.lost.map(function (l) {
           var because = l.tools.map(function (ex) {
             var name = map[ex.id].name;
@@ -746,15 +746,15 @@
     var routeLabel = function (r) { return (method.routes || {})[r] || r; };
     out.blindSpots = [];
     if (bs.missedRoutes.length) {
-      out.blindSpots.push("Routes to more capable AI that no tool in this package reaches: " + joinList(bs.missedRoutes.map(routeLabel)) + ".");
+      out.blindSpots.push("Routes to more capable AI that no mechanism in this package reaches: " + joinList(bs.missedRoutes.map(routeLabel)) + ".");
     } else {
-      out.blindSpots.push("Every route to more capable AI is reached by at least one tool in this package.");
+      out.blindSpots.push("Every route to more capable AI is reached by at least one mechanism in this package.");
     }
     if (bs.partlyRoutes.length) {
       out.blindSpots.push("Reached only in part: " + joinList(bs.partlyRoutes.map(routeLabel)) + ".");
     }
-    // Who would work around it: grouped by actor, in the order of method.actors, each tool
-    // with its stance and the reason from the tool page.
+    // Who would work around it: grouped by actor, in the order of method.actors, each mechanism
+    // with its stance and the reason from the mechanism page.
     out.workarounds = [];
     Object.keys(method.actors).forEach(function (actor) {
       var tools = bs.workarounds.filter(function (w) { return w.actor === actor; });
@@ -784,18 +784,18 @@
       lines.push("Proposal to verify: " + result.scope.proposal.name + " (rules: " +
         result.scope.ruleIds.map(function (rid) { return ruleById(data, rid).name; }).join(", ") + ")");
     }
-    if (result.manual) { lines.push("Tools chosen by hand."); }
+    if (result.manual) { lines.push("Mechanisms chosen by hand."); }
     lines.push("Priorities: " + (result.choices.priorities.length
       ? result.choices.priorities.map(function (p) { return criterionById(method, p).priorityLabel; }).join(", ") : "all criteria equally"));
     lines.push("Maximum invasiveness for AI labs: " + (limitWords[result.choices.maxInvasiveness] || result.choices.maxInvasiveness));
     lines.push("Maximum burden on government: " + (limitWords[result.choices.maxBurden] || result.choices.maxBurden));
-    if (result.choices.must.length) { lines.push("Each tool must be: " + result.choices.must.map(function (m) { return mustWords[m]; }).join("; ")); }
+    if (result.choices.must.length) { lines.push("Each mechanism must be: " + result.choices.must.map(function (m) { return mustWords[m]; }).join("; ")); }
     lines.push("");
     if (result.noneWithinLimit) {
       lines.push(text.why.join(" "));
       return lines.join("\n");
     }
-    lines.push("Tools:");
+    lines.push("Mechanisms:");
     describeChain(result, data).forEach(function (c) { lines.push("- " + c.name + " (" + c.label.toLowerCase() + ")"); });
     lines.push("");
     if (text.rule) { lines.push(text.rule); }
@@ -838,7 +838,7 @@
         });
       });
     } else {
-      lines.push("- Every actor is expected to cooperate with every tool in this package.");
+      lines.push("- Every actor is expected to cooperate with every mechanism in this package.");
     }
     lines.push("");
     lines.push("Blind spots:");

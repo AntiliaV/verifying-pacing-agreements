@@ -30,33 +30,33 @@ window.PACING_DATA = {
   "introduction": [
     "An agreement to slow frontier AI development faces a practical problem: how can participants gain enough confidence that others are exercising the same restraint? A company that delays training may lose ground to a competitor. A state that accepts limits may fear a rival's undisclosed programme. Verification can reduce these uncertainties, but it also requires access to commercially and strategically sensitive information, infrastructure or decisions.",
     "Pacing means deliberately moderating the development, deployment or spread of AI capabilities. Its purpose may be to give safety research, institutions and public deliberation more time to respond to emerging risks. Agreements can take different forms: a limit on training compute, a temporary pause, or a requirement to demonstrate specified safeguards before developing or releasing a model. Each creates a different verification task.",
-    "This note compares verification tools: chip production ledgers, physical chip inspections, independent capability evaluations, interconnect bandwidth caps and cloud workload metering. It examines what each can establish, how that evidence could support pacing, and what compliance would require from governments, AI developers and infrastructure providers. Recent pacing proposals provide reference points for the comparison.",
-    "The central finding is that a credible regime would need complementary tools. A ledger records where chips should be; inspections check those declarations; metering and network controls provide evidence about, or place limits on, their use; evaluations test selected model capabilities. None establishes, by itself, that frontier capability development has stopped.",
+    "This note compares verification mechanisms: chip production ledgers, physical chip inspections, independent capability evaluations, interconnect bandwidth caps and cloud workload metering. It examines what each can establish, how that evidence could support pacing, and what compliance would require from governments, AI developers and infrastructure providers. Recent pacing proposals provide reference points for the comparison.",
+    "The central finding is that a credible regime would need complementary mechanisms. A ledger records where chips should be; inspections check those declarations; metering and network controls provide evidence about, or place limits on, their use; evaluations test selected model capabilities. None establishes, by itself, that frontier capability development has stopped.",
     "The design challenge is therefore to obtain enough assurance about a specified restriction while limiting unnecessary disclosure, disruption and external control. More access can improve assurance, but it can also make an agreement harder to negotiate and sustain. Better technical design and governance may reduce both problems.",
     "This note develops one part of the research agenda in [*Pacing the Frontier*](https://pacing.tech/): understanding how verification requirements and the responses they induce affect the prospects for coordinated restraint."
   ],
   "summary": {
     "paragraphs": [
-      "Any credible, substantive and sustained agreement to pace frontier AI development must be accompanied by solid verification mechanisms, irrespective of the specific pacing policy adopted. This site compares tools for verifying such an agreement, and what each verification tool would ask of governments, AI developers and infrastructure providers.",
+      "Any credible, substantive and sustained agreement to pace frontier AI development must be accompanied by solid verification mechanisms, irrespective of the specific pacing policy adopted. This site compares mechanisms for verifying such an agreement, and what each verification mechanism would ask of governments, AI developers and infrastructure providers.",
       "The site addresses three practical policy questions:"
     ],
     "doors": [
       {
-        "text": "**A proposal or bill is on my desk. What would verifying it take?** See which tools each proposal relies on and what it leaves unsaid, and which tools can verify each rule a proposal might impose.",
-        "href": "#ranking"
+        "text": "**Which verification mechanisms do most proposals depend on, and what does each ask of AI labs and governments?** The mechanisms that the selected proposals rely on are ranked, and each has its own page: what it establishes, how actors are expected to respond, its failure scenarios and the burden it places on government.",
+        "href": "#tools"
       },
       {
-        "text": "**I know how much intrusion is acceptable. Which tools fit?** Choose a rule, what matters most and a limit on invasiveness; the package explorer shows which tools fit, what the package asks for and where its blind spots are.",
+        "text": "**A pacing proposal or bill is on my desk. What would verifying it take, and what would still be unverified?** Tick the rules it imposes; the package builder shows which mechanisms bear on them, which objectives they establish and which stay open.",
         "href": "#builder"
       },
       {
-        "text": "**What does one tool do, and where does it fail?** Each tool has its own page: what it establishes, how actors are expected to respond, its failure scenarios and the burden it places on government.",
-        "href": "#tools"
+        "text": "**What do I give up if verification must be less intrusive or cheaper?** Set limits on invasiveness and on government burden; the package page lists each objective lost and the mechanism that would restore it.",
+        "href": "#builder"
       }
     ]
   },
   "proposals": {
-    "intro": "We use recently published pacing proposals as reference points; each mentions which verification tools it would rely on.",
+    "intro": "We use recently published pacing proposals as reference points; each mentions which verification mechanisms it would rely on.",
     "items": [
       [
         {
@@ -85,7 +85,7 @@ window.PACING_DATA = {
         },
         {
           "type": "p",
-          "text": "Violators are cut off from firmware updates, design software, cloud access and chipmaking tools."
+          "text": "Violators are cut off from firmware updates, design software, cloud access and chipmaking mechanisms."
         }
       ],
       [
@@ -211,6 +211,46 @@ window.PACING_DATA = {
           "scope": 2
         }
       ]
+    },
+    "filters": {
+      "header": [
+        "Proposal",
+        "How it handles physical compute",
+        "How it handles software progress",
+        "Who it binds"
+      ],
+      "rows": [
+        [
+          "MIRI agreement",
+          "Kept with restrictions",
+          "Restricted",
+          "Agreement between states"
+        ],
+        [
+          "AI 2040: Plan A",
+          "Kept with restrictions",
+          "Not targeted directly",
+          "Agreement between states"
+        ],
+        [
+          "Building the Pause Button",
+          "Kept with restrictions",
+          "Not targeted directly",
+          "Agreement between states"
+        ],
+        [
+          "Hardwired Pause",
+          "Removed",
+          "Not targeted directly",
+          "Agreement between states"
+        ],
+        [
+          "We Must Pace the Frontier",
+          "Kept unconditionally",
+          "Restricted",
+          "National law"
+        ]
+      ]
     }
   },
   "ranking": {
@@ -231,7 +271,7 @@ window.PACING_DATA = {
         ],
         [
           "Building the Pause Button",
-          "Pause once a computing-power threshold is crossed → ?; Limit how chips connect, later in the chips themselves → ?; Track chips from the factory to the final user → Identity checks on cloud customers; Legal rules, with violators cut off from firmware updates, design software, cloud access and chipmaking tools → ?"
+          "Pause once a computing-power threshold is crossed → ?; Limit how chips connect, later in the chips themselves → ?; Track chips from the factory to the final user → Identity checks on cloud customers; Legal rules, with violators cut off from firmware updates, design software, cloud access and chipmaking mechanisms → ?"
         ],
         [
           "Hardwired Pause",
@@ -245,7 +285,7 @@ window.PACING_DATA = {
     },
     "intro": null,
     "header": [
-      "Tool",
+      "Mechanism",
       "MIRI agreement",
       "AI 2040: Plan A",
       "Building the Pause Button",
@@ -297,7 +337,7 @@ window.PACING_DATA = {
     "legend": "**Core:** central or required. **Partial:** a broader or closely related check is discussed. **Option:** described as a possibility, without commitment. **—:** not discussed."
   },
   "rules": {
-    "intro": "A proposal is a bundle of rules, and each rule sets its own verification task. For each rule, the table shows which proposals impose it, how much of what must be shown the tools establish, and what stays open.",
+    "intro": "A proposal is a bundle of rules, and each rule sets its own verification task. For each rule, the table shows which proposals impose it, how much of what must be shown the mechanisms establish, and what stays open.",
     "items": [
       {
         "id": "compute-cap",
@@ -368,34 +408,35 @@ window.PACING_DATA = {
       ]
     ],
     "closing": [
-      "Two rows stand out. Release gating rests on a single tool, so that tool's failure scenarios are the rule's. Limits on AI improving AI have no tool here that establishes any part of them: the proposals that impose them rely on evaluators' access inside companies."
+      "Two rows stand out. Release gating rests on a single mechanism, so that mechanism's failure scenarios are the rule's. Limits on AI improving AI have no mechanism here that establishes any part of them: the proposals that impose them rely on evaluators' access inside companies."
     ]
   },
-  "toolsIntro": "The tools address different parts of the problem: some establish an inventory and check its physical counterpart; others examine capabilities, restrict communication or account for compute use.",
+  "toolsIntro": "The mechanisms address different parts of the problem: some establish an inventory and check its physical counterpart; others examine capabilities, restrict communication or account for compute use.",
   "builder": {
     "intro": [
-      "The package explorer uses the assessments in this note to illustrate how different priorities change the selection of tools. One or several rules can be selected, or the rules of a proposal; then limits on invasiveness and on government burden, conditions that each tool must meet, and up to three priorities. Tools that have no bearing on the rules, or that break a limit or a condition, are left out; the priorities decide among the tools that only add evidence. For each rule, the package page shows what the package establishes, what it only supports and what stays open, and what the limits cost: the parts that the tools on the site would cover and the package does not. Tools can then be added or removed by hand. It also lists what the package asks of AI labs and of government, and its blind spots: the routes to more capable AI that no tool in it reaches, and the actors expected to work around it.",
+      "The package builder uses the assessments in this note to illustrate how different priorities change the selection of mechanisms. One or several rules can be selected, or the rules of a proposal; then limits on invasiveness and on government burden, conditions that each mechanism must meet, and up to three priorities. Mechanisms that have no bearing on the rules, or that break a limit or a condition, are left out; the priorities decide among the mechanisms that only add evidence. For each rule, the package page shows what the package establishes, what it only supports and what stays open, and what the limits cost: the parts that the mechanisms on the site would cover and the package does not. Mechanisms can then be added or removed by hand. It also lists what the package asks of AI labs and of government, and its blind spots: the routes to more capable AI that no mechanism in it reaches, and the actors expected to work around it.",
       "A package does not estimate the combined probability of detecting violations, the total cost of a regime or the likelihood that states would accept it."
     ],
     "supportingLead": "Supporting measures in the configuration assessed here:",
     "supporting": [
-      "**Physical chip inspection is linked to the chip ledger.** The ledger supplies the declared inventory against which inspectors check a facility. Inspections can also use other records or investigate suspected sites, so this is a design choice for the explorer rather than a universal prerequisite for inspection.",
+      "**Physical chip inspection is linked to the chip ledger.** The ledger supplies the declared inventory against which inspectors check a facility. Inspections can also use other records or investigate suspected sites, so this is a design choice for the builder rather than a universal prerequisite for inspection.",
       "**A physical interconnect cap is linked to inspection.** Inspectors check network layouts and physical restrictions. Seals, monitoring or other controls are needed to maintain confidence between visits; a visit alone cannot establish that cables will remain disconnected afterwards."
     ],
     "closing": [
-      "The explorer checks each tool together with all its required supporting measures. If any component breaks a selected limit or condition, that candidate is omitted and the conflict is explained. Relaxing it reveals the alternative; supporting tools are never added against a limit automatically."
+      "The builder checks each mechanism together with all its required supporting measures. If any component breaks a selected limit or condition, that candidate is omitted and the conflict is explained. Relaxing it reveals the alternative; supporting mechanisms are never added against a limit automatically."
     ]
   },
   "requirements": {
-    "title": "What each tool requires",
+    "title": "What each mechanism requires",
     "intro": [
-      "Three facts about each tool can be set as conditions in the package explorer: whether it is available now, whether it works under one state's law alone, and whether it needs the cooperation of the state being verified."
+      "Three facts about each mechanism can be set as conditions in the package builder: whether it is available now, whether it works under one state's law alone, and whether it needs the cooperation of the state being verified. A fourth says where in the life of an AI system it acts."
     ],
     "header": [
-      "Tool",
+      "Mechanism",
       "Available",
       "Works under one state's law alone",
       "Needs the cooperation of the state being verified",
+      "Acts on",
       "Basis"
     ],
     "rows": [
@@ -404,6 +445,7 @@ window.PACING_DATA = {
         "Now",
         "Partly",
         "Partly",
+        "Inputs and infrastructure",
         "Ansari (2026) rates chip registries as applicable with caveats under one state's regulation. Chip makers can report at production without the state that receives the chips; following chips after delivery needs it."
       ],
       [
@@ -411,27 +453,31 @@ window.PACING_DATA = {
         "Now",
         "Partly",
         "Yes",
+        "Inputs and infrastructure",
         "Ansari (2026) rates physical inspection as applicable with caveats under one state's regulation. Inspecting another state's sites needs its consent."
       ],
       [
         "Independent capability evaluation",
         "Now",
         "Yes",
-        "Yes",
-        "National bodies already test models that developers submit. Another state's developers submit only if that state agrees."
+        "Partly",
+        "Capability development; Use and distribution",
+        "National bodies already test models that developers submit. Another state's developers submit only if that state agrees; models that are publicly available can be tested without it."
       ],
       [
         "Interconnect bandwidth cap",
         "Now",
-        "No",
+        "Partly",
         "Yes",
-        "Ansari (2026) rates networking restrictions as a poor fit for one state's regulation. The cap is checked by inspection, which needs the inspected state's consent."
+        "Inputs and infrastructure",
+        "Ansari (2026) rates networking restrictions as a poor fit for one state's regulation, on technical grounds; a state could still require the cap in its own data centres. The cap is checked by inspection, which needs the inspected state's consent."
       ],
       [
         "Cloud workload metering",
         "Now",
         "Yes",
         "Partly",
+        "Inputs and infrastructure",
         "Ansari (2026) rates cloud providers' records as a strong fit for one state's regulation. Providers report under their own state's law, including on foreign customers; providers abroad report only if their state requires it."
       ]
     ]
@@ -439,10 +485,10 @@ window.PACING_DATA = {
   "objectives": {
     "title": "What must be established to verify each rule",
     "intro": [
-      "Verifying a rule means establishing several separate things: what falls under the rule, whether what is declared is accurate, whether it meets the rule, and whether anything is left undeclared, at known sites or elsewhere. The split is adapted from Baker et al. (2025) and Koopmanschap and Barten (2026). A tool establishes one of these when it can do so on its own, within the actors and sites it reaches and on the condition given in brackets; it supports one when it supplies evidence but cannot establish it alone."
+      "Verifying a rule means establishing several separate things, called objectives here: what falls under the rule, whether what is declared is accurate, whether it meets the rule, and whether anything is left undeclared, at known sites or elsewhere. The split is adapted from Baker et al. (2025) and Koopmanschap and Barten (2026). A mechanism establishes one of these when it can do so on its own, within the actors and sites it reaches and on the condition given in brackets; it supports one when it supplies evidence but cannot establish it alone."
     ],
     "header": [
-      "What must be established",
+      "Objective",
       "Kind",
       "Established by",
       "Supported by",
@@ -551,7 +597,7 @@ window.PACING_DATA = {
             "Compliance",
             "—",
             "Cloud workload metering (size); Physical chip inspection (the hardware present, not what it computed)",
-            "Conditions on training techniques: no tool here observes them"
+            "Conditions on training techniques: no mechanism here observes them"
           ],
           [
             "That the resulting model stays within the approved capabilities",
@@ -584,7 +630,7 @@ window.PACING_DATA = {
             "Declared activity",
             "—",
             "—",
-            "The hardest problem for evaluation; the proposed fixes (weight fingerprints, secure hardware) are outside these tools"
+            "The hardest problem for evaluation; the proposed fixes (weight fingerprints, secure hardware) are outside these mechanisms"
           ],
           [
             "That the model meets the agreed tests or thresholds",
@@ -617,7 +663,7 @@ window.PACING_DATA = {
             "Declared activity",
             "—",
             "—",
-            "Needs access inside the developer; the proposals rely on embedded evaluators, outside these tools"
+            "Needs access inside the developer; the proposals rely on embedded evaluators, outside these mechanisms"
           ],
           [
             "That AI's share of research compute stays under a cap (for that variant of the rule)",
@@ -923,7 +969,7 @@ window.PACING_DATA = {
     {
       "id": "evaluations",
       "name": "Independent capability evaluation",
-      "description": "Independent experts test new AI models for dangerous capabilities before release or further training. It is the only tool here that measures capability itself.",
+      "description": "Independent experts test new AI models for dangerous capabilities before release or further training. It is the only mechanism here that measures capability itself.",
       "scores": {
         "effectiveness": {
           "score": 4,
@@ -974,7 +1020,7 @@ window.PACING_DATA = {
       "introduction": "In an independent capability evaluation, an assessor gets controlled access to a specific version of a model before a decision is made, such as releasing it or training it further. The assessor then tests whether the model crosses agreed capability thresholds – for example in cyberattacks, help with biological weapons, or carrying out AI research on its own – using tests that range from standard question sets to simulations of a full attack. The result is evidence about what the model did under test rather than a safety certificate: failing to find a capability does not prove it is absent. The practice already exists, as the UK and US AI safety institutes have jointly tested frontier models before release.",
       "contribution": [
         {
-          "text": "Evaluations are the only tool here that measures capability itself rather than computing power. Under ideal conditions, they therefore catch gains from every route, whether these come from more computing power, better algorithms, more training after the main run, or better ways of drawing out what a model can do. Used as a gate (e.g. \"no release or further training above this threshold\"), they act directly on what pacing is ultimately concerned with."
+          "text": "Evaluations are the only mechanism here that measures capability itself rather than computing power. Under ideal conditions, they therefore catch gains from every route, whether these come from more computing power, better algorithms, more training after the main run, or better ways of drawing out what a model can do. Used as a gate (e.g. \"no release or further training above this threshold\"), they act directly on what pacing is ultimately concerned with."
         },
         {
           "text": "The proposals give evaluations different roles:",
@@ -987,7 +1033,7 @@ window.PACING_DATA = {
           ]
         },
         {
-          "text": "Evaluations are the best-targeted tool, as they restrict only models with dangerous capabilities. However, they only act at the gate, and only on models that labs submit, missing models that are never submitted, models used only inside labs, and risks for which nobody has written a test. Testing also requires scarce experts, while frontier models are released every few months."
+          "text": "Evaluations are the best-targeted mechanism, as they restrict only models with dangerous capabilities. However, they only act at the gate, and only on models that labs submit, missing models that are never submitted, models used only inside labs, and risks for which nobody has written a test. Testing also requires scarce experts, while frontier models are released every few months."
         }
       ],
       "failures": {
@@ -995,7 +1041,7 @@ window.PACING_DATA = {
         "items": [
           {
             "lead": "Testing the wrong model.",
-            "text": "The lab submits a weaker version or setup (fewer tools, less supporting software), or changes the model after approval. Proving that the tested model is the one in use is the hardest problem; proposed fixes include matching a digital fingerprint of the model's weights and running models on secure hardware."
+            "text": "The lab submits a weaker version or setup (fewer mechanisms, less supporting software), or changes the model after approval. Proving that the tested model is the one in use is the hardest problem; proposed fixes include matching a digital fingerprint of the model's weights and running models on secure hardware."
           },
           {
             "lead": "Underperforming under test.",
@@ -1003,7 +1049,7 @@ window.PACING_DATA = {
           },
           {
             "lead": "Unreported versions.",
-            "text": "Labs keep training, or use a model internally, without submitting it; catching this requires the tools that track computing power."
+            "text": "Labs keep training, or use a model internally, without submitting it; catching this requires the mechanisms that track computing power."
           },
           {
             "lead": "Weak evaluators.",
@@ -1115,7 +1161,7 @@ window.PACING_DATA = {
           "text": "For this reason, Building the Pause Button recommends using the cap only alongside tracking of total computing power."
         },
         {
-          "text": "The cap is well targeted, sparing most existing AI services, although very large models split across servers, as well as some scientific computing, also need fast links. Additionally, it only reaches sites where it is installed, so that other tools must find undeclared sites."
+          "text": "The cap is well targeted, sparing most existing AI services, although very large models split across servers, as well as some scientific computing, also need fast links. Additionally, it only reaches sites where it is installed, so that other mechanisms must find undeclared sites."
         }
       ],
       "failures": {

@@ -44,9 +44,9 @@
   function byTool(data) { var m = {}; data.interventions.forEach(function (i) { m[i.id] = i; }); return m; }
   function tool(data, id) { return data.interventions.filter(function (i) { return i.id === id; })[0]; }
 
-  // ---------- the five tools and their dependencies (real data) ----------
+  // ---------- the five mechanisms and their dependencies (real data) ----------
   (function () {
-    check("(0) the data holds the five tools, in card order",
+    check("(0) the data holds the five mechanisms, in card order",
       DATA.interventions.map(function (i) { return i.id; }).join(",") === "ledger,inspections,evaluations,bandwidth,metering",
       DATA.interventions.map(function (i) { return i.id; }).join(","));
     var deps = DATA.interventions.map(function (i) { return i.id + ">" + i.dependsOn.join("+"); }).join(" ");
@@ -146,7 +146,7 @@
 
   // ---------- further checks ----------
 
-  // A constraint excludes a tool that another tool needs. Real data.
+  // A constraint excludes a mechanism that another mechanism needs. Real data.
   (function () {
     var r = B.buildPackage(DATA, METHOD, { priorities: ["effectiveness"], maxInvasiveness: "medium" });
     check("(e) medium limit: inspections are above the limit and are not added as a supporting measure", !layer(r, "inspections"));
@@ -159,16 +159,16 @@
     var notes = B.explain(r, DATA, METHOD).notes.join(" ");
     check("(e) medium limit: the conflict is reported, naming the supporting measure and its invasiveness word",
       notes.indexOf("Interconnect bandwidth cap is left out: its supporting measure, Physical chip inspection, is above the invasiveness limit (Heavy).") !== -1, notes);
-    check("(e) medium limit: no note says a tool above the limit is still needed", !/still needed/.test(notes), notes);
+    check("(e) medium limit: no note says a mechanism above the limit is still needed", !/still needed/.test(notes), notes);
   })();
 
-  // The other side's stance: one trailing-state note per tool in the package, whatever the choices.
+  // The other side's stance: one trailing-state note per mechanism in the package, whatever the choices.
   (function () {
     var plain = B.buildPackage(DATA, METHOD, {});
     var picky = B.buildPackage(DATA, METHOD, { priorities: ["effectiveness", "verifiability"], maxInvasiveness: "medium" });
     [plain, picky].forEach(function (r, i) {
       var which = i === 0 ? "no choices" : "priorities and a medium limit";
-      check("(f) " + which + ": one trailing-state note per tool in the package",
+      check("(f) " + which + ": one trailing-state note per mechanism in the package",
         r.rivalNotes.length === r.layers.length && ids(r.rivalNotes).join(",") === ids(r.layers).join(","), ids(r.rivalNotes).join(","));
     });
     var ledgerNote = plain.rivalNotes.filter(function (n) { return n.id === "ledger"; })[0];
@@ -177,7 +177,7 @@
       ledgerNote && ledgerNote.stances.join(",") === ledgerData.stances.trailingState.join(",") && ledgerNote.note === ledgerData.why.trailingState);
     check("(f) the choices no longer include a setting", plain.choices.setting === undefined && B.normaliseChoices({ setting: "rivals" }, METHOD).setting === undefined);
     var none = B.buildPackage(DATA, METHOD, { maxInvasiveness: "low", priorities: [] });
-    check("(f) a package with no tools has no notes", none.layers.length === 0 ? none.rivalNotes.length === 0 : true);
+    check("(f) a package with no mechanisms has no notes", none.layers.length === 0 ? none.rivalNotes.length === 0 : true);
   })();
 
   // Orientation and input handling.
@@ -203,8 +203,8 @@
     check("(h) synthetic: when none qualifies, only the single best is shown", r.noneQualify && ids(r.layers).join(",") === "inspections", ids(r.layers).join(","));
     check("(h) synthetic: the explanation says no option fits well", /No option fits the priorities well/.test(B.explain(r, altered, METHOD).why.join(" ")));
     var none = B.buildPackage(altered, METHOD, { maxInvasiveness: "low" });
-    check("(h) synthetic: when every tool exceeds the limit, the package is empty and says why",
-      none.noneWithinLimit && none.layers.length === 0 && /No tool, together with its supporting measures, is within the limit/.test(B.explain(none, altered, METHOD).why.join(" ")));
+    check("(h) synthetic: when every mechanism exceeds the limit, the package is empty and says why",
+      none.noneWithinLimit && none.layers.length === 0 && /No mechanism, together with its supporting measures, is within the limit/.test(B.explain(none, altered, METHOD).why.join(" ")));
   })();
 
   // Real data: every combination of inputs gives a consistent package.
@@ -240,7 +240,7 @@
                 problems.push(JSON.stringify(choices) + ": layers are not ordered with supporting measures first");
               }
             });
-            if (present.length + r.excluded.length !== DATA.interventions.length) { problems.push(JSON.stringify(choices) + ": a tool is neither included nor excluded"); }
+            if (present.length + r.excluded.length !== DATA.interventions.length) { problems.push(JSON.stringify(choices) + ": a mechanism is neither included nor excluded"); }
             if (!text.priorities || !text.why.length) { problems.push(JSON.stringify(choices) + ": empty explanation"); }
             r.excluded.forEach(function (ex) {
               if (ex.reason !== "supportingMeasure") { return; }
@@ -249,7 +249,7 @@
                 problems.push(JSON.stringify(choices) + ": the conflict for " + ex.id + " is not explained");
               }
             });
-            if (r.rivalNotes.length !== r.layers.length) { problems.push(JSON.stringify(choices) + ": a tool has no note on the other side"); }
+            if (r.rivalNotes.length !== r.layers.length) { problems.push(JSON.stringify(choices) + ": a mechanism has no note on the other side"); }
           }
       });
     });
@@ -271,7 +271,7 @@
     var insp = r.excluded.filter(function (e) { return e.id === "inspections"; })[0];
     check("(j) synthetic: a candidate whose indirect supporting measure exceeds the ceiling is omitted",
       bw && bw.reason === "supportingMeasure" && bw.blockedBy.join(",") === "ledger" && !layer(r, "bandwidth"), bw && JSON.stringify(bw.blockedBy));
-    check("(j) synthetic: so is the tool in between (inspections need the ledger)",
+    check("(j) synthetic: so is the mechanism in between (inspections need the ledger)",
       insp && insp.reason === "supportingMeasure" && insp.blockedBy.join(",") === "ledger");
     check("(j) synthetic: the heavy ledger is not added", !layer(r, "ledger"));
     var notes = B.explain(r, altered, METHOD).notes.join(" ");
@@ -300,7 +300,7 @@
       /Interconnect bandwidth cap is left out: its supporting measure, Physical chip inspection, is above the invasiveness limit \(Heavy\)\. Its overall fit with the priorities is also below 3\.0 out of 5\./.test(notes), notes);
   })();
 
-  // Synthetic: no candidate remains, because every tool is light but needs a heavy one.
+  // Synthetic: no candidate remains, because every mechanism is light but needs a heavy one.
   (function () {
     var altered = clone(DATA);
     altered.interventions.forEach(function (iv) { iv.dependsOn = iv.id === "inspections" ? [] : ["inspections"]; iv.dependsOnWhy = {}; });
@@ -309,11 +309,11 @@
     check("(j) synthetic: when no candidate remains, the package is empty",
       r.noneWithinLimit && r.layers.length === 0 && r.selected.length === 0, ids(r.layers).join(","));
     check("(j) synthetic: and the explanation says so plainly",
-      text.why.join(" ") === "No tool, together with its supporting measures, is within the limit on invasiveness for AI labs, so there is no package to show. A higher limit shows more options.", text.why.join(" "));
+      text.why.join(" ") === "No mechanism, together with its supporting measures, is within the limit on invasiveness for AI labs, so there is no package to show. A higher limit shows more options.", text.why.join(" "));
   })();
 
-  // Real data: whatever the choices, no tool in a package is above the ceiling,
-  // and every tool in a package has its whole chain of supporting measures in it.
+  // Real data: whatever the choices, no mechanism in a package is above the ceiling,
+  // and every mechanism in a package has its whole chain of supporting measures in it.
   (function () {
     var problems = [];
     var map = byTool(DATA);
@@ -336,21 +336,21 @@
   // ---------- (k) a rule to verify. Real data. ----------
   (function () {
     var cells = B.ruleCells(DATA);
-    check("(k) the rules table has six rules and a cell for every tool",
+    check("(k) the rules table has six rules and a cell for every mechanism",
       Object.keys(cells).length === 6 && Object.keys(cells).every(function (r) { return Object.keys(cells[r]).length === 5; }), JSON.stringify(Object.keys(cells)));
-    check("(k) no rule chosen: every tool bears on it", DATA.interventions.every(function (iv) { return B.bearsOnRule(iv.id, "any", cells); }));
+    check("(k) no rule chosen: every mechanism bears on it", DATA.interventions.every(function (iv) { return B.bearsOnRule(iv.id, "any", cells); }));
     check("(k) normaliseChoices keeps a rule id and defaults to 'any'",
       B.normaliseChoices({ rule: "release-gating" }, METHOD).rule === "release-gating" && B.normaliseChoices({}, METHOD).rule === "any");
 
     var r = B.buildPackage(DATA, METHOD, { rule: "release-gating" });
     check("(k) release gating: evaluations establish part of it and are included whatever their fit; the ledger and metering add evidence",
       ids(r.layers).join(",") === "ledger,evaluations,metering" && !r.rows.filter(function (row) { return row.id === "evaluations"; })[0].meetsThreshold, ids(r.layers).join(","));
-    check("(k) release gating: the two tools with no bearing are excluded for the rule",
+    check("(k) release gating: the two mechanisms with no bearing are excluded for the rule",
       r.excluded.length === 2 && r.excluded.every(function (ex) { return ex.reason === "rule"; }), JSON.stringify(r.excluded.map(function (ex) { return ex.id + ":" + ex.reason; })));
     var text = B.explain(r, DATA, METHOD);
-    check("(k) release gating: the explanation names the rule and the tool that verifies it",
-      /release gating/.test(text.rule) && /independent capability evaluation establishes part of what must be shown/.test(text.rule), text.rule);
-    check("(k) release gating: a note says why each excluded tool is left out",
+    check("(k) release gating: the explanation names the rule and the mechanism that verifies it",
+      /release gating/.test(text.rule) && /independent capability evaluation establishes at least one objective/.test(text.rule), text.rule);
+    check("(k) release gating: a note says why each excluded mechanism is left out",
       text.notes.filter(function (n) { return /no bearing on the chosen rule/.test(n); }).length === 2, text.notes.join(" | "));
     check("(k) release gating: every route is reached (evaluations reach all four)",
       r.blindSpots.missedRoutes.length === 0 && /Every route/.test(text.blindSpots[0]), text.blindSpots[0]);
@@ -361,24 +361,24 @@
     var heavy = clone(DATA);
     heavy.interventions.forEach(function (iv) { iv.scores.invasiveness.score = 5; });
     var none = B.buildPackage(heavy, METHOD, { rule: "release-gating", maxInvasiveness: "low" });
-    check("(k) synthetic: when every tool that bears on the rule is above the limit, there is no package",
-      none.noneWithinLimit && none.coverage === null && /No tool that bears on the rule/.test(B.explain(none, heavy, METHOD).why[0]), B.explain(none, heavy, METHOD).why[0]);
+    check("(k) synthetic: when every mechanism that bears on the rule is above the limit, there is no package",
+      none.noneWithinLimit && none.coverage === null && /No mechanism that bears on the rule/.test(B.explain(none, heavy, METHOD).why[0]), B.explain(none, heavy, METHOD).why[0]);
 
     var unknown = B.buildPackage(DATA, METHOD, { rule: "no-such-rule" });
     check("(k) an unknown rule id falls back to 'any'", unknown.choices.rule === "any" && ids(unknown.layers).join(",") === "ledger,metering,inspections,bandwidth", ids(unknown.layers).join(","));
 
     var pause = B.buildPackage(DATA, METHOD, { rule: "training-pause" });
-    check("(k) training pause, no priority: every tool bears on it, so every tool is in the package", ids(pause.layers).join(",") === "ledger,evaluations,metering,inspections,bandwidth", ids(pause.layers).join(","));
+    check("(k) training pause, no priority: every mechanism bears on it, so every mechanism is in the package", ids(pause.layers).join(",") === "ledger,evaluations,metering,inspections,bandwidth", ids(pause.layers).join(","));
     var pt = B.explain(pause, DATA, METHOD);
     check("(k) training pause: with evaluations in the package, no route is missed",
       pause.blindSpots.missedRoutes.length === 0, pause.blindSpots.missedRoutes.join(","));
     check("(k) training pause: 'what it asks for' lists each layer once with its two scores",
       pause.asks.length === 5 && pause.asks.every(function (a) { return a.invasiveness >= 1 && a.burden >= 1; }));
     var plain = B.asText(pause, DATA, METHOD);
-    check("(k) the plain-text copy names the rule, the tools and the blind spots",
+    check("(k) the plain-text copy names the rule, the mechanisms and the blind spots",
       /Rule to verify: Training pause/.test(plain) && /- Chip production ledger \(supporting measure\)/.test(plain) && /Blind spots:/.test(plain), plain.slice(0, 120));
 
-    // Synthetic: a tool whose actors all cooperate gives the "every actor cooperates" sentence.
+    // Synthetic: a mechanism whose actors all cooperate gives the "every actor cooperates" sentence.
     var altered = clone(DATA);
     altered.interventions.forEach(function (iv) { Object.keys(iv.stances).forEach(function (a) { iv.stances[a] = ["cooperate"]; }); });
     var calm = B.explain(B.buildPackage(altered, METHOD, {}), altered, METHOD);
@@ -389,25 +389,25 @@
     check("(k) the plain-text copy lists who would work around it", /Who would work around it:/.test(plain) && /trailing state, Chip production ledger/.test(plain), plain.slice(-300));
   })();
 
-  // (l) Objectives: what a package establishes; a proposal to verify; tools chosen by hand.
+  // (l) Objectives: what a package establishes; a proposal to verify; mechanisms chosen by hand.
   (function () {
     var cell = B.toolsInCell("Chip production ledger (if every new chip is registered when it is made); Cloud workload metering", DATA);
-    check("(l) a cell of the objectives table gives tools and their notes",
+    check("(l) a cell of the objectives table gives mechanisms and their notes",
       cell.length === 2 && cell[0].id === "ledger" && /registered/.test(cell[0].note) && cell[1].id === "metering" && cell[1].note === "", JSON.stringify(cell));
     check("(l) every rule has objectives, each row with five cells",
       DATA.rules.items.every(function (r) { var rows = B.objectivesFor(DATA, r.id); return rows.length > 0 && rows.every(function (row) { return row.length === 5; }); }));
 
     var cells = B.ruleCells(DATA);
-    check("(l) which tools bear on a rule is read from the objectives: establishes, only supports, or neither",
+    check("(l) which mechanisms bear on a rule is read from the objectives: establishes, only supports, or neither",
       cells["training-pause"].ledger === "Verifies" && cells["training-pause"].evaluations === "Helps" && cells["release-gating"].inspections === "\u2014" &&
       cells["approved-training"].inspections === "Helps" && DATA.rules.rows.every(function (row) { return row.length === 3; }), JSON.stringify(cells["training-pause"]));
 
     var all = DATA.interventions.map(function (iv) { return iv.id; });
     var pause = B.coverage(DATA, ["training-pause"], all);
-    check("(l) training pause, every tool: three of five established; both kinds of completeness stay open",
+    check("(l) training pause, every mechanism: three of five established; both kinds of completeness stay open",
       pause.established === 3 && pause.total === 5 && pause.openKinds.join("|") === "Completeness at declared sites|Completeness elsewhere", pause.established + "/" + pause.total + " " + pause.openKinds.join("|"));
     var gate = B.coverage(DATA, ["release-gating"], ["evaluations"]);
-    check("(l) release gating, evaluations alone: one of four established, and the tools that would add evidence are listed",
+    check("(l) release gating, evaluations alone: one of four established, and the mechanisms that would add evidence are listed",
       gate.established === 1 && gate.total === 4 && gate.rules[0].objectives[0].status === "open" && gate.rules[0].objectives[0].couldSupport.length === 2, JSON.stringify(gate.rules[0].objectives[0]));
     var bare = B.coverage(DATA, ["compute-cap"], ["inspections"]);
     check("(l) compute cap, inspections alone: nothing established, the inventory only supported",
@@ -423,7 +423,7 @@
     var miri = B.buildPackage(DATA, METHOD, { proposal: proposals[0].id });
     check("(l) a proposal to verify: its rules are the scope",
       miri.choices.rule === "any" && miri.scope.ruleIds.join(",") === "compute-cap,approved-training" && miri.coverage.rules.length === 2, JSON.stringify(miri.scope.ruleIds));
-    check("(l) a proposal to verify: every tool that establishes part of one of its rules is in the package",
+    check("(l) a proposal to verify: every mechanism that establishes part of one of its rules is in the package",
       miri.rows.filter(function (r) { return r.establishes && r.feasible; }).every(function (r) { return ids(miri.layers).indexOf(r.id) !== -1; }), ids(miri.layers).join(","));
     check("(l) a proposal to verify: the explanation names the proposal and its rules",
       /For the proposal to verify \(MIRI agreement\), which imposes compute cap and approved training/.test(B.explain(miri, DATA, METHOD).rule), B.explain(miri, DATA, METHOD).rule);
@@ -432,18 +432,18 @@
     check("(l) nothing chosen to verify: coverage is reported for every rule", open.coverage.rules.length === DATA.rules.items.length && !open.scope.filter);
 
     var hand = B.buildPackage(DATA, METHOD, { tools: ["bandwidth", "nonsense"], maxInvasiveness: "low", rule: "release-gating" });
-    check("(l) tools chosen by hand replace the selection rules; supporting measures are still added",
+    check("(l) mechanisms chosen by hand replace the selection rules; supporting measures are still added",
       hand.manual && ids(hand.layers).join(",") === "ledger,inspections,bandwidth" && layer(hand, "bandwidth").role === "chosen" && layer(hand, "ledger").role === "supporting", ids(hand.layers).join(","));
     var handText = B.explain(hand, DATA, METHOD);
-    check("(l) tools chosen by hand: the explanation says so and names the supporting measures",
+    check("(l) mechanisms chosen by hand: the explanation says so and names the supporting measures",
       /chosen by hand/.test(handText.priorities) && handText.why.length === 2 && handText.givesUp === "" && handText.notes.length === 0, handText.priorities + " " + handText.why.join(" "));
-    check("(l) tools chosen by hand: coverage is still for what was asked to be verified",
+    check("(l) mechanisms chosen by hand: coverage is still for what was asked to be verified",
       hand.coverage.rules.length === 1 && hand.coverage.rules[0].id === "release-gating" && hand.coverage.established === 0, JSON.stringify(hand.coverage.established));
-    check("(l) an empty list of tools is not a choice by hand", !B.buildPackage(DATA, METHOD, { tools: [] }).manual);
+    check("(l) an empty list of mechanisms is not a choice by hand", !B.buildPackage(DATA, METHOD, { tools: [] }).manual);
     var plain = B.asText(miri, DATA, METHOD);
     check("(l) the plain-text copy names the proposal and lists what the package establishes",
       /Proposal to verify: MIRI agreement \(rules: Compute cap, Approved training\)/.test(plain) && /What this package establishes:/.test(plain) && /- Established: /.test(plain) && /Stays open: /.test(plain), plain.slice(0, 200));
-    check("(l) the plain-text copy of a package chosen by hand says so", /Tools chosen by hand\./.test(B.asText(hand, DATA, METHOD)));
+    check("(l) the plain-text copy of a package chosen by hand says so", /Mechanisms chosen by hand\./.test(B.asText(hand, DATA, METHOD)));
   })();
 
   // (m) Several rules; limits and conditions; what the choices cost.
@@ -459,55 +459,55 @@
       ids(B.buildPackage(DATA, METHOD, { rule: "release-gating" }).layers).join(",") === ids(B.buildPackage(DATA, METHOD, { rules: ["release-gating"] }).layers).join(","));
 
     var none = B.buildPackage(DATA, METHOD, { rule: "training-pause" });
-    check("(m) no limit, no priority: nothing is lost against all the tools on the site", none.cost.lost.length === 0 && B.explain(none, DATA, METHOD).cost === null);
+    check("(m) no limit, no priority: nothing is lost against all the mechanisms on the site", none.cost.lost.length === 0 && B.explain(none, DATA, METHOD).cost === null);
 
     var low = B.buildPackage(DATA, METHOD, { rule: "training-pause", maxInvasiveness: "low" });
     var lowText = B.explain(low, DATA, METHOD);
-    check("(m) a limit has a cost: fewer parts established than with all the tools, each lost part naming the tool that would restore it",
+    check("(m) a limit has a cost: fewer parts established than with all the mechanisms, each lost part naming the mechanism that would restore it",
       low.coverage.established < low.cost.established && low.cost.lost.length > 0 &&
-      low.cost.lost.every(function (l) { return l.tools.length > 0; }) && lowText.cost && /All the tools on the site together establish 3 of 5 parts/.test(lowText.cost.lead),
+      low.cost.lost.every(function (l) { return l.tools.length > 0; }) && lowText.cost && /All the mechanisms on the site together establish 3 of 5 objectives/.test(lowText.cost.lead),
       low.coverage.established + " vs " + low.cost.established + "; " + JSON.stringify(low.cost.lost.map(function (l) { return l.text.slice(0, 30) + ":" + l.tools.map(function (x) { return x.id + "/" + x.reason; }).join("+"); })));
-    check("(m) the cost says why each tool is left out", lowText.cost.items.every(function (c) { return /left out: /.test(c.because); }), lowText.cost.items.map(function (c) { return c.because; }).join(" | "));
+    check("(m) the cost says why each mechanism is left out", lowText.cost.items.every(function (c) { return /left out: /.test(c.because); }), lowText.cost.items.map(function (c) { return c.because; }).join(" | "));
     check("(m) the plain-text copy carries the cost", /What these choices cost:/.test(B.asText(low, DATA, METHOD)));
 
     // The burden limit works like the invasiveness limit, including through supporting measures.
     var heavyTool = DATA.interventions.filter(function (iv) { return iv.scores.burden.score > METHOD.builder.invasivenessLimits.low; })[0];
     var light = B.buildPackage(DATA, METHOD, { maxBurden: "low" });
-    check("(m) a burden limit leaves out every tool above it", !heavyTool || ids(light.layers).indexOf(heavyTool.id) === -1, ids(light.layers).join(","));
-    check("(m) no tool in a package breaks a limit that was set",
+    check("(m) a burden limit leaves out every mechanism above it", !heavyTool || ids(light.layers).indexOf(heavyTool.id) === -1, ids(light.layers).join(","));
+    check("(m) no mechanism in a package breaks a limit that was set",
       light.layers.every(function (l) { return B.violations(DATA.interventions.filter(function (iv) { return iv.id === l.id; })[0], light.choices, METHOD, DATA).length === 0; }));
     var burdened = clone(DATA);
     burdened.interventions.forEach(function (iv) { if (iv.id === "ledger") { iv.scores.burden.score = 5; iv.scores.invasiveness.score = 1; } });
     var chain = B.buildPackage(burdened, METHOD, { maxBurden: "medium" });
     var chainEx = chain.excluded.filter(function (ex) { return ex.id === "bandwidth"; })[0];
-    check("(m) synthetic: a supporting measure above the burden limit takes the tool that needs it out, and the note says so",
+    check("(m) synthetic: a supporting measure above the burden limit takes the mechanism that needs it out, and the note says so",
       ids(chain.layers).indexOf("ledger") === -1 && chainEx && chainEx.reason === "supportingMeasure" && chainEx.blockedWhy.ledger.join() === "burden" &&
       B.explain(chain, burdened, METHOD).notes.some(function (n) { return /Interconnect bandwidth cap is left out: its supporting measure, Physical chip inspection, is left out \(its burden on government/.test(n); }),
       B.explain(chain, burdened, METHOD).notes.join(" | "));
 
-    // Conditions, read from the table of what each tool requires.
+    // Conditions, read from the table of what each mechanism requires.
     var req = B.requirementsOf(DATA, DATA.interventions[0]);
-    check("(m) what each tool requires is read from its table", req.available === "Now" && ["Yes", "Partly", "No"].indexOf(req.national) !== -1 && ["Yes", "Partly", "No"].indexOf(req.cooperation) !== -1, JSON.stringify(req));
+    check("(m) what each mechanism requires is read from its table", req.available === "Now" && ["Yes", "Partly", "No"].indexOf(req.national) !== -1 && ["Yes", "Partly", "No"].indexOf(req.cooperation) !== -1, JSON.stringify(req));
     var national = B.buildPackage(DATA, METHOD, { must: ["national", "nonsense"] });
-    check("(m) 'works under one state's law alone' leaves out every tool whose table says No, and those that need one",
+    check("(m) 'works under one state's law alone' leaves out every mechanism whose table says No, and those that need one",
       national.choices.must.join() === "national" && national.layers.every(function (l) {
         return B.requirementsOf(DATA, DATA.interventions.filter(function (iv) { return iv.id === l.id; })[0]).national !== "No"; }), ids(national.layers).join(","));
     var alone = B.buildPackage(DATA, METHOD, { must: ["unilateral"] });
-    check("(m) 'does not need the cooperation of the state being verified' leaves out every tool whose table says Yes",
+    check("(m) 'does not need the cooperation of the state being verified' leaves out every mechanism whose table says Yes",
       alone.layers.length > 0 && alone.layers.every(function (l) {
         return B.requirementsOf(DATA, DATA.interventions.filter(function (iv) { return iv.id === l.id; })[0]).cooperation !== "Yes"; }), ids(alone.layers).join(","));
     var later = clone(DATA);
     later.requirements.rows[0][1] = "In 1–3 years";
     var now = B.buildPackage(later, METHOD, { must: ["now"] });
-    check("(m) synthetic: 'available now' leaves out a tool that is not, with the reason in a note",
+    check("(m) synthetic: 'available now' leaves out a mechanism that is not, with the reason in a note",
       ids(now.layers).indexOf("ledger") === -1 && B.explain(now, later, METHOD).notes.some(function (n) { return /Chip production ledger is left out: it is not available now\./.test(n); }),
       B.explain(now, later, METHOD).notes.join(" | "));
     var strict = B.buildPackage(DATA, METHOD, { rule: "release-gating", must: ["unilateral"], maxBurden: "low" });
-    check("(m) limits and conditions that leave no tool: no package, and the explanation says which kind of choice to relax",
+    check("(m) limits and conditions that leave no mechanism: no package, and the explanation says which kind of choice to relax",
       !strict.noneWithinLimit || /limits and conditions selected/.test(B.explain(strict, DATA, METHOD).why[0]), JSON.stringify(ids(strict.layers)));
 
     var picky = B.buildPackage(DATA, METHOD, { rule: "training-pause", priorities: ["invasiveness"] });
-    check("(m) with a priority picked, tools that establish a part stay in whatever their fit, and the others need the fit",
+    check("(m) with a priority picked, mechanisms that establish a part stay in whatever their fit, and the others need the fit",
       picky.rows.filter(function (r) { return r.establishes; }).every(function (r) { return ids(picky.layers).indexOf(r.id) !== -1; }) &&
       picky.rows.filter(function (r) { return !r.establishes && !r.meetsThreshold; }).every(function (r) { return picky.selected.indexOf(r.id) === -1; }), ids(picky.layers).join(","));
   })();

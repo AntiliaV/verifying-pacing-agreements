@@ -19,17 +19,16 @@
 window.PACING_METHOD = {
   "sectionTitles": {
     "summary": "Executive summary",
-    "proposals": "Pacing proposals",
-    "ranking": "What kind of verification does each proposal entail?",
-    "tools": "Verification interventions",
-    "builder": "What could a verification package include",
-    "appendix": "Appendix",
+    "proposals": "Pacing proposals and how to verify them",
+    "tools": "Verification mechanisms",
+    "builder": "Verification package builder",
+    "appendix": "The method",
     "howWeScore": "How we score",
     "glossary": "Glossary"
   },
   "labels": {
     "learnMore": "Learn more →",
-    "allTools": "← All tools",
+    "allTools": "← All mechanisms",
     "previous": "Previous",
     "next": "Next",
     "introduction": "Introduction",
@@ -46,57 +45,69 @@ window.PACING_METHOD = {
     "sources": "Sources",
     "readMore": "Read the long-form article →",
     "whereTheySit": "Proposals by how far they would slow the frontier and who they would bind",
-    "whatEachSays": "What each proposal says and leaves unsaid",
+    "whatEachSays": "What kind of verification does each proposal entail?",
     "onThisScale": "On this scale",
     "policyQuestions": "Three practical policy questions",
-    "reliesOn": "Summary: verification tools most core across proposals",
-    "rulesTable": "The most popular rules, the proposals that impose them and what the tools establish",
+    "reliesOn": "Verification mechanisms most core to the proposals",
+    "rulesTable": "The most popular rules, the proposals that impose them and what the mechanisms establish",
     "proposalsConsidered": "Pacing proposals considered",
     "strategicDifferences": "Strategic differences between proposals",
     "invasivenessDifferences": "Invasiveness differences between proposals",
     "strategicTable": "Four strategic choices, by proposal",
-    "saysTable": "Rules and the verification each proposal names",
-    "reliesTable": "The tools most core across proposals, ranked",
+    "saysTable": "Rules and the verification each selected proposal names",
+    "reliesTable": "The mechanisms most core to the selected proposals, ranked",
     "workarounds": "Who would work around it",
-    "noWorkarounds": "Every actor is expected to cooperate with every tool in this package.",
-    "rulesSummary": "Summary: verification tools implied by the most popular pacing rules",
+    "noWorkarounds": "Every actor is expected to cooperate with every mechanism in this package.",
+    "rulesSummary": "Summary: verification mechanisms implied by the most popular pacing rules",
     "saysRule": "Rule it would impose",
     "saysNamed": "Verification it names",
     "saysLeft": "Left to be worked out",
     "checks": "Checks?",
     "establishes": "What this package establishes",
     "status": "Status",
-    "tools": "Tools",
+    "tools": "Mechanisms",
     "statusEstablished": "Established",
     "statusSupported": "Supported",
     "statusOpen": "Open",
     "notInPackage": "Not in this package",
-    "toolsInPackage": "Tools in this package",
-    "pickHint": "Tick or untick a tool to see what the package then establishes.",
+    "toolsInPackage": "Mechanisms in this package",
+    "pickHint": "Tick or untick a mechanism to see what the package then establishes.",
     "backToSuggested": "Back to the suggested package",
     "chosenByHand": "Chosen by hand",
-    "establishesPart": "Establishes part of what must be shown",
-    "rulesEstablished": "What the tools establish",
-    "rulesOpen": "What stays open",
-    "rulesDetail": "Part by part →",
-    "rulesParts": "parts",
+    "establishesPart": "Establishes an objective",
     "rulesToVerify": "Rules to verify",
     "startFromProposal": "Start from a proposal",
     "noProposal": "No proposal",
     "rulesHint": "Tick the rules a proposal or bill imposes. With none ticked, every rule is considered.",
     "maxInvasiveness": "Maximum acceptable invasiveness for AI labs",
     "maxBurden": "Maximum acceptable burden on government",
-    "mustLegend": "Each tool must",
+    "mustLegend": "Each mechanism must",
     "mustNow": "Be available now",
     "mustNational": "Work under one state's law alone",
     "mustUnilateral": "Not need the cooperation of the state being verified",
     "noConditions": "No condition",
     "cost": "What these choices cost",
     "everyRule": "Every rule",
-    "addsEvidence": "Adds evidence"
+    "addsEvidence": "Adds evidence",
+    "exploreProposals": "Explore proposals",
+    "exploreMechanisms": "Explore verification mechanisms",
+    "searchProposals": "Search proposals",
+    "searchMechanisms": "Search mechanisms",
+    "selectProposals": "Tick the proposals to work with",
+    "selectedProposals": "Selected proposals",
+    "noneSelected": "No proposal is selected. Tick one above to see it here.",
+    "noneSelectedSays": "No proposal is selected. Tick one in “Explore proposals” to see the rules it would impose and the verification it names.",
+    "noneSelectedCore": "No proposal is selected. Tick one in “Explore proposals” to see which mechanisms it relies on.",
+    "noMatch": "Nothing matches the search and the filters.",
+    "clearFilters": "Clear search and filters",
+    "selectAll": "Tick all shown",
+    "selectNone": "Untick all",
+    "filterRule": "Rule it helps verify",
+    "filterKind": "What it establishes",
+    "filterStage": "Where it acts"
   },
   "howWeScore": {
-    "intro": "We score each tool on six criteria, shown on five-point meters (dots for what a tool achieves, squares for what it costs). A verification tool does not itself slow AI development; what matters is whether the rule it lets us check would slow it if fully respected. \"Relevance to pacing\" therefore asks how many routes to more capable AI the verified rule would close. We distinguish four routes: more computing power for training, better algorithms, more training after the main run, and better ways of drawing out what a model can already do.",
+    "intro": "We score each mechanism on six criteria, shown on five-point meters (dots for what a mechanism achieves, squares for what it costs). A verification mechanism does not itself slow AI development; what matters is whether the rule it lets us check would slow it if fully respected. \"Relevance to pacing\" therefore asks how many routes to more capable AI the verified rule would close. We distinguish four routes: more computing power for training, better algorithms, more training after the main run, and better ways of drawing out what a model can already do.",
     "table": {
       "header": [
         "Shown as",
@@ -137,7 +148,7 @@ window.PACING_METHOD = {
       ]
     },
     "expected": "**Expected behaviours.** For four actors (AI labs, chip and cloud firms, a leading state, a trailing state), we state whether we expect them to *cooperate*, *circumvent* (comply on paper while evading in practice) or *undermine* (work to weaken the rule).",
-    "classifications": "**Our classifications.** In the summary of the tools most core across proposals, tools are ranked by a weighted count (Core = 1, Partial = 0.5, Option = 0.2), with ties going to the tool with more Core entries, and the most core are shown. In the summary of the most popular pacing rules, rules are ordered by how many proposals impose them, and the most popular are shown. The scores, the strategic differences table, the rules table, each proposal's position on the chart, the routes to more capable AI that each tool reaches, what each tool requires and what each tool establishes for each rule are our reading of the proposals and of the sources listed on each tool's page."
+    "classifications": "**Our classifications.** In the summary of the mechanisms most core across proposals, mechanisms are ranked by a weighted count (Core = 1, Partial = 0.5, Option = 0.2), with ties going to the mechanism with more Core entries, and the most core are shown. In the summary of the most popular pacing rules, rules are ordered by how many proposals impose them, and the most popular are shown. The scores, the strategic differences table, the rules table, each proposal's position on the chart, the routes to more capable AI that each mechanism reaches, what each mechanism requires and what each mechanism establishes for each rule are our reading of the proposals and of the sources listed on each mechanism's page."
   },
   "criteria": [
     {
@@ -250,11 +261,29 @@ window.PACING_METHOD = {
     "elicitation": "better ways of drawing out what a model can already do"
   },
   "captions": {
-    "strategic": "Table 1",
-    "map": "Figure 1",
-    "proposalsTable": "Table 2",
-    "rules": "Table 3",
-    "ranking": "Table 4"
+    "proposalsTable": "Table 1",
+    "ranking": "Table 2"
   },
-  "topN": 5
+  "topN": 5,
+  "proposalFilterOptions": [
+    [
+      "Kept unconditionally",
+      "Kept with restrictions",
+      "Removed"
+    ],
+    [
+      "Not targeted directly",
+      "Restricted"
+    ],
+    [
+      "One company's commitment",
+      "National law",
+      "Agreement between states"
+    ]
+  ],
+  "lifecycle": [
+    "Inputs and infrastructure",
+    "Capability development",
+    "Use and distribution"
+  ]
 };

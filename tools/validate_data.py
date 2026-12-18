@@ -93,7 +93,7 @@ TOOL_KEYWORDS = {"ledger": ["ledger"], "inspections": ["inspection"], "evaluatio
 # Top-level fields of data/interventions.js (anything else is left over from an older version).
 DATA_KEYS = ["siteTitle", "introduction", "summary", "proposals", "ranking", "rules", "toolsIntro", "builder", "requirements", "objectives", "interventions"]
 # Section titles in data/method.js.
-TITLE_KEYS = ["summary", "proposals", "ranking", "tools", "builder", "appendix", "howWeScore", "glossary"]
+TITLE_KEYS = ["summary", "proposals", "tools", "builder", "appendix", "howWeScore", "glossary"]
 # The four routes to more capable AI (Agenda section 3.2), as the "routes" field of each tool names them,
 # and the values it may hold.
 ROUTES = ["compute", "algorithms", "postTraining", "elicitation"]
@@ -104,20 +104,27 @@ RULES_HEADER = ["Rule", "What it means", "Proposals that impose it"]
 # (nothing named), and an item ending in ":" is a group label ("Part 1:").
 SAYS_HEADER = ["Proposal", "Rules it would impose → verification it names"]
 # The h3 titles inside section 3.
-CONSIDERED_TITLE = "Pacing proposals considered"
+CONSIDERED_TITLE = "Explore proposals"
 STRATEGIC_TITLE = "Strategic differences between proposals"
 INVASIVENESS_TITLE = "Invasiveness differences between proposals"
 # The h3 titles inside section 4.
-SAYS_TITLE = "What each proposal says and leaves unsaid"
-RULES_TITLE = "Summary: verification tools implied by the most popular pacing rules"
-RELIES_TITLE = "Summary: verification tools most core across proposals"
+SAYS_TITLE = "What kind of verification does each proposal entail?"
+RULES_TITLE = "The rules"
+RELIES_TITLE = "Verification mechanisms most core to the proposals"
+EXPLORE_TOOLS_TITLE = "Explore verification mechanisms"
+# The filters of "Explore proposals": one value per proposal and per filter, from a fixed list.
+FILTERS_TITLE = "Filters for proposals"
+FILTERS_HEADER = ["Proposal", "How it handles physical compute", "How it handles software progress", "Who it binds"]
+FILTER_OPTIONS = [["Kept unconditionally", "Kept with restrictions", "Removed"], ["Not targeted directly", "Restricted"],
+                  ["One company's commitment", "National law", "Agreement between states"]]
+LIFECYCLE = ["Inputs and infrastructure", "Capability development", "Use and distribution"]
 # What must be established to verify each rule (section 6): one table per rule.
 OBJECTIVES_TITLE = "What must be established to verify each rule"
 # What each tool requires (section 6): the facts the explorer can set as conditions.
-REQUIREMENTS_TITLE = "What each tool requires"
-REQUIREMENTS_HEADER = ["Tool", "Available", "Works under one state's law alone", "Needs the cooperation of the state being verified", "Basis"]
+REQUIREMENTS_TITLE = "What each mechanism requires"
+REQUIREMENTS_HEADER = ["Mechanism", "Available", "Works under one state's law alone", "Needs the cooperation of the state being verified", "Acts on", "Basis"]
 REQUIREMENT_VALUES = [["Now", "In 1–3 years", "In 3+ years"], ["Yes", "Partly", "No"], ["Yes", "Partly", "No"]]
-OBJECTIVES_HEADER = ["What must be established", "Kind", "Established by", "Supported by", "What stays open"]
+OBJECTIVES_HEADER = ["Objective", "Kind", "Established by", "Supported by", "What stays open"]
 OBJECTIVE_KINDS = ["Inventory", "Declared activity", "Compliance", "Completeness at declared sites", "Completeness elsewhere"]
 # Wording the site must not show, and what to leave out of the mappings when comparing
 # (both read from tools/local_settings.json).
@@ -298,36 +305,38 @@ def parse_website(path):
             web["headings"].append(h2)
         if h2 == "Site title":
             web["site_title"] = paras[0]
-        elif h2.startswith("1."):
+        elif h2 == "Introduction":
             web["introduction"] = paras
-        elif h2.startswith("2."):
+        elif h2 == "Executive summary":
             web["summary"] = {"paragraphs": paras, "doors": [b[1] for b in blocks if b[0] == "li"]}
-        elif h2.startswith("3.") and h3 == CONSIDERED_TITLE:
+        elif h3 == CONSIDERED_TITLE:
             web["proposals"] = parse_proposals(blocks)
-        elif h2.startswith("3.") and h3 == STRATEGIC_TITLE:
+        elif h3 == FILTERS_TITLE:
+            web["filters"] = [b[1] for b in blocks if b[0] == "table"][0]
+        elif h3 == STRATEGIC_TITLE:
             web["strategic"] = {"intro": paras[0], "table": [b[1] for b in blocks if b[0] == "table"][0]}
-        elif h2.startswith("3.") and h3 == INVASIVENESS_TITLE:
+        elif h3 == INVASIVENESS_TITLE:
             web["map"] = paras
-        elif h2.startswith("4.") and h3 == SAYS_TITLE:
+        elif h3 == SAYS_TITLE:
             web.setdefault("ranking", {}).update({"summary_intro": paras[0] if paras else None, "summary": [b[1] for b in blocks if b[0] == "table"][0]})
-        elif h2.startswith("4.") and h3 == RULES_TITLE:
+        elif h3 == RULES_TITLE:
             web["rules"] = {"intro": paras[0], "table": [b[1] for b in blocks if b[0] == "table"][0], "closing": paras[1]}
-        elif h2.startswith("4.") and h3 == RELIES_TITLE:
+        elif h3 == RELIES_TITLE:
             web.setdefault("ranking", {}).update({"intro": paras[0] if len(paras) > 1 else None, "table": [b[1] for b in blocks if b[0] == "table"][0], "legend": paras[-1]})
-        elif h2.startswith("5."):
+        elif h3 == EXPLORE_TOOLS_TITLE:
             web["tools_intro"] = [p for p in paras if not p.startswith("**")]
             web["tool_descriptions"] = paras
-        elif h2.startswith("6.") and h3 == REQUIREMENTS_TITLE:
+        elif h2.startswith("3.") and h3 == REQUIREMENTS_TITLE:
             web["requirements"] = {"intro": paras, "table": [b[1] for b in blocks if b[0] == "table"][0]}
-        elif h2.startswith("6.") and h3 == OBJECTIVES_TITLE:
+        elif h2.startswith("3.") and h3 == OBJECTIVES_TITLE:
             web["objectives"] = parse_objectives(blocks)
-        elif h2.startswith("6."):
+        elif h2.startswith("3.") and h3 is None:
             web["builder"] = parse_builder(blocks)
-        elif h2 == "Intervention pages" and h3:
+        elif h2 == "Mechanism pages" and h3:
             web["tools"][h3] = parse_tool(blocks)
-        elif h2.startswith("7.") and h3 == "How we score":
+        elif h2.startswith("4.") and h3 == "How we score":
             web["how_we_score"] = {"blocks": blocks}
-        elif h2.startswith("7.") and h3 == "Glossary":
+        elif h2.startswith("4.") and h3 == "Glossary":
             terms = []
             for kind, value in blocks:
                 m = re.fullmatch(r"\*\*(.+?):\*\* (.+)", value) if kind == "li" else None
@@ -743,6 +752,9 @@ def check_structure(data, method, glossary):
             for cell, allowed, column in zip(r[1:4], REQUIREMENT_VALUES, REQUIREMENTS_HEADER[1:4]):
                 if cell not in allowed:
                     error("data.requirements.rows (%r): %r should be one of %r, found %r" % (r[0], column, allowed, cell))
+            for stage in r[4].split("; "):
+                if stage not in LIFECYCLE:
+                    error("data.requirements.rows (%r): 'Acts on' should list stages from %r, found %r" % (r[0], LIFECYCLE, stage))
 
     # What must be established to verify each rule: one table per rule, tools named by name.
     # It is the only place that says which tools bear on a rule; the rules table's last two
@@ -869,6 +881,20 @@ def check_site_text(data, method, glossary, web):
     eq("package section: line before the list", bd.get("supportingLead"), wb["supportingLead"])
     eq("package section: supporting measures list", bd.get("supporting"), wb["supporting"])
     eq("package section: closing paragraph(s)", bd.get("closing"), wb["closing"])
+    wf = web.get("filters")
+    fl = (data.get("proposals") or {}).get("filters", {})
+    if not wf:
+        error("Website text.md: section 1 has no '%s' table" % FILTERS_TITLE)
+    else:
+        eq("proposal filters: header", fl.get("header"), wf[0])
+        eq("proposal filters: rows", fl.get("rows"), wf[1:])
+        if wf[0] != FILTERS_HEADER:
+            error("proposal filters: the header should be %r" % FILTERS_HEADER)
+        for row in wf[1:]:
+            for cell, allowed, column in zip(row[1:], FILTER_OPTIONS, FILTERS_HEADER[1:]):
+                if cell not in allowed:
+                    error("proposal filters (%r): %r should be one of %r, found %r" % (row[0], column, allowed, cell))
+        eq("proposal filters: the options offered", method.get("proposalFilterOptions"), FILTER_OPTIONS)
     rq, wq = data.get("requirements", {}), web.get("requirements")
     if not wq:
         error("Website text.md: section 6 has no '%s' subsection" % REQUIREMENTS_TITLE)
@@ -935,14 +961,16 @@ def check_site_text(data, method, glossary, web):
         wanted[h] = clean
     titles = method.get("sectionTitles", {})
     expect = {
-        "summary": next(v for k, v in wanted.items() if k.startswith("2.")),
-        "proposals": next(v for k, v in wanted.items() if k.startswith("3.")),
-        "ranking": next(v for k, v in wanted.items() if k.startswith("4.")),
-        "tools": next(v for k, v in wanted.items() if k.startswith("5.")),
-        "builder": next(v for k, v in wanted.items() if k.startswith("6.")),
-        "appendix": next(v for k, v in wanted.items() if k.startswith("7.")),
+        "summary": "Executive summary",
+        "proposals": next(v for k, v in wanted.items() if k.startswith("1.")),
+        "tools": next(v for k, v in wanted.items() if k.startswith("2.")),
+        "builder": next(v for k, v in wanted.items() if k.startswith("3.")),
+        "appendix": next(v for k, v in wanted.items() if k.startswith("4.")),
         "howWeScore": "How we score",
     }
+    labels = method.get("labels", {})
+    for key, want in (("exploreProposals", CONSIDERED_TITLE), ("whatEachSays", SAYS_TITLE), ("reliesOn", RELIES_TITLE), ("exploreMechanisms", EXPLORE_TOOLS_TITLE)):
+        eq("subsection title '%s'" % key, labels.get(key), want)
     for key, want in expect.items():
         eq("section title '%s'" % key, titles.get(key), want)
 

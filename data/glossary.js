@@ -225,5 +225,43 @@ window.PACING_GLOSSARY = [
       "We Must Pace the Frontier"
     ],
     "definition": "Dario Amodei's two 2026 essays on pacing AI development: a three-step plan, then five principles for legislation."
+  },
+  {
+    "term": "Rule",
+    "match": [
+      "pacing rules",
+      "pacing rule",
+      "rules",
+      "rule"
+    ],
+    "definition": "One obligation that a pacing proposal imposes, such as a cap on computing power or a test before release. A proposal is a bundle of rules."
+  },
+  {
+    "term": "Objective",
+    "match": [
+      "objectives",
+      "objective"
+    ],
+    "definition": "One thing that must be established to verify a rule, such as how much computing power each actor holds."
+  },
+  {
+    "term": "Verification mechanism",
+    "match": [
+      "verification mechanisms",
+      "verification mechanism",
+      "mechanisms",
+      "mechanism"
+    ],
+    "definition": "A way of checking that a rule is followed, such as a register of chips, an inspection or a test of a model."
+  },
+  {
+    "term": "Verification package",
+    "match": [
+      "verification packages",
+      "verification package",
+      "packages",
+      "package"
+    ],
+    "definition": "A set of verification mechanisms used together to verify one or several rules."
   }
 ];
