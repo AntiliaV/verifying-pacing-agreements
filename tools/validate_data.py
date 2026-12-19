@@ -318,7 +318,7 @@ def parse_website(path):
         elif h2.startswith("2.") and h3 is None:
             web["mechanisms_opening"] = "\n\n".join(paras)
         elif h2.startswith("3.") and h3 is None:
-            web["builder_opening"] = "\n\n".join(paras)
+            web["builder_opening"] = "\n\n".join(("- " + b[1]) if b[0] == "li" else b[1] for b in blocks if b[0] in ("p", "li"))
         elif h3 == CONSIDERED_TITLE:
             web["proposals"] = parse_proposals(blocks)
         elif h3 == FILTERS_TITLE:

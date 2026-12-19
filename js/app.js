@@ -1098,60 +1098,43 @@
     ]);
   }
 
-  // On the package page, mechanisms can be added or removed by hand. The choice travels in the
-  // address ("tools="); supporting measures are still added by the builder.
-  function toolPicker(result, rerender) {
-    var inPackage = {};
-    result.layers.forEach(function (l) { inPackage[l.id] = true; });
-    var boxes = [];
-    function apply() {
-      builderState.tools = boxes.filter(function (b) { return b.checked; }).map(function (b) { return b.value; });
-      if (!builderState.tools.length) { builderState.tools = null; }
-      history.replaceState(null, "", "package.html" + choicesQuery() + location.hash);
-      rerender();
-    }
-    var field = h("fieldset", { class: "field field-priorities tool-picker" }, [
-      h("legend", null, L.toolsInPackage),
-      h("p", { class: "field-hint" }, L.pickHint),
-      h("div", { class: "choices" }, DATA.interventions.map(function (iv) {
-        var input = h("input", { type: "checkbox", name: "tool", value: iv.id });
-        input.checked = !!inPackage[iv.id];
-        input.addEventListener("change", apply);
-        boxes.push(input);
-        return h("label", { class: "choice" }, [input, h("span", null, iv.name)]);
-      })),
-      result.manual ? h("button", { type: "button", class: "btn", onclick: function () {
-        builderState.tools = null;
-        history.replaceState(null, "", "package.html" + choicesQuery() + location.hash);
-        rerender();
-      } }, L.backToSuggested) : null
-    ]);
-    return field;
-  }
-
   // ---------- the package page: an assessment in seven parts ----------
   // Words used on the package page only.
   var P = {
     eyebrow: "Verification package assessment",
-    suggested: "Suggested verification package", byHand: "Verification package chosen by hand",
+    suggested: "Suggested verification package", byHand: "Alternative verification package", back: "\u2190 Back to the suggested package",
     supporting: "supporting measure",
     means: "What this means for the agreement",
     principal: "Principal unresolved issue", requirement: "Key implementation requirement",
-    change: "Change the mechanisms by hand",
     canCannot: "What can and cannot be verified", howToRead: "How to read this",
     noneOnSite: "No mechanism on this site establishes it",
     implementation: "What implementation requires", byMechanism: "Mechanism by mechanism",
-    alternatives: "What alternative packages buy or give up",
-    less: "Less intrusive", shown: "Suggested", more: "Higher assurance",
+    alternatives: "Compare your options",
+    less: "Less intrusive", shown: "Current verification package", more: "Higher assurance",
     givenUp: "What is given up by reducing intrusiveness", gained: "What is gained by increasing assurance",
-    sensitivity: "How sensitive is the suggestion to priorities?",
     implications: "Implications for the agreement",
-    prerequisites: "Verification prerequisites", unresolved: "Not established under any package", flag: "No mechanism establishes it",
-    closable: "Closed by adding a mechanism", research: "Research and development priorities",
-    negotiation: "Negotiation priorities", otherRules: "How far the mechanisms verify each rule",
+    prerequisites: "Verification prerequisites", flag: "No mechanism establishes it", research: "Research and development priorities",
+    negotiation: "Negotiation priorities",
     detail: "Further detail", print: "Print or save as PDF"
   };
   var statusWord = { established: "established", supported: "supported", open: "open" };
+  var statusNote = {
+    established: "a mechanism in the package can show it on its own.",
+    supported: "a mechanism in the package adds evidence, but cannot show it alone.",
+    open: "no mechanism in the package bears on it."
+  };
+  // One plain line icon per party, drawn here so that nothing is loaded from elsewhere.
+  var ACTOR_ICONS = {
+    "Governments": '<path d="M3 21h18M5 21V10M9 21V10M15 21V10M19 21V10M3 10h18L12 4 3 10z"/>',
+    "AI developers": '<path d="M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16M14 10h5a1 1 0 0 1 1 1v10M3 21h18M8 8h2M8 12h2M8 16h2"/>',
+    "Infrastructure providers": '<rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/><path d="M7 7.5h.01M7 16.5h.01"/>',
+    "Parties to the agreement": '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/>'
+  };
+  function actorIcon(label) {
+    var s = h("span", { class: "asks-icon", "aria-hidden": "true" });
+    s.innerHTML = '<svg viewBox="0 0 24 24" focusable="false">' + (ACTOR_ICONS[label] || '<circle cx="12" cy="12" r="4"/>') + "</svg>";
+    return s;
+  }
 
   function mechLink(id) { return h("a", { href: toolHref(id) }, byId[id].name); }
   // "A, B and C" as links.
@@ -1176,7 +1159,7 @@
   }
 
   // Part 1: what the package is, its four measures, and what they mean for the agreement.
-  function assessmentCard(result, a, rerender) {
+  function assessmentCard(result, a) {
     var national = a.setting === "national";
     var feasNote = a.feasibility.limits.length
       ? [].concat.apply(["Held back by: "], a.feasibility.limits.map(function (l, i) { return [i ? "; " : "", mechLink(l.id), " (" + l.why + ")"]; }))
@@ -1189,6 +1172,7 @@
     });
     return h("section", { class: "assess-card", id: "assessment" }, [
       h("p", { class: "assess-label" }, result.manual ? P.byHand : P.suggested),
+      result.manual ? h("p", { class: "assess-back" }, h("a", { href: (function () { var q = new URLSearchParams(choicesQuery().slice(1)); q.delete("tools"); return "package.html?" + q.toString(); })() }, P.back)) : null,
       h("p", { class: "assess-mechs" }, mechs),
       h("dl", { class: "assess-tiles" }, [
         tile(L.colAssurance, countsLine(a.counts), [coverageBar(a.counts), a.counts.supported + " supported, " + a.counts.open + " open"]),
@@ -1199,8 +1183,7 @@
       h("h3", null, P.means),
       h("p", null, a.means.join(" ")),
       a.principal ? h("p", null, [h("strong", null, P.principal + ": "), a.principal.text]) : null,
-      h("p", null, [h("strong", null, P.requirement + ": "), a.requirement]),
-      h("details", { class: "worked assess-change", open: result.manual }, [h("summary", null, P.change), h("div", { class: "worked-body" }, toolPicker(result, rerender))])
+      h("p", null, [h("strong", null, P.requirement + ": "), a.requirement])
     ]);
   }
 
@@ -1212,8 +1195,8 @@
     function line(label, content) { return h("p", { class: "obj-line" }, [h("span", { class: "obj-label" }, label + " "), content]); }
     function joined(list) { return [].concat.apply([], list.map(function (x, i) { return i ? ["; "].concat(x) : x; })); }
     var nodes = [h("h2", { id: "establishes" }, P.canCannot),
-      h("ul", { class: "rank-legend cov-legend" }, ["established", "supported", "open"].map(function (s) { return h("li", null, statusBadge(s)); })),
-      h("details", { class: "worked" }, [h("summary", null, P.howToRead), h("div", { class: "worked-body" }, O.intro.map(function (p) { return h("p", null, rich(p, ctx)); }))])];
+      h("details", { class: "worked" }, [h("summary", null, P.howToRead), h("div", { class: "worked-body" }, O.intro.map(function (p) { return h("p", null, rich(p, ctx)); })
+        .concat([h("ul", { class: "status-key" }, ["established", "supported", "open"].map(function (s) { return h("li", null, [statusBadge(s), h("span", null, statusNote[s])]); }))]))])];
     cov.rules.forEach(function (r) {
       var c = { established: 0, supported: 0, open: 0, total: r.total };
       r.objectives.forEach(function (o) { c[o.status] += 1; });
@@ -1244,8 +1227,8 @@
     var inv = criterion("invasiveness"), bur = criterion("burden");
     var nodes = [h("h2", { id: "what-it-asks" }, P.implementation)];
     a.asks.filter(function (g) { return g.items.length; }).forEach(function (g) {
-      nodes.push(h("div", { class: "asks-group" }, [h("h3", null, g.actor),
-        h("ul", { class: "asks-list" }, g.items.map(function (it) { return h("li", null, [it.text, " ", h("span", { class: "asks-from" }, mechLink(it.id))]); }))]));
+      nodes.push(h("div", { class: "asks-group" }, [h("h3", null, [actorIcon(g.actor), g.actor]),
+        h("ul", { class: "asks-list" }, g.items.map(function (it) { return h("li", null, it.text); }))]));
     });
     var reqHeader = (DATA.requirements && DATA.requirements.header) || [];
     var tbl = table([reqHeader[0] || "Mechanism", inv.label, bur.label].concat(reqHeader.slice(1, 4)), result.asks.map(function (x) {
@@ -1264,10 +1247,6 @@
       return h("li", null, [h("strong", null, c.rule + ": "), c.text, " (" + statusWord[c.from] + " \u2192 " + statusWord[c.to] + ")"]);
     }));
   }
-  function packageLabel(alt, c) {
-    return c === alt.shown ? "Package shown" : alt.less && c === alt.less.pack ? "Less intrusive alternative" : alt.more && c === alt.more.pack ? "Higher-assurance alternative" : "Another package";
-  }
-
   // Part 4: the package beside a less intrusive one and the one with the most assurance,
   // with the difference said in objectives, not in points.
   function alternativesBlock(result, alt) {
@@ -1315,30 +1294,9 @@
     return nodes;
   }
 
-  // Part 5: for what share of all ways of weighting the four dimensions each package comes first.
-  function sensitivityBlock(alt) {
-    var packs = alt.frontier.slice().sort(function (x, y) { return (y === alt.shown) - (x === alt.shown) || y.share - x.share; });
-    var pct = function (c) { return Math.round(c.share * 100) + "%"; };
-    var bar = h("div", { class: "sens-bar", role: "img", "aria-label": packs.map(function (c) { return packageLabel(alt, c) + " " + pct(c); }).join(", ") },
-      packs.filter(function (c) { return c.share > 0; }).map(function (c, i) { return h("span", { class: "sens-seg" + (c === alt.shown ? " is-shown" : " sens-" + (i % 2)), style: "flex-grow:" + c.share }); }));
-    var list = h("ul", { class: "sens-list" }, packs.map(function (c, i) {
-      return h("li", null, [h("span", { class: "sens-key sens-seg" + (c === alt.shown ? " is-shown" : " sens-" + (i % 2)), "aria-hidden": "true" }),
-        h("span", { class: "sens-name" }, [h("strong", null, packageLabel(alt, c)), " (" + c.ids.map(function (id) { return byId[id].name; }).join(", ") + ")"]),
-        h("span", { class: "sens-share" }, pct(c))]);
-    }));
-    var most = alt.mostShare;
-    var sentence = alt.shownHasMostShare
-      ? "Across all the ways of weighting the four dimensions, the package shown comes first most often."
-      : "With the weights chosen, the package shown comes first. Across all the ways of weighting the four dimensions, another comes first more often: " +
-        most.ids.map(function (id) { return byId[id].name; }).join(", ") + " (" + pct(most) + ").";
-    var caveat = DATA.builder.intro[DATA.builder.intro.length - 1];
-    return [h("h2", { id: "sensitivity" }, P.sensitivity), bar, list, h("p", null, sentence), h("p", { class: "field-hint" }, caveat)];
-  }
-
   // Part 6: what the assessment implies for the agreement itself.
   function implicationsBlock(result, a, text, ctx) {
     var nodes = [h("h2", { id: "implications" }, P.implications)];
-    function gapItem(g, tail) { return h("li", null, [h("strong", null, g.rule + ": "), g.text, " ", statusBadge(g.status)].concat(tail || [])); }
     if (a.prerequisites.length || a.conditions.length) {
       nodes.push(h("h3", null, P.prerequisites));
       nodes.push(h("ul", { class: "notes" }, a.prerequisites.map(function (p) {
@@ -1346,17 +1304,6 @@
       }).concat(a.conditions.map(function (c) {
         return h("li", null, [h("strong", null, c.rule + ": "), c.text, ": established by ", mechLink(c.id), " only " + c.note + "."]);
       }))));
-    }
-    nodes.push(h("h3", null, P.unresolved));
-    if (a.unresolved.length) {
-      nodes.push(h("p", null, "No mechanism on this site establishes these objectives, so they stay unestablished whatever the weights."));
-      nodes.push(h("ul", { class: "notes" }, a.unresolved.map(function (g) { return gapItem(g, [h("span", { class: "gap-open" }, ["What stays open: "].concat(rich(g.open, ctx)))]); })));
-    } else {
-      nodes.push(h("p", null, "Every objective of the rules chosen is established by at least one mechanism on this site."));
-    }
-    if (a.closable.length) {
-      nodes.push(h("h3", null, P.closable));
-      nodes.push(h("ul", { class: "notes" }, a.closable.map(function (g) { return gapItem(g, [" Established by adding "].concat(mechList(g.wouldEstablish)).concat(["."])); })));
     }
     if (text.cost) {
       nodes.push(h("h3", { id: "cost" }, L.cost));
@@ -1382,15 +1329,11 @@
       neg.push(h("li", null, ["What the parties have to agree is listed under ", h("a", { href: "#what-it-asks" }, P.implementation), "."]));
       nodes.push(h("ul", { class: "notes" }, neg));
     }
-    var top = a.otherRules.filter(function (r, i) { return i < METHOD.topN || r.chosen; });
-    nodes.push(h("h3", null, P.otherRules));
-    nodes.push(table(["Rule", "Established by all the mechanisms on this site together"], top.map(function (r) {
-      return [r.chosen ? [r.name, h("span", { class: "asks-from" }, " (chosen)")] : r.name, [coverageBar({ established: r.established, supported: 0, open: r.total - r.established }), r.established + " of " + r.total + " objectives"]];
-    }), "rules-reach", true, P.otherRules));
+    if (nodes.length === 1) { return []; }
     return nodes;
   }
 
-  function renderOutput(box, formCtx, status, rerender) {
+  function renderOutput(box, formCtx, status) {
     var ctx = newCtx(formCtx);
     var result = B.buildPackage(DATA, METHOD, builderState);
     var text = B.explain(result, DATA, METHOD);
@@ -1409,10 +1352,10 @@
     function add(nodes) { [].concat(nodes).forEach(function (n) { if (n) { box.appendChild(n); } }); }
 
     add(h("p", { class: "print-only" }, "Verifying agreements to pace AI. " + location.href));
-    add(assessmentCard(result, a, rerender));
+    add(assessmentCard(result, a));
     add(coverageBlock(result, ctx));
     add(asksBlock(result, a));
-    if (alt) { add(alternativesBlock(result, alt)); add(sensitivityBlock(alt)); }
+    if (alt) { add(alternativesBlock(result, alt)); }
     add(implicationsBlock(result, a, text, ctx));
 
     // Further detail, closed: why this package, who would work around it, blind spots, the working.
@@ -1467,8 +1410,20 @@
   });
   window.addEventListener("afterprint", function () { openedForPrint.forEach(function (d) { d.open = false; }); openedForPrint = []; });
 
+  // Paragraphs separated by a blank line; those that start with "- " are shown as one list.
+  function openingBlocks(str, ctx) {
+    var out = [], list = null;
+    str.split("\n\n").forEach(function (p) {
+      if (p.slice(0, 2) === "- ") {
+        if (!list) { list = h("ul", { class: "bullets" }); out.push(list); }
+        list.appendChild(h("li", null, rich(p.slice(2), ctx)));
+      } else { list = null; out.push(para(p, ctx)); }
+    });
+    return out;
+  }
+
   function renderBuilder(pageCtx) {
-    var s = h("section", { id: "builder", "aria-labelledby": "builder-title" }, [sectionHead("builder", T.builder), h("div", null, DATA.builder.opening.split("\n\n").map(function (p) { return para(p, pageCtx); }))]);
+    var s = h("section", { id: "builder", "aria-labelledby": "builder-title" }, [sectionHead("builder", T.builder), h("div", null, openingBlocks(DATA.builder.opening, pageCtx))]);
     var resultsLink = h("a", {
       class: "view-results", href: packageHref(), target: "_blank", rel: "noopener",
       "aria-label": "View suggested package (opens in a new tab)"
@@ -1615,15 +1570,14 @@
     ]));
     var output = h("article", { class: "builder-output package-output", id: "package-report", "aria-label": "Suggested package" });
     var status = h("p", { class: "visually-hidden", role: "status" });
-    renderOutput(output, ctx, status, function () { renderPackage(); setupContents(); });
+    renderOutput(output, ctx, status);
     view.appendChild(status);
     view.appendChild(output);
     var sections = [
       { id: "assessment", label: "Assessment" },
       { id: "establishes", label: P.canCannot },
       { id: "what-it-asks", label: P.implementation },
-      { id: "alternatives", label: "Alternative packages" },
-      { id: "sensitivity", label: "Sensitivity to priorities" },
+      { id: "alternatives", label: P.alternatives },
       { id: "implications", label: P.implications },
       { id: "detail", label: P.detail }
     ].filter(function (entry) { return document.getElementById(entry.id); });

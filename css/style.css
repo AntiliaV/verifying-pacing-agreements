@@ -102,7 +102,6 @@ li::marker { color: #70877d; }
 .button-secondary:hover { background: #e8efe9; }
 
 .intro { max-width: var(--measure); }
-.intro > p:first-child { font-family: var(--serif); font-size: 1.3rem; line-height: 1.65; letter-spacing: -.01em; }
 
 /* Native disclosures keep all text available without a wall of prose. */
 summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 1rem; }
@@ -629,7 +628,6 @@ button.term:hover, button.term[aria-expanded="true"] { background: #dfeada; }
 .door-arrow { font-size: .85rem; color: var(--link); }
 
 /* The introduction is a numbered section like the others. */
-.wrap > section.intro > p:first-of-type { font-family: var(--serif); font-size: 1.3rem; line-height: 1.65; letter-spacing: -.01em; }
 
 /* Legends: one entry per line. */
 .rank-legend { display: grid; gap: .55rem; }
@@ -851,3 +849,14 @@ details.obj > summary:hover .obj-text { text-decoration: underline; }
   .assess-card, details.obj, .asks-group { break-inside: avoid; }
   .cov-seg, .sens-seg, .rank { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* ---------- Package page, 19 Dec 2026 (second pass): no outer box; the inner boxes stay white ---------- */
+.builder-output.package-output { padding: 0; border: 0; border-radius: 0; background: none; }
+.package-output details.worked, .package-output .table-scroll { background: var(--paper); }
+.assess-back { margin: 0 0 .8rem; font-size: .8rem; }
+.status-key { list-style: none; margin: .8rem 0 1rem; padding: 0; }
+.status-key li { display: grid; grid-template-columns: 6.2rem minmax(0, 1fr); align-items: baseline; gap: .8rem; margin: 0 0 .5rem; }
+.asks-group h3 { display: flex; align-items: center; gap: .55rem; }
+.asks-icon { display: inline-flex; color: var(--ink); }
+.asks-icon svg { width: 1.3rem; height: 1.3rem; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+

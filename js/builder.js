@@ -1181,8 +1181,6 @@
     lines.push("Implications for the agreement:");
     a.prerequisites.forEach(function (p) { lines.push("- Prerequisite: " + map[p.id].name + " needs " + map[p.needs].name + (p.why ? ": " + p.why : ".")); });
     a.conditions.forEach(function (c) { lines.push("- Condition: " + c.rule + ": " + c.text + ": established by " + map[c.id].name + " only " + c.note + "."); });
-    a.unresolved.forEach(function (g) { lines.push("- Not established under any package: " + g.rule + ": " + g.text + " (" + g.status + ")"); });
-    a.closable.forEach(function (g) { lines.push("- Closed by adding " + joinList(names(g.wouldEstablish)) + ": " + g.rule + ": " + g.text + " (" + g.status + ")"); });
     if (text.cost) {
       lines.push("");
       lines.push("What these choices cost:");
