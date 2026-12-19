@@ -864,3 +864,22 @@ details.obj > summary:hover .obj-text { text-decoration: underline; }
 .crumb-sep { color: var(--muted); }
 body[data-page="tool"] .tool-appendix { margin-top: 3rem; scroll-margin-top: 6rem; }
 body[data-page="tool"] .tool-appendix > .sources { margin-top: .8rem; }
+
+/* ---------- Package page, third pass (19 Dec 2026): rows that open look like rows that open ---------- */
+.package-output > h2#intro-terms { margin-top: 0; padding-top: 0; border-top: 0; }
+.package-output .status-key { margin-bottom: 1.6rem; }
+details.cov-rule > summary { grid-template-columns: auto minmax(0, 1fr) minmax(6rem, 14rem) auto; }
+details.cov-rule > summary::before, details.obj > summary::after { content: "\25B8"; color: var(--link); font-size: .85rem; line-height: 1; }
+details.cov-rule[open] > summary::before, details.obj[open] > summary::after { content: "\25BE"; }
+.obj-list > li { margin: 0 0 .45rem; border-top: 0; }
+details.obj { background: var(--paper); border: 1px solid var(--line); border-radius: 6px; }
+details.obj > summary { padding: .65rem .9rem; align-items: center; }
+details.obj > summary:hover { background: #eff4ec; border-radius: 6px; }
+details.obj[open] > summary { border-bottom: 1px solid var(--line); border-radius: 6px 6px 0 0; }
+.obj-body { padding: .8rem .9rem .8rem 7.9rem; }
+@media (max-width: 760px) {
+  details.cov-rule > summary { grid-template-columns: auto minmax(0, 1fr); }
+  details.obj > summary { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .obj-body { padding-left: .9rem; }
+}
+

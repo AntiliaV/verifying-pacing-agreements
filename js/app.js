@@ -1150,19 +1150,19 @@
   // ---------- the package page: an assessment in seven parts ----------
   // Words used on the package page only.
   var P = {
-    eyebrow: "Verification package assessment",
     suggested: "Suggested verification package", byHand: "Alternative verification package", back: "\u2190 Back to the suggested package",
     supporting: "supporting measure",
     means: "What this means for the agreement",
     principal: "Principal unresolved issue", requirement: "Key implementation requirement",
-    canCannot: "What can and cannot be verified", howToRead: "How to read this",
+    canCannot: "What can and cannot be verified", introTerms: "Introduction and key terms",
+    introLine: "This page assesses one verification package for the pacing rules chosen in the builder: what it can and cannot verify, what it would require of each party, and how it compares with the alternatives.",
     readLine: "Typically, to verify a **pacing rule**, multiple elements must be verified at once; each of these elements is called a **verification objective**. A **verification package** either **directly establishes** an objective, supports it or leaves it open.",
     noneOnSite: "No verification mechanism on this site establishes it",
     implementation: "What implementation requires", byMechanism: "Mechanism by mechanism",
     alternatives: "Compare your options",
     less: "Less intrusive", shown: "Current verification package", more: "Higher assurance",
     implications: "Implications for the agreement",
-    prerequisites: "Verification prerequisites", flag: "No mechanism establishes it", research: "Research and development priorities",
+    prerequisites: "Verification prerequisites", research: "Research and development priorities",
     negotiation: "Negotiation priorities",
     detail: "Further detail", print: "Print or save as PDF"
   };
@@ -1207,12 +1207,13 @@
     return h("div", { class: "assess-tile" }, [h("dt", null, label), h("dd", null, [h("span", { class: "tile-value" }, value), h("span", { class: "tile-note" }, note)])]);
   }
 
-  // At the top of the page: one sentence on what an objective is, always shown, and the fuller
-  // explanation with the three statuses behind a click.
-  function howToRead(ctx) {
-    return [h("p", { class: "read-line" }, rich(P.readLine, null)),
-      h("details", { class: "worked read-more" }, [h("summary", null, P.howToRead), h("div", { class: "worked-body" }, DATA.objectives.intro.map(function (p) { return h("p", null, rich(p, ctx)); })
-        .concat([h("ul", { class: "status-key" }, ["established", "supported", "open"].map(function (s) { return h("li", null, [statusBadge(s), h("span", null, statusNote[s])]); }))]))])];
+  // The first section of the page: what the page is, then the key terms and the three statuses.
+  function introAndTerms(ctx) {
+    return [h("h2", { id: "intro-terms" }, P.introTerms),
+      h("p", null, P.introLine),
+      h("p", null, rich(P.readLine, null))]
+      .concat(DATA.objectives.intro.map(function (p) { return h("p", null, rich(p, ctx)); }))
+      .concat([h("ul", { class: "status-key" }, ["established", "supported", "open"].map(function (s) { return h("li", null, [statusBadge(s), h("span", null, statusNote[s])]); }))]);
   }
 
   // Part 1: what the package is, its four measures, and what they mean for the agreement.
@@ -1257,11 +1258,10 @@
       r.objectives.forEach(function (o) { c[o.status] += 1; });
       var items = r.objectives.map(function (o) {
         var inside = o.establishedBy.map(withNote).concat(o.status === "established" ? [] : o.supportedBy.map(withNote));
-        var none = o.status !== "established" && !o.couldEstablish.length;
         var would = o.couldEstablish.map(function (t) { return [mechLink(t.id), " would establish it"]; })
           .concat(o.status === "open" ? o.couldSupport.map(function (t) { return [mechLink(t.id), " would add evidence"]; }) : []);
         return h("li", null, h("details", { class: "obj" }, [
-          h("summary", null, [statusBadge(o.status), h("span", { class: "obj-text" }, o.text), none ? h("span", { class: "obj-flag" }, P.flag) : null]),
+          h("summary", null, [statusBadge(o.status), h("span", { class: "obj-text" }, o.text)]),
           h("div", { class: "obj-body" }, [
             line(o.status === "established" ? "Established by:" : o.status === "supported" ? "Evidence from:" : "In this package:",
               inside.length ? joined(inside) : "no mechanism bears on it"),
@@ -1381,7 +1381,7 @@
     function add(nodes) { [].concat(nodes).forEach(function (n) { if (n) { box.appendChild(n); } }); }
 
     add(h("p", { class: "print-only" }, "Verifying agreements to pace AI. " + location.href));
-    add(howToRead(ctx));
+    add(introAndTerms(ctx));
     add(assessmentCard(result, a));
     add(coverageBlock(result, ctx));
     add(asksBlock(result, a));
@@ -1575,7 +1575,6 @@
     view.textContent = "";
     view.appendChild(h("p", { class: "package-toolbar crumbs" }, h("a", { href: editHref }, "← Back to package builder")));
     view.appendChild(h("header", { class: "package-head" }, [
-      h("p", { class: "eyebrow" }, P.eyebrow),
       h("h1", { tabindex: "-1" }, "Verifying: " + verifyLabel(builderState).replace(/ \(.*\)$/, ""))
     ]));
     if (builderState.weights) {
@@ -1604,6 +1603,7 @@
     view.appendChild(status);
     view.appendChild(output);
     var sections = [
+      { id: "intro-terms", label: P.introTerms },
       { id: "assessment", label: "Assessment" },
       { id: "establishes", label: P.canCannot },
       { id: "what-it-asks", label: P.implementation },
