@@ -91,7 +91,7 @@ STANCES = ["cooperate", "circumvent", "undermine"]
 TOOL_KEYWORDS = {"ledger": ["ledger"], "inspections": ["inspection"], "evaluations": ["evaluation"],
                  "bandwidth": ["interconnect", "bandwidth"], "metering": ["metering"]}
 # Top-level fields of data/interventions.js (anything else is left over from an older version).
-DATA_KEYS = ["siteTitle", "introduction", "summary", "proposals", "ranking", "rules", "builder", "strategy", "requirements", "objectives", "interventions"]
+DATA_KEYS = ["siteTitle", "introduction", "summary", "proposals", "ranking", "rules", "builder", "strategy", "mechanisms", "requirements", "objectives", "interventions"]
 # Section titles in data/method.js.
 TITLE_KEYS = ["summary", "proposals", "tools", "builder", "appendix", "howWeScore", "glossary"]
 # The four routes to more capable AI (Agenda section 3.2), as the "routes" field of each tool names them,
@@ -311,6 +311,12 @@ def parse_website(path):
             web["introduction"] = paras
         elif h2 == "Executive summary":
             web["summary"] = {"paragraphs": paras, "doors": [b[1] for b in blocks if b[0] == "li"]}
+        elif h2.startswith("1.") and h3 is None:
+            web["proposals_opening"] = "\n\n".join(paras)
+        elif h2.startswith("2.") and h3 is None:
+            web["mechanisms_opening"] = "\n\n".join(paras)
+        elif h2.startswith("3.") and h3 is None:
+            web["builder_opening"] = "\n\n".join(paras)
         elif h3 == CONSIDERED_TITLE:
             web["proposals"] = parse_proposals(blocks)
         elif h3 == FILTERS_TITLE:
@@ -320,11 +326,11 @@ def parse_website(path):
         elif h3 == INVASIVENESS_TITLE:
             web["map"] = paras
         elif h3 == SAYS_TITLE:
-            web.setdefault("ranking", {}).update({"summary_intro": paras[0] if paras else None, "summary": [b[1] for b in blocks if b[0] == "table"][0]})
+            web.setdefault("ranking", {}).update({"summary_intro": "\n\n".join(paras) if paras else None, "summary": [b[1] for b in blocks if b[0] == "table"][0]})
         elif h3 == RULES_TITLE:
             web["rules"] = {"intro": paras[0], "table": [b[1] for b in blocks if b[0] == "table"][0], "closing": paras[1]}
         elif h3 == RELIES_TITLE:
-            web.setdefault("ranking", {}).update({"intro": paras[0] if len(paras) > 1 else None, "table": [b[1] for b in blocks if b[0] == "table"][0], "legend": paras[-1]})
+            web.setdefault("ranking", {}).update({"intro": "\n\n".join(paras[:-1]) if len(paras) > 1 else None, "table": [b[1] for b in blocks if b[0] == "table"][0], "legend": paras[-1]})
         elif h3 == STRATEGY_TITLE:
             web["strategy"] = paras
         elif h3 == EXPLORE_TOOLS_TITLE:
@@ -852,6 +858,7 @@ def check_site_text(data, method, glossary, web):
     eq("executive summary: the three questions (section 2)", [d.get("text") for d in st.get("doors", [])], web["summary"]["doors"])
 
     prop = data.get("proposals", {})
+    eq("proposals: section opening", prop.get("opening"), web.get("proposals_opening"))
     eq("proposals: intro", prop.get("intro"), web["proposals"]["intro"])
     eq("proposals: the five proposals (paragraphs, lists and links)", prop.get("items"), web["proposals"]["items"])
     proposal_names = [re.match(r"\[\*\*([^*]+)\*\*\]", g[0]["text"]).group(1) for g in web["proposals"]["items"]]
@@ -864,12 +871,12 @@ def check_site_text(data, method, glossary, web):
     eq("proposals: the map places every proposal, in order", point_names, proposal_names)
 
     rk = data.get("ranking", {})
-    eq("ranking: paragraph before the table (none expected)", rk.get("intro"), web["ranking"]["intro"])
+    eq("ranking: paragraph before the table", rk.get("intro"), web["ranking"]["intro"])
     eq("ranking: table header", rk.get("header"), web["ranking"]["table"][0])
     eq("ranking: table rows", rk.get("rows"), web["ranking"]["table"][1:])
     eq("ranking: legend", rk.get("legend"), web["ranking"]["legend"])
     sm = rk.get("summary", {})
-    eq("ranking: paragraph before the proposals table (none expected)", sm.get("intro"), web["ranking"]["summary_intro"])
+    eq("ranking: paragraph before the proposals table", sm.get("intro"), web["ranking"]["summary_intro"])
     eq("ranking: proposals table header", sm.get("header"), web["ranking"]["summary"][0])
     eq("ranking: proposals table rows", sm.get("rows"), web["ranking"]["summary"][1:])
 
@@ -879,8 +886,11 @@ def check_site_text(data, method, glossary, web):
     eq("rules: table rows", ru.get("rows"), wr["table"][1:])
     eq("rules: closing paragraph", ru.get("closing"), [wr["closing"]])
 
-    eq("mechanism explorer: no lead paragraph", web["tools_intro"], [])
+    me = data.get("mechanisms", {})
+    eq("mechanisms: section opening", me.get("opening"), web.get("mechanisms_opening"))
+    eq("mechanism explorer: lead paragraph", me.get("exploreIntro"), "\n\n".join(web["tools_intro"]))
     bd, wb = data.get("builder", {}), web["builder"]
+    eq("package builder: section opening", bd.get("opening"), web.get("builder_opening"))
     eq("package section: paragraphs before the list", bd.get("intro"), wb["intro"])
     eq("package section: line before the list", bd.get("supportingLead"), wb["supportingLead"])
     eq("package section: supporting measures list", bd.get("supporting"), wb["supporting"])

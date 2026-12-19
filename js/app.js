@@ -531,6 +531,7 @@
     drawList(); drawChosen(); drawSays();
     return h("section", { id: "proposals", "aria-labelledby": "proposals-title" }, [
       sectionHead("proposals", T.proposals),
+      h("div", null, DATA.proposals.opening.split("\n\n").map(function (p) { return para(p, pageCtx); })),
       h("div", { id: "explore-proposals", class: "subsection" }, [
         h("h3", null, L.exploreProposals), para(DATA.proposals.intro, pageCtx),
         h("div", { class: "explore" }, [
@@ -549,7 +550,7 @@
         h("h4", { class: "chosen-title" }, L.selectedProposals),
         chosenBox
       ]),
-      h("div", { id: "what-each-says", class: "subsection summary-block" }, [h("h3", null, L.whatEachSays), saysBox])
+      h("div", { id: "what-each-says", class: "subsection summary-block" }, [h("h3", null, L.whatEachSays), h("div", null, DATA.ranking.summary.intro.split("\n\n").map(function (p) { return para(p, pageCtx); })), saysBox])
     ]);
   }
 
@@ -671,11 +672,13 @@
     drawCards();
     return h("section", { id: "tools", "aria-labelledby": "tools-title" }, [
       sectionHead("tools", T.tools),
-      h("div", { id: "most-core", class: "subsection relies-block" }, [h("h3", null, L.reliesOn), coreBox]),
+      h("div", null, DATA.mechanisms.opening.split("\n\n").map(function (p) { return para(p, pageCtx); })),
+      h("div", { id: "most-core", class: "subsection relies-block" }, [h("h3", null, L.reliesOn), h("div", null, DATA.ranking.intro.split("\n\n").map(function (p) { return para(p, pageCtx); })), coreBox]),
       h("div", { id: "strategic-considerations", class: "subsection strategy" }, [h("h3", null, L.strategicConsiderations)].concat(
         DATA.strategy.paragraphs.map(function (ptext, i, list) { return h("p", { class: i === list.length - 1 ? "strategy-sources" : null }, rich(ptext, pageCtx)); }))),
       h("div", { id: "explore-mechanisms", class: "subsection" }, [
         h("h3", null, L.exploreMechanisms),
+        h("div", null, DATA.mechanisms.exploreIntro.split("\n\n").map(function (p) { return para(p, pageCtx); })),
         h("div", { class: "explore" }, [
           searchBox("mechanism-search", L.searchMechanisms, function (q) { query = q; drawCards(); }),
           h("div", { class: "filters" }, [
@@ -1280,7 +1283,7 @@
   }
 
   function renderBuilder(pageCtx) {
-    var s = h("section", { id: "builder", "aria-labelledby": "builder-title" }, [sectionHead("builder", T.builder)]);
+    var s = h("section", { id: "builder", "aria-labelledby": "builder-title" }, [sectionHead("builder", T.builder), h("div", null, DATA.builder.opening.split("\n\n").map(function (p) { return para(p, pageCtx); }))]);
     var resultsLink = h("a", {
       class: "view-results", href: packageHref(), target: "_blank", rel: "noopener",
       "aria-label": "View suggested package (opens in a new tab)"
