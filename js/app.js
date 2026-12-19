@@ -1155,8 +1155,7 @@
     means: "What this means for the agreement",
     principal: "Principal unresolved issue", requirement: "Key implementation requirement",
     canCannot: "What can and cannot be verified", introTerms: "Introduction and key terms",
-    introLine: "This page assesses one verification package for the pacing rules chosen in the builder: what it can and cannot verify, what it would require of each party, and how it compares with the alternatives.",
-    readLine: "Typically, to verify a **pacing rule**, multiple elements must be verified at once; each of these elements is called a **verification objective**. A **verification package** either **directly establishes** an objective, supports it or leaves it open.",
+    introLine: "This page assesses a **verification package** for the **pacing rules** chosen in the builder. Typically, to verify a pacing rule, multiple elements must be verified at once; each of these elements is called a **verification objective**. The package either **directly establishes** an objective, supports it or leaves it open:",
     noneOnSite: "No verification mechanism on this site establishes it",
     implementation: "What implementation requires", byMechanism: "Mechanism by mechanism",
     alternatives: "Compare your options",
@@ -1207,13 +1206,12 @@
     return h("div", { class: "assess-tile" }, [h("dt", null, label), h("dd", null, [h("span", { class: "tile-value" }, value), h("span", { class: "tile-note" }, note)])]);
   }
 
-  // The first section of the page: what the page is, then the key terms and the three statuses.
-  function introAndTerms(ctx) {
+  // The first section of the page: what the page is and its key terms, in one short paragraph,
+  // then the three statuses.
+  function introAndTerms() {
     return [h("h2", { id: "intro-terms" }, P.introTerms),
-      h("p", null, P.introLine),
-      h("p", null, rich(P.readLine, null))]
-      .concat(DATA.objectives.intro.map(function (p) { return h("p", null, rich(p, ctx)); }))
-      .concat([h("ul", { class: "status-key" }, ["established", "supported", "open"].map(function (s) { return h("li", null, [statusBadge(s), h("span", null, statusNote[s])]); }))]);
+      h("p", null, rich(P.introLine, null)),
+      h("ul", { class: "status-key" }, ["established", "supported", "open"].map(function (s) { return h("li", null, [statusBadge(s), h("span", null, statusNote[s])]); }))];
   }
 
   // Part 1: what the package is, its four measures, and what they mean for the agreement.
@@ -1381,7 +1379,7 @@
     function add(nodes) { [].concat(nodes).forEach(function (n) { if (n) { box.appendChild(n); } }); }
 
     add(h("p", { class: "print-only" }, "Verifying agreements to pace AI. " + location.href));
-    add(introAndTerms(ctx));
+    add(introAndTerms());
     add(assessmentCard(result, a));
     add(coverageBlock(result, ctx));
     add(asksBlock(result, a));
