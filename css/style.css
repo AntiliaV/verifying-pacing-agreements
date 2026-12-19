@@ -862,4 +862,5 @@ details.obj > summary:hover .obj-text { text-decoration: underline; }
 .read-line { margin: 0 0 .8rem; font-size: .9rem; }
 .package-output details.worked.read-more { margin: 0 0 1.4rem; }
 .crumb-sep { color: var(--muted); }
-
+body[data-page="tool"] .tool-appendix { margin-top: 3rem; scroll-margin-top: 6rem; }
+body[data-page="tool"] .tool-appendix > .sources { margin-top: .8rem; }

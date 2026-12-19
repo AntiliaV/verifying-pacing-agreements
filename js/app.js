@@ -320,7 +320,7 @@
     { id: "proposals", label: T.proposals, children: [{ id: "explore-proposals", label: L.exploreProposals }, { id: "what-each-says", label: L.whatEachSays }] },
     { id: "tools", label: T.tools, children: [{ id: "most-core", label: L.reliesOn }, { id: "strategic-considerations", label: L.strategicConsiderations }, { id: "explore-mechanisms", label: L.exploreMechanisms }] },
     { id: "builder", label: T.builder },
-    { id: "appendix", label: T.appendix, children: [{ id: "glossary", label: T.glossary }] }
+    { id: "appendix", label: T.appendix, children: [{ id: "our-classifications", label: "Our classifications" }, { id: "glossary", label: T.glossary }] }
   ];
 
   // The proposals ticked in "Explore proposals". The tables that follow show only these.
@@ -462,14 +462,11 @@
       if (e.target.value) { picked.push(e.target.value); }
       onChange();
     } }, [h("option", { value: "" }, L.anyOption)].concat(options.map(function (opt) { return h("option", { value: opt }, opt); })));
-    // Beside each option, how many items it would leave given the search and the other filters;
-    // an option that would leave none cannot be chosen.
+    // An option that would leave nothing, given the search and the other filters, cannot be chosen.
     function refresh() {
       [].forEach.call(select.options, function (o) {
         if (!o.value) { return; }
-        var n = countFor(o.value);
-        o.textContent = o.value + " (" + n + ")";
-        o.disabled = n === 0 && select.value !== o.value;
+        o.disabled = countFor(o.value) === 0 && select.value !== o.value;
       });
     }
     if (countFor) { refresh(); if (registry) { registry.push(refresh); } }
@@ -731,8 +728,13 @@
     ]);
   }
 
+  var OUR_CLASSIFICATIONS = "Our classifications";
   function renderAppendix(ctx) {
     var s = h("section", { id: "appendix", "aria-labelledby": "appendix-title" }, [sectionHead("appendix", T.appendix)]);
+    s.appendChild(h("details", { class: "reference", id: "our-classifications" }, [
+      h("summary", null, [OUR_CLASSIFICATIONS, h("span", { class: "disclosure-icon", "aria-hidden": "true" })]),
+      h("div", { class: "reference-body" }, para(METHOD.howWeScore.classifications.replace(/^\*\*[^*]+\*\*\s*/, ""), ctx))
+    ]));
     var sorted = GLOSSARY.slice().sort(function (a, b) { return a.term.toLowerCase() < b.term.toLowerCase() ? -1 : 1; });
     var entries = sorted.map(function (entry) {
       return h("div", { class: "glossary-entry" }, [h("dt", null, entry.term), h("dd", null, entry.definition)]);
@@ -805,7 +807,7 @@
     var sections = [
       { key: "introduction", label: L.introduction }, { key: "overview", label: L.overview },
       { key: "contribution", label: "Contribution to pacing" }, { key: "behaviours", label: L.behaviours },
-      { key: "failures", label: L.failures }, { key: "burden", label: L.burden }, { key: "how-we-score", label: T.howWeScore }, { key: "sources", label: L.sources }
+      { key: "failures", label: L.failures }, { key: "burden", label: L.burden }, { key: "appendix", label: T.appendix }
     ];
     view.appendChild(contents(sections.map(function (item) {
       return { id: "tool-" + item.key, label: item.label, href: "#" + iv.id + "/" + item.key };
@@ -878,20 +880,21 @@
       para(iv.burden, ctx)
     ]));
 
-    // How we score: the six criteria and what the ends of each scale mean, closed until asked for.
+    // Appendix: how we score (the six criteria and what the ends of each scale mean) and the sources, both closed.
     var how = METHOD.howWeScore;
-    view.appendChild(h("details", { class: "reference", id: "tool-how-we-score" }, [
-      h("summary", null, [T.howWeScore, h("span", { class: "disclosure-icon", "aria-hidden": "true" })]),
-      h("div", { class: "reference-body" }, [
-        para(how.intro, ctx), table(how.table.header, how.table.rows, "score-key", true, T.howWeScore),
-        para(how.expected, ctx), para(how.classifications, ctx)
+    view.appendChild(h("section", { id: "tool-appendix", class: "tool-appendix", "aria-labelledby": "t-appendix" }, [
+      h("h2", { id: "t-appendix" }, T.appendix),
+      h("details", { class: "reference", id: "tool-how-we-score" }, [
+        h("summary", null, [T.howWeScore, h("span", { class: "disclosure-icon", "aria-hidden": "true" })]),
+        h("div", { class: "reference-body" }, [
+          para(how.intro, ctx), table(how.table.header, how.table.rows, "score-key", true, T.howWeScore),
+          para(how.expected, ctx)
+        ])
+      ]),
+      h("details", { class: "sources", id: "tool-sources" }, [
+        h("summary", null, [L.sources, h("span", { class: "disclosure-icon", "aria-hidden": "true" })]),
+        h("ul", { class: "source-list" }, iv.sources.map(function (s) { return h("li", null, rich(s, null)); }))
       ])
-    ]));
-
-    // Sources
-    view.appendChild(h("details", { class: "sources", id: "tool-sources" }, [
-      h("summary", null, [L.sources, h("span", { class: "disclosure-icon", "aria-hidden": "true" })]),
-      h("ul", { class: "source-list" }, iv.sources.map(function (s) { return h("li", null, rich(s, null)); }))
     ]));
 
     // Previous and next mechanism
@@ -1153,7 +1156,7 @@
     means: "What this means for the agreement",
     principal: "Principal unresolved issue", requirement: "Key implementation requirement",
     canCannot: "What can and cannot be verified", howToRead: "How to read this",
-    readLine: "Typically, to verify a *pacing rule*, multiple elements must be verified at once; each of these elements is called a *verification objective*. A *verification package* either *directly establishes* an objective, supports it or leaves it open.",
+    readLine: "Typically, to verify a **pacing rule**, multiple elements must be verified at once; each of these elements is called a **verification objective**. A **verification package** either **directly establishes** an objective, supports it or leaves it open.",
     noneOnSite: "No verification mechanism on this site establishes it",
     implementation: "What implementation requires", byMechanism: "Mechanism by mechanism",
     alternatives: "Compare your options",
