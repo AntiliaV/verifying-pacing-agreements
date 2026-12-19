@@ -1110,44 +1110,79 @@
       lines.push("Setting: " + (result.optimised.setting === "national" ? "one state's law" : "an agreement between states"));
       lines.push("Weights: " + DIMENSIONS.map(function (d, i) { return d + " " + result.optimised.weights[i]; }).join(", "));
     }
-    lines.push("Priorities: " + (result.choices.priorities.length
-      ? result.choices.priorities.map(function (p) { return criterionById(method, p).priorityLabel; }).join(", ") : "all criteria equally"));
-    lines.push("Maximum invasiveness for AI labs: " + (limitWords[result.choices.maxInvasiveness] || result.choices.maxInvasiveness));
-    lines.push("Maximum burden on government: " + (limitWords[result.choices.maxBurden] || result.choices.maxBurden));
+    if (!result.optimised) {
+      lines.push("Priorities: " + (result.choices.priorities.length
+        ? result.choices.priorities.map(function (p) { return criterionById(method, p).priorityLabel; }).join(", ") : "all criteria equally"));
+      lines.push("Maximum invasiveness for AI labs: " + (limitWords[result.choices.maxInvasiveness] || result.choices.maxInvasiveness));
+      lines.push("Maximum burden on government: " + (limitWords[result.choices.maxBurden] || result.choices.maxBurden));
+    }
     if (result.choices.must.length) { lines.push("Each mechanism must be: " + result.choices.must.map(function (m) { return mustWords[m]; }).join("; ")); }
     lines.push("");
     if (result.noneWithinLimit) {
       lines.push(text.why.join(" "));
       return lines.join("\n");
     }
+    // From here the copy follows the package page, part by part.
+    var a = assessment(result, data, method);
+    var alt = alternatives(result, data);
+    var inv = criterionById(method, "invasiveness"), bur = criterionById(method, "burden");
+    var statusWord = { established: "Established", supported: "Supported", open: "Open" };
+    function names(ids) { return ids.map(function (id) { return map[id].name; }); }
+    function named(list) { return list.map(function (x) { return map[x.id].name + (x.note ? " (" + x.note + ")" : ""); }).join("; "); }
+    function measures(c) {
+      return c.established + " of " + c.total + " objectives established, " + c.supported + " supported; intrusiveness " + wordFor(inv, c.invasiveness, method).toLowerCase() +
+        ", cost " + wordFor(bur, c.burden, method).toLowerCase() + ", feasibility " + feasibilityWord(c.feasibility).toLowerCase();
+    }
     lines.push("Mechanisms:");
     describeChain(result, data).forEach(function (c) { lines.push("- " + c.name + " (" + c.label.toLowerCase() + ")"); });
     lines.push("");
-    if (text.rule) { lines.push(text.rule); }
-    lines.push(text.priorities + " " + text.why.join(" "));
-    if (text.givesUp) { lines.push(text.givesUp); }
-    text.notes.forEach(function (n) { lines.push("- " + n); });
-    if (result.optimised) {
-      lines.push("");
-      lines.push("Packages that no other package beats:");
-      result.optimised.frontier.forEach(function (c) {
-        lines.push("- " + c.ids.map(function (id) { return map[id].name; }).join(" + ") + ": " + c.established + " of " + c.total + " objectives established, " +
-          c.supported + " supported; comes first for " + Math.round(c.share * 100) + "% of all weights");
-      });
-    }
+    lines.push("Assessment:");
+    lines.push("- Assurance: " + a.counts.established + " of " + a.counts.total + " objectives established, " + a.counts.supported + " supported, " + a.counts.open + " open");
+    lines.push("- Intrusiveness: " + a.intrusiveness.word.toLowerCase() + " (deepest access: " + joinList(names(a.intrusiveness.by)) + ")");
+    lines.push("- Cost: " + a.cost.word.toLowerCase() + " (heaviest burden on government: " + joinList(names(a.cost.by)) + ")");
+    lines.push("- Feasibility: " + a.feasibility.word.toLowerCase() + (a.feasibility.limits.length
+      ? " (held back by: " + a.feasibility.limits.map(function (l) { return map[l.id].name + ", " + l.why; }).join("; ") + ")" : " (every mechanism is available now)"));
+    lines.push("What this means for the agreement: " + a.means.join(" "));
+    if (a.principal) { lines.push("Principal unresolved issue: " + a.principal.text); }
+    lines.push("Key implementation requirement: " + a.requirement);
     lines.push("");
-    lines.push("What this package establishes:");
-    var statusWord = { established: "Established", supported: "Supported", open: "Open" };
-    function named(list) {
-      return list.map(function (x) { return map[x.id].name + (x.note ? " (" + x.note + ")" : ""); }).join("; ");
-    }
+    lines.push("What can and cannot be verified:");
     result.coverage.rules.forEach(function (r) {
       lines.push(r.name + ": " + r.established + " of " + r.total + " established");
       r.objectives.forEach(function (o) {
         var by = o.status === "established" ? named(o.establishedBy) : o.status === "supported" ? named(o.supportedBy) : "";
-        lines.push("- " + statusWord[o.status] + ": " + o.text + (by ? " [" + by + "]" : "") + ". Stays open: " + o.open);
+        var adding = o.status === "established" ? "" : o.couldEstablish.length ? " Established by adding " + joinList(names(o.couldEstablish.map(function (t) { return t.id; }))) + "." : " No mechanism on this site establishes it.";
+        lines.push("- " + statusWord[o.status] + ": " + o.text + (by ? " [" + by + "]" : "") + ". Stays open: " + o.open + "." + adding);
       });
     });
+    lines.push("");
+    lines.push("What implementation requires:");
+    a.asks.filter(function (g) { return g.items.length; }).forEach(function (g) {
+      lines.push(g.actor + ":");
+      g.items.forEach(function (it) { lines.push("- " + it.text + " (" + map[it.id].name + ")"); });
+    });
+    if (alt) {
+      lines.push("");
+      lines.push("Alternative packages:");
+      [["Less intrusive", alt.less], ["Higher assurance", alt.more]].forEach(function (pair) {
+        var d = pair[1];
+        if (!d) { lines.push("- " + pair[0] + ": none among the packages kept."); return; }
+        lines.push("- " + pair[0] + ": " + names(d.pack.ids).join(" + ") + " (" + measures(d.pack) + ")");
+        d.changes.forEach(function (c) { lines.push("  " + c.rule + ": " + c.text + " (" + c.from + " -> " + c.to + ")"); });
+      });
+      lines.push("");
+      lines.push("Packages that no other package beats:");
+      alt.frontier.forEach(function (c) {
+        lines.push("- " + names(c.ids).join(" + ") + ": " + c.established + " of " + c.total + " objectives established, " +
+          c.supported + " supported; comes first for " + Math.round(c.share * 100) + "% of all weights" + (c === alt.shown ? " (the package shown)" : ""));
+      });
+    }
+    lines.push("");
+    lines.push("Implications for the agreement:");
+    a.prerequisites.forEach(function (p) { lines.push("- Prerequisite: " + map[p.id].name + " needs " + map[p.needs].name + (p.why ? ": " + p.why : ".")); });
+    a.conditions.forEach(function (c) { lines.push("- Condition: " + c.rule + ": " + c.text + ": established by " + map[c.id].name + " only " + c.note + "."); });
+    a.unresolved.forEach(function (g) { lines.push("- Not established under any package: " + g.rule + ": " + g.text + " (" + g.status + ")"); });
+    a.closable.forEach(function (g) { lines.push("- Closed by adding " + joinList(names(g.wouldEstablish)) + ": " + g.rule + ": " + g.text + " (" + g.status + ")"); });
     if (text.cost) {
       lines.push("");
       lines.push("What these choices cost:");
@@ -1157,11 +1192,11 @@
       });
     }
     lines.push("");
-    lines.push("What it asks for:");
-    result.asks.forEach(function (a) {
-      lines.push("- " + map[a.id].name + ": invasiveness for AI labs " + wordFor(criterionById(method, "invasiveness"), a.invasiveness, method).toLowerCase() +
-        ", burden on government " + wordFor(criterionById(method, "burden"), a.burden, method).toLowerCase());
-    });
+    lines.push("Why this package:");
+    if (text.rule) { lines.push(text.rule); }
+    lines.push(text.priorities + " " + text.why.join(" "));
+    if (text.givesUp) { lines.push(text.givesUp); }
+    text.notes.forEach(function (n) { lines.push("- " + n); });
     lines.push("");
     lines.push("Who would work around it:");
     if (text.workarounds.length) {

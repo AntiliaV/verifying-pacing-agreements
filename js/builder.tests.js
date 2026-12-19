@@ -442,7 +442,7 @@
     check("(l) an empty list of mechanisms is not a choice by hand", !B.buildPackage(DATA, METHOD, { tools: [] }).manual);
     var plain = B.asText(miri, DATA, METHOD);
     check("(l) the plain-text copy names the proposal and lists what the package establishes",
-      /Proposal to verify: MIRI agreement \(rules: Compute cap, Approved training\)/.test(plain) && /What this package establishes:/.test(plain) && /- Established: /.test(plain) && /Stays open: /.test(plain), plain.slice(0, 200));
+      /Proposal to verify: MIRI agreement \(rules: Compute cap, Approved training\)/.test(plain) && /What can and cannot be verified:/.test(plain) && /- Established: /.test(plain) && /Stays open: /.test(plain), plain.slice(0, 200));
     check("(l) the plain-text copy of a package chosen by hand says so", /Mechanisms chosen by hand\./.test(B.asText(hand, DATA, METHOD)));
   })();
 
@@ -588,6 +588,10 @@
       !alt.more || alt.more.changes.length === B.changesBetween(DATA, ["training-pause"], alt.shown.ids, alt.more.pack.ids).length);
     check("(o) no alternatives are offered when the mechanisms are picked by hand",
       B.alternatives(B.buildPackage(DATA, METHOD, { rules: ["training-pause"], weights: [2, 2, 2, 2], tools: ["metering"] }), DATA) === null);
+    var copy = B.asText(built, DATA, METHOD);
+    check("(o) the plain-text copy follows the page: assessment, coverage, asks by party, alternatives, implications",
+      ["Assessment:", "What this means for the agreement:", "What can and cannot be verified:", "What implementation requires:", "Governments:", "Alternative packages:", "Implications for the agreement:"]
+        .every(function (s, i, list) { return copy.indexOf(s) !== -1 && (i === 0 || copy.indexOf(s) > copy.indexOf(list[i - 1])); }), copy.slice(0, 160));
     var legacy = B.assessment(B.buildPackage(DATA, METHOD, { rules: ["compute-cap"] }), DATA, METHOD);
     check("(o) an address without weights still gets an assessment", legacy.counts.total > 0 && legacy.means.length > 0);
   })();
