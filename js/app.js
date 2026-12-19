@@ -287,7 +287,7 @@
       rubric ? h("p", { class: "rubric" }, [
         h("span", { class: "rubric-lead" }, L.onThisScale + ": "),
         "1 means \u201c" + rubric[1] + "\u201d; 5 means \u201c" + rubric[2] + "\u201d. ",
-        h("a", { href: "index.html#how-we-score" }, T.howWeScore + " \u2197")
+        page === "tool" ? h("a", { href: "#" + location.hash.slice(1).split("/")[0] + "/how-we-score" }, T.howWeScore + " \u2193") : null
       ]) : null
     ]);
     var row = h("button", { type: "button", class: "meter-row", "aria-expanded": "false", "aria-controls": id }, [
@@ -320,7 +320,7 @@
     { id: "proposals", label: T.proposals, children: [{ id: "explore-proposals", label: L.exploreProposals }, { id: "what-each-says", label: L.whatEachSays }] },
     { id: "tools", label: T.tools, children: [{ id: "most-core", label: L.reliesOn }, { id: "strategic-considerations", label: L.strategicConsiderations }, { id: "explore-mechanisms", label: L.exploreMechanisms }] },
     { id: "builder", label: T.builder },
-    { id: "appendix", label: T.appendix, children: [{ id: "how-we-score", label: T.howWeScore }, { id: "glossary", label: T.glossary }] }
+    { id: "appendix", label: T.appendix, children: [{ id: "glossary", label: T.glossary }] }
   ];
 
   // The proposals ticked in "Explore proposals". The tables that follow show only these.
@@ -456,15 +456,24 @@
     ]);
   }
   // A filter is a menu: "Any", then its options. "picked" holds the option chosen, if any.
-  function selectFilter(id, label, options, picked, onChange) {
-    return h("div", { class: "filter-select" }, [
-      h("label", { for: id, class: "filter-label" }, label),
-      h("select", { id: id, onchange: function (e) {
-        picked.length = 0;
-        if (e.target.value) { picked.push(e.target.value); }
-        onChange();
-      } }, [h("option", { value: "" }, L.anyOption)].concat(options.map(function (opt) { return h("option", { value: opt }, opt); })))
-    ]);
+  function selectFilter(id, label, options, picked, onChange, countFor, registry) {
+    var select = h("select", { id: id, onchange: function (e) {
+      picked.length = 0;
+      if (e.target.value) { picked.push(e.target.value); }
+      onChange();
+    } }, [h("option", { value: "" }, L.anyOption)].concat(options.map(function (opt) { return h("option", { value: opt }, opt); })));
+    // Beside each option, how many items it would leave given the search and the other filters;
+    // an option that would leave none cannot be chosen.
+    function refresh() {
+      [].forEach.call(select.options, function (o) {
+        if (!o.value) { return; }
+        var n = countFor(o.value);
+        o.textContent = o.value + " (" + n + ")";
+        o.disabled = n === 0 && select.value !== o.value;
+      });
+    }
+    if (countFor) { refresh(); if (registry) { registry.push(refresh); } }
+    return h("div", { class: "filter-select" }, [h("label", { for: id, class: "filter-label" }, label), select]);
   }
   // An item passes a group of filters when no option is ticked, or one of its values is.
   function passes(values, picked) {
@@ -482,6 +491,14 @@
     var query = "";
     var expanded = false;
     var picked = fl.header.slice(1).map(function () { return []; });
+    var refreshers = [];
+    function countProposals(k) {
+      return function (opt) {
+        return proposals.filter(function (p) {
+          return (!query || p.text.indexOf(query) !== -1) && picked.every(function (set, j) { return j === k ? p.values[k] === opt : passes([p.values[j]], set); });
+        }).length;
+      };
+    }
     var pickList = h("ul", { class: "pick-list" });
     // The list stays closed until it is opened, searched or filtered.
     var showAll = h("button", { type: "button", class: "text-button", "aria-expanded": "false", onclick: function () { expanded = !expanded; drawList(); } }, L.showAllProposals);
@@ -495,6 +512,7 @@
     }
     function select(ids) { setSelectedProposals(proposals.map(function (p) { return p.id; }).filter(function (id) { return ids.indexOf(id) !== -1; })); }
     function drawList() {
+      refreshers.forEach(function (f) { f(); });
       pickList.textContent = "";
       var narrowed = !!query || picked.some(function (set) { return set.length; });
       showAll.textContent = expanded ? L.hideProposals : L.showAllProposals;
@@ -547,7 +565,7 @@
         h("h3", null, L.exploreProposals), para(DATA.proposals.intro, pageCtx),
         h("div", { class: "explore" }, [
           searchBox("proposal-search", L.searchProposals, function (q) { query = q; drawList(); }),
-          h("div", { class: "filters" }, fl.header.slice(1).map(function (label, k) { return selectFilter("proposal-filter-" + k, label, METHOD.proposalFilterOptions[k], picked[k], drawList); })),
+          h("div", { class: "filters" }, fl.header.slice(1).map(function (label, k) { return selectFilter("proposal-filter-" + k, label, METHOD.proposalFilterOptions[k], picked[k], drawList, countProposals(k), refreshers); })),
           h("p", { class: "field-hint" }, L.selectProposals),
           pickList,
           h("div", { class: "section-actions" }, [
@@ -664,8 +682,18 @@
     });
     var query = "";
     var picked = [[], [], []];
+    var refreshers = [];
+    var filterKeys = ["rules", "kinds", "stages"];
+    function countMechanisms(k) {
+      return function (opt) {
+        return mechanisms.filter(function (m) {
+          return (!query || m.text.indexOf(query) !== -1) && filterKeys.every(function (key, j) { return j === k ? m[key].indexOf(opt) !== -1 : passes(m[key], picked[j]); });
+        }).length;
+      };
+    }
     var cards = h("ul", { class: "cards" });
     function drawCards() {
+      refreshers.forEach(function (f) { f(); });
       cards.textContent = "";
       var list = mechanisms.filter(function (m) {
         return (!query || m.text.indexOf(query) !== -1) && passes(m.rules, picked[0]) && passes(m.kinds, picked[1]) && passes(m.stages, picked[2]);
@@ -693,9 +721,9 @@
         h("div", { class: "explore" }, [
           searchBox("mechanism-search", L.searchMechanisms, function (q) { query = q; drawCards(); }),
           h("div", { class: "filters" }, [
-            selectFilter("mechanism-filter-rule", L.filterRule, DATA.rules.items.map(function (r) { return r.name; }), picked[0], drawCards),
-            selectFilter("mechanism-filter-kind", L.filterKind, kinds, picked[1], drawCards),
-            selectFilter("mechanism-filter-stage", L.filterStage, METHOD.lifecycle, picked[2], drawCards)
+            selectFilter("mechanism-filter-rule", L.filterRule, DATA.rules.items.map(function (r) { return r.name; }), picked[0], drawCards, countMechanisms(0), refreshers),
+            selectFilter("mechanism-filter-kind", L.filterKind, kinds, picked[1], drawCards, countMechanisms(1), refreshers),
+            selectFilter("mechanism-filter-stage", L.filterStage, METHOD.lifecycle, picked[2], drawCards, countMechanisms(2), refreshers)
           ])
         ]),
         cards
@@ -704,15 +732,7 @@
   }
 
   function renderAppendix(ctx) {
-    var how = METHOD.howWeScore;
     var s = h("section", { id: "appendix", "aria-labelledby": "appendix-title" }, [sectionHead("appendix", T.appendix)]);
-    s.appendChild(h("details", { class: "reference", id: "how-we-score" }, [
-      h("summary", null, [T.howWeScore, h("span", { class: "disclosure-icon", "aria-hidden": "true" })]),
-      h("div", { class: "reference-body" }, [
-        para(how.intro, ctx), table(how.table.header, how.table.rows, "score-key", true, T.howWeScore),
-        para(how.expected, ctx), para(how.classifications, ctx)
-      ])
-    ]));
     var sorted = GLOSSARY.slice().sort(function (a, b) { return a.term.toLowerCase() < b.term.toLowerCase() ? -1 : 1; });
     var entries = sorted.map(function (entry) {
       return h("div", { class: "glossary-entry" }, [h("dt", null, entry.term), h("dd", null, entry.definition)]);
@@ -785,11 +805,11 @@
     var sections = [
       { key: "introduction", label: L.introduction }, { key: "overview", label: L.overview },
       { key: "contribution", label: "Contribution to pacing" }, { key: "behaviours", label: L.behaviours },
-      { key: "failures", label: L.failures }, { key: "burden", label: L.burden }, { key: "sources", label: L.sources }
+      { key: "failures", label: L.failures }, { key: "burden", label: L.burden }, { key: "how-we-score", label: T.howWeScore }, { key: "sources", label: L.sources }
     ];
     view.appendChild(contents(sections.map(function (item) {
       return { id: "tool-" + item.key, label: item.label, href: "#" + iv.id + "/" + item.key };
-    }), h("a", { class: "toc-method", href: "index.html#how-we-score" }, T.howWeScore + " ↗")));
+    })));
 
     // Introduction (and, when the data has one, a link to a long-form article)
     view.appendChild(h("section", { id: "tool-introduction", "aria-labelledby": "t-intro" }, [
@@ -856,6 +876,16 @@
     view.appendChild(h("section", { id: "tool-burden", "aria-labelledby": "t-burden" }, [
       h("h2", { id: "t-burden" }, L.burden),
       para(iv.burden, ctx)
+    ]));
+
+    // How we score: the six criteria and what the ends of each scale mean, closed until asked for.
+    var how = METHOD.howWeScore;
+    view.appendChild(h("details", { class: "reference", id: "tool-how-we-score" }, [
+      h("summary", null, [T.howWeScore, h("span", { class: "disclosure-icon", "aria-hidden": "true" })]),
+      h("div", { class: "reference-body" }, [
+        para(how.intro, ctx), table(how.table.header, how.table.rows, "score-key", true, T.howWeScore),
+        para(how.expected, ctx), para(how.classifications, ctx)
+      ])
     ]));
 
     // Sources
@@ -1123,8 +1153,8 @@
     means: "What this means for the agreement",
     principal: "Principal unresolved issue", requirement: "Key implementation requirement",
     canCannot: "What can and cannot be verified", howToRead: "How to read this",
-    readLine: "To verify a rule, several things must be shown; each is called an objective. A package establishes an objective, supports it or leaves it open.",
-    noneOnSite: "No mechanism on this site establishes it",
+    readLine: "Typically, to verify a *pacing rule*, multiple elements must be verified at once; each of these elements is called a *verification objective*. A *verification package* either *directly establishes* an objective, supports it or leaves it open.",
+    noneOnSite: "No verification mechanism on this site establishes it",
     implementation: "What implementation requires", byMechanism: "Mechanism by mechanism",
     alternatives: "Compare your options",
     less: "Less intrusive", shown: "Current verification package", more: "Higher assurance",
@@ -1135,7 +1165,7 @@
   };
   var statusWord = { established: "established", supported: "supported", open: "open" };
   var statusNote = {
-    established: "a mechanism in the package can show it on its own.",
+    established: "a verification mechanism in the package can show it on its own.",
     supported: "a mechanism in the package adds evidence, but cannot show it alone.",
     open: "no mechanism in the package bears on it."
   };
@@ -1177,7 +1207,7 @@
   // At the top of the page: one sentence on what an objective is, always shown, and the fuller
   // explanation with the three statuses behind a click.
   function howToRead(ctx) {
-    return [h("p", { class: "read-line" }, P.readLine),
+    return [h("p", { class: "read-line" }, rich(P.readLine, null)),
       h("details", { class: "worked read-more" }, [h("summary", null, P.howToRead), h("div", { class: "worked-body" }, DATA.objectives.intro.map(function (p) { return h("p", null, rich(p, ctx)); })
         .concat([h("ul", { class: "status-key" }, ["established", "supported", "open"].map(function (s) { return h("li", null, [statusBadge(s), h("span", null, statusNote[s])]); }))]))])];
   }
@@ -1314,7 +1344,7 @@
       nodes.push(h("h3", null, P.research));
       var items = [];
       if (a.notNow.length) { items.push(h("li", null, ["Not available now: "].concat(mechList(a.notNow)).concat(["."]))); }
-      if (kinds.length) { items.push(h("li", null, "New or stronger mechanisms are needed to establish " + B.joinList(kinds.map(B.kindPhrase)) + ".")); }
+      if (kinds.length) { items.push(h("li", null, "New or stronger verification mechanisms are needed to establish " + B.joinList(kinds.map(B.kindPhrase)) + ".")); }
       nodes.push(h("ul", { class: "notes" }, items));
     }
     if (a.setting !== "national" && (a.needsCooperation.length || a.needsCooperationPartly.length)) {
@@ -1688,7 +1718,11 @@
         if (heading) { heading.focus({ preventScroll: true }); }
       }
       var section = location.hash.split("/")[1];
-      if (section) { scrollToSection("tool-" + section, true); }
+      if (section) {
+        var target = document.getElementById("tool-" + section);
+        if (target && target.tagName === "DETAILS") { target.open = true; }
+        scrollToSection("tool-" + section, true);
+      }
     }
     window.addEventListener("hashchange", handleToolRoute);
     window.requestAnimationFrame(handleToolRoute);

@@ -706,7 +706,7 @@
     if (never.length) {
       var neverKinds = order.filter(function (k) { return never.some(function (g) { return g.kind === k; }); });
       principal = { kinds: neverKinds, count: never.length, everyPackage: true,
-        text: upperFirst(joinList(neverKinds.map(kindPhrase))) + ": no mechanism on this site establishes " + (never.length === 1 ? "this objective" : "these " + never.length + " objectives") + "." };
+        text: upperFirst(joinList(neverKinds.map(kindPhrase))) + ": no verification mechanism on this site establishes " + (never.length === 1 ? "this objective" : "these " + never.length + " objectives") + "." };
     } else if (gaps.length) {
       var worst = null;
       order.forEach(function (k) {
@@ -730,9 +730,9 @@
 
     // The sentences of "What this means for the agreement".
     var names = cov.rules.map(function (r) { return r.name; });
-    var lead = !result.scope.filter ? "For every rule on the site"
-      : "For the " + (names.length === 1 ? "rule" : "rules") + " chosen (" + names.join(", ") + ")";
-    var parts = [m.established === m.total ? "establishes all " + plural(m.total, "objective") : "establishes " + m.established + " of the " + plural(m.total, "objective")];
+    var lead = !result.scope.filter ? "For every pacing rule on the site"
+      : "For the pacing " + (names.length === 1 ? "rule" : "rules") + " chosen (" + names.join(", ") + ")";
+    var parts = [m.established === m.total ? "establishes all " + plural(m.total, "verification objective") : "establishes " + m.established + " of the " + plural(m.total, "verification objective")];
     if (m.supported) { parts.push("adds evidence on " + m.supported); }
     if (open) { parts.push("leaves " + open + " open"); }
     var means = [lead + ", this package " + joinList(parts) + "."];

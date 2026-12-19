@@ -227,8 +227,10 @@ window.PACING_GLOSSARY = [
     "definition": "Dario Amodei's two 2026 essays on pacing AI development: a three-step plan, then five principles for legislation."
   },
   {
-    "term": "Rule",
+    "term": "Pacing rule",
     "match": [
+      "pacing rules",
+      "pacing rule",
       "pacing rules",
       "pacing rule",
       "rules",
@@ -237,12 +239,14 @@ window.PACING_GLOSSARY = [
     "definition": "One obligation that a pacing proposal imposes, such as a cap on computing power or a test before release. A proposal is a bundle of rules."
   },
   {
-    "term": "Objective",
+    "term": "Verification objective",
     "match": [
+      "verification objectives",
+      "verification objective",
       "objectives",
       "objective"
     ],
-    "definition": "One thing that must be established to verify a rule, such as how much computing power each actor holds."
+    "definition": "One thing that must be established to verify a pacing rule, such as how much computing power each actor holds."
   },
   {
     "term": "Verification mechanism",
@@ -252,7 +256,7 @@ window.PACING_GLOSSARY = [
       "mechanisms",
       "mechanism"
     ],
-    "definition": "A way of checking that a rule is followed, such as a register of chips, an inspection or a test of a model."
+    "definition": "A way of checking that a pacing rule is followed, such as a register of chips, an inspection or a test of a model."
   },
   {
     "term": "Verification package",
@@ -262,6 +266,6 @@ window.PACING_GLOSSARY = [
       "packages",
       "package"
     ],
-    "definition": "A set of verification mechanisms used together to verify one or several rules."
+    "definition": "A set of verification mechanisms used together to verify one or several pacing rules."
   }
 ];
