@@ -895,7 +895,7 @@
         ", for " + (op.setting === "national" ? "rules under one state's law" : "an agreement between states") + ".";
       out.why.push(op.candidates + (op.candidates === 1 ? " package" : " packages") + " can be formed from the mechanisms that bear on what is to be verified; " +
         op.frontier.length + (op.frontier.length === 1 ? " is" : " are") + " not beaten by another on all four dimensions.");
-      out.why.push("This one scores highest for these weights, and would come first for " + Math.round(op.winner.share * 100) + "% of all possible weights.");
+      out.why.push("This one scores highest for these weights.");
     } else if (result.manual) {
       // Mechanisms picked by hand: the selection rules were not applied, so there is nothing
       // to say about fit; only the supporting measures that were added.
@@ -1168,13 +1168,12 @@
         var d = pair[1];
         if (!d) { lines.push("- " + pair[0] + ": none among the packages kept."); return; }
         lines.push("- " + pair[0] + ": " + names(d.pack.ids).join(" + ") + " (" + measures(d.pack) + ")");
-        d.changes.forEach(function (c) { lines.push("  " + c.rule + ": " + c.text + " (" + c.from + " -> " + c.to + ")"); });
       });
       lines.push("");
       lines.push("Packages that no other package beats:");
       alt.frontier.forEach(function (c) {
         lines.push("- " + names(c.ids).join(" + ") + ": " + c.established + " of " + c.total + " objectives established, " +
-          c.supported + " supported; comes first for " + Math.round(c.share * 100) + "% of all weights" + (c === alt.shown ? " (the package shown)" : ""));
+          c.supported + " supported" + (c === alt.shown ? " (the package shown)" : ""));
       });
     }
     lines.push("");

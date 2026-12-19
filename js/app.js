@@ -61,7 +61,19 @@
     return METHOD.criteria.filter(function (c) { return c.id === id; })[0];
   }
 
-  function toolHref(id) { return "tool.html#" + id; }
+  // A link to a mechanism's page. It carries the page the reader is on, with their choices, so that
+  // the mechanism's page can lead back to exactly that page.
+  function toolHref(id) {
+    var back = page === "package" ? "package.html" + location.search
+      : page === "tool" ? cameFrom()
+      : location.search ? "index.html" + location.search + "#tools" : "";
+    return "tool.html" + (back ? "?back=" + encodeURIComponent(back) : "") + "#" + id;
+  }
+  // Where a mechanism's page leads back to: the package or the main page the reader came from.
+  function cameFrom() {
+    var back = new URLSearchParams(location.search).get("back") || "";
+    return /^(package|index)\.html(\?[^#]*)?(#[\w-]*)?$/.test(back) ? back : "";
+  }
 
   // ---------- rich text: **bold**, *italic*, [links](https://...), glossary terms ----------
 
@@ -387,7 +399,6 @@
         var m = /^\*\*(.+?)\*\*\s*(.*)$/.exec(d.text);
         return h("li", { class: "door" }, h("a", { href: d.href, onclick: function () { scrollToSection(d.href.slice(1), true); } }, [
           h("span", { class: "door-question" }, m ? m[1] : d.text),
-          m && m[2] ? h("span", { class: "door-text" }, rich(m[2], ctx)) : null,
           h("span", { class: "door-arrow", "aria-hidden": "true" }, "\u2193")
         ]));
       }))
@@ -759,7 +770,14 @@
     var benefits = METHOD.criteria.filter(function (c) { return c.kind === "benefit"; });
     var costs = METHOD.criteria.filter(function (c) { return c.kind === "cost"; });
 
-    var crumbs = h("p", { class: "crumbs" }, h("a", { href: "index.html#tools" }, L.allTools));
+    var from = cameFrom();
+    var fromPackage = from.indexOf("package.html") === 0;
+    var allHref = from && !fromPackage ? from : "index.html#tools";
+    var crumbs = h("p", { class: "crumbs" }, [
+      fromPackage ? h("a", { href: from }, "\u2190 Back to the verification package") : null,
+      fromPackage ? h("span", { class: "crumb-sep", "aria-hidden": "true" }, " \u00b7 ") : null,
+      h("a", { href: allHref }, L.allTools)
+    ]);
     view.appendChild(h("div", { class: "tool-toolbar" }, [crumbs]));
     view.appendChild(h("header", { class: "tool-head" }, [
       h("h1", { tabindex: "-1" }, iv.name)
@@ -851,7 +869,7 @@
     var next = interventions[(index + 1) % interventions.length];
     view.appendChild(h("nav", { class: "prevnext", "aria-label": L.allTools }, [
       h("a", { class: "prev", href: toolHref(prev.id) }, [h("span", { class: "dir" }, "← " + L.previous), h("span", { class: "name" }, prev.name)]),
-      h("a", { class: "all", href: "index.html#tools" }, L.allTools),
+      h("a", { class: "all", href: fromPackage ? from : allHref }, fromPackage ? "Back to the verification package" : L.allTools),
       h("a", { class: "next", href: toolHref(next.id) }, [h("span", { class: "dir" }, L.next + " →"), h("span", { class: "name" }, next.name)])
     ]));
   }
@@ -1074,12 +1092,11 @@
         [h("ul", { class: "cell-list" }, c.ids.map(function (id) { return h("li", null, h("a", { href: toolHref(id) }, byId[id].name)); })),
           isShown ? h("span", { class: "rank rank-core" }, L.frontierThis) : h("a", { class: "rule-detail", href: "package.html?" + q.toString() }, L.frontierOpen + " \u2192")],
         c.established + " of " + c.total + " objectives established, " + c.supported + " supported",
-        B.wordFor(inv, c.invasiveness, METHOD), B.wordFor(bur, c.burden, METHOD), feasWord(c.feasibility),
-        Math.round(c.share * 100) + "% " + L.ofAllWeights
+        B.wordFor(inv, c.invasiveness, METHOD), B.wordFor(bur, c.burden, METHOD), feasWord(c.feasibility)
       ];
     });
     return [h(headingTag, { id: "frontier" }, L.frontier),
-      table([L.frontierPackage, L.colAssurance, L.colIntrusiveness, L.colCost, L.colFeasibility, L.frontierBestFor], rows, "frontier-table", true, L.frontier)];
+      table([L.frontierPackage, L.colAssurance, L.colIntrusiveness, L.colCost, L.colFeasibility], rows, "frontier-table", true, L.frontier)];
   }
 
   function weightsWorkedOut(result) {
@@ -1092,8 +1109,7 @@
         h("li", null, "Intrusiveness is the highest invasiveness score among its mechanisms, and cost the highest burden score. Scores are compared, never added up."),
         h("li", null, "Feasibility is the lowest, over its mechanisms, of how soon the mechanism is available and how well it fits the setting."),
         h("li", null, "A package is dropped if another is at least as good on all four dimensions and better on one. " + op.frontier.length + " remain."),
-        h("li", null, "Each dimension is put on a scale from 0 to 1 and multiplied by its weight; the package with the highest total is shown."),
-        h("li", null, "The share of all weights is counted over every way of splitting ten points between the four dimensions.")
+        h("li", null, "Each dimension is put on a scale from 0 to 1 and multiplied by its weight; the package with the highest total is shown.")
       ]))
     ]);
   }
@@ -1107,11 +1123,11 @@
     means: "What this means for the agreement",
     principal: "Principal unresolved issue", requirement: "Key implementation requirement",
     canCannot: "What can and cannot be verified", howToRead: "How to read this",
+    readLine: "To verify a rule, several things must be shown; each is called an objective. A package establishes an objective, supports it or leaves it open.",
     noneOnSite: "No mechanism on this site establishes it",
     implementation: "What implementation requires", byMechanism: "Mechanism by mechanism",
     alternatives: "Compare your options",
     less: "Less intrusive", shown: "Current verification package", more: "Higher assurance",
-    givenUp: "What is given up by reducing intrusiveness", gained: "What is gained by increasing assurance",
     implications: "Implications for the agreement",
     prerequisites: "Verification prerequisites", flag: "No mechanism establishes it", research: "Research and development priorities",
     negotiation: "Negotiation priorities",
@@ -1158,6 +1174,14 @@
     return h("div", { class: "assess-tile" }, [h("dt", null, label), h("dd", null, [h("span", { class: "tile-value" }, value), h("span", { class: "tile-note" }, note)])]);
   }
 
+  // At the top of the page: one sentence on what an objective is, always shown, and the fuller
+  // explanation with the three statuses behind a click.
+  function howToRead(ctx) {
+    return [h("p", { class: "read-line" }, P.readLine),
+      h("details", { class: "worked read-more" }, [h("summary", null, P.howToRead), h("div", { class: "worked-body" }, DATA.objectives.intro.map(function (p) { return h("p", null, rich(p, ctx)); })
+        .concat([h("ul", { class: "status-key" }, ["established", "supported", "open"].map(function (s) { return h("li", null, [statusBadge(s), h("span", null, statusNote[s])]); }))]))])];
+  }
+
   // Part 1: what the package is, its four measures, and what they mean for the agreement.
   function assessmentCard(result, a) {
     var national = a.setting === "national";
@@ -1175,7 +1199,7 @@
       result.manual ? h("p", { class: "assess-back" }, h("a", { href: (function () { var q = new URLSearchParams(choicesQuery().slice(1)); q.delete("tools"); return "package.html?" + q.toString(); })() }, P.back)) : null,
       h("p", { class: "assess-mechs" }, mechs),
       h("dl", { class: "assess-tiles" }, [
-        tile(L.colAssurance, countsLine(a.counts), [coverageBar(a.counts), a.counts.supported + " supported, " + a.counts.open + " open"]),
+        tile(L.colAssurance, rich(countsLine(a.counts), newCtx()), [coverageBar(a.counts), a.counts.supported + " supported, " + a.counts.open + " open"]),
         tile(L.colIntrusiveness, a.intrusiveness.word, ["Deepest access: "].concat(mechList(a.intrusiveness.by))),
         tile(L.colCost, a.cost.word, ["Heaviest burden on government: "].concat(mechList(a.cost.by))),
         tile(L.colFeasibility, a.feasibility.word, feasNote)
@@ -1194,9 +1218,7 @@
     function withNote(t) { return [mechLink(t.id), t.note ? " (" + t.note + ")" : ""]; }
     function line(label, content) { return h("p", { class: "obj-line" }, [h("span", { class: "obj-label" }, label + " "), content]); }
     function joined(list) { return [].concat.apply([], list.map(function (x, i) { return i ? ["; "].concat(x) : x; })); }
-    var nodes = [h("h2", { id: "establishes" }, P.canCannot),
-      h("details", { class: "worked" }, [h("summary", null, P.howToRead), h("div", { class: "worked-body" }, O.intro.map(function (p) { return h("p", null, rich(p, ctx)); })
-        .concat([h("ul", { class: "status-key" }, ["established", "supported", "open"].map(function (s) { return h("li", null, [statusBadge(s), h("span", null, statusNote[s])]); }))]))])];
+    var nodes = [h("h2", { id: "establishes" }, P.canCannot)];
     cov.rules.forEach(function (r) {
       var c = { established: 0, supported: 0, open: 0, total: r.total };
       r.objectives.forEach(function (o) { c[o.status] += 1; });
@@ -1242,11 +1264,6 @@
     return nodes;
   }
 
-  function changeList(changes) {
-    return h("ul", { class: "notes change-list" }, changes.map(function (c) {
-      return h("li", null, [h("strong", null, c.rule + ": "), c.text, " (" + statusWord[c.from] + " \u2192 " + statusWord[c.to] + ")"]);
-    }));
-  }
   // Part 4: the package beside a less intrusive one and the one with the most assurance,
   // with the difference said in objectives, not in points.
   function alternativesBlock(result, alt) {
@@ -1269,27 +1286,6 @@
     ];
     var nodes = [h("h2", { id: "alternatives" }, P.alternatives),
       table([""].concat(cols.map(function (c) { return c.label; })), rows, "options-table", true, P.alternatives)];
-    function moves(d, addedFirst) {
-      var parts = [["with", d.added], ["without", d.removed]].filter(function (x) { return x[1].length; });
-      if (!addedFirst) { parts.reverse(); }
-      var bits = [];
-      parts.forEach(function (x, i) { bits = bits.concat([i ? ", and " + x[0] + " " : x[0].charAt(0).toUpperCase() + x[0].slice(1) + " "], mechList(x[1])); });
-      return bits.concat([d.changes.length ? ":" : ", no objective changes status."]);
-    }
-    if (alt.less) {
-      nodes.push(h("h3", null, P.givenUp));
-      nodes.push(h("p", null, moves(alt.less)));
-      if (alt.less.changes.length) { nodes.push(changeList(alt.less.changes)); }
-    }
-    if (alt.more) {
-      nodes.push(h("h3", null, P.gained));
-      nodes.push(h("p", null, moves(alt.more, true)));
-      if (alt.more.changes.length) { nodes.push(changeList(alt.more.changes)); }
-      nodes.push(h("p", null, "The price: intrusiveness " + B.wordFor(inv, alt.more.pack.invasiveness, METHOD).toLowerCase() + " (" + B.wordFor(inv, alt.shown.invasiveness, METHOD).toLowerCase() +
-        " for the package shown) and cost " + B.wordFor(bur, alt.more.pack.burden, METHOD).toLowerCase() + " (" + B.wordFor(bur, alt.shown.burden, METHOD).toLowerCase() + ")."));
-    }
-    if (!alt.less) { nodes.push(h("p", { class: "field-hint" }, "No package kept is less intrusive than the one shown.")); }
-    if (!alt.more) { nodes.push(h("p", { class: "field-hint" }, "No package kept gives more assurance than the one shown.")); }
     nodes.push(h("details", { class: "worked", id: "frontier" }, [h("summary", null, L.frontier), h("div", { class: "worked-body" }, frontierBlock(result, "h4")[1])]));
     return nodes;
   }
@@ -1352,6 +1348,7 @@
     function add(nodes) { [].concat(nodes).forEach(function (n) { if (n) { box.appendChild(n); } }); }
 
     add(h("p", { class: "print-only" }, "Verifying agreements to pace AI. " + location.href));
+    add(howToRead(ctx));
     add(assessmentCard(result, a));
     add(coverageBlock(result, ctx));
     add(asksBlock(result, a));
