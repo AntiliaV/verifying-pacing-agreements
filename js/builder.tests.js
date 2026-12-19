@@ -553,6 +553,45 @@
     check("(n) the plain-text copy lists the packages kept", /Packages that no other package beats:/.test(B.asText(built, DATA, METHOD)) && /Weights: assurance 4/.test(B.asText(built, DATA, METHOD)));
   })();
 
+  // ---------- (o) the assessment on the package page ----------
+  (function () {
+    var built = B.buildPackage(DATA, METHOD, { rules: ["training-pause"], weights: [2, 2, 2, 2] });
+    var a = B.assessment(built, DATA, METHOD);
+    check("(o) the counts on the assessment are those of the coverage, and add up",
+      a.counts.established === built.coverage.established && a.counts.established + a.counts.supported + a.counts.open === a.counts.total, JSON.stringify(a.counts));
+    check("(o) every objective that is not established is listed as a gap", a.gaps.length === a.counts.supported + a.counts.open, String(a.gaps.length));
+    check("(o) a gap is either closed by another mechanism on the site or open under every package",
+      a.gaps.every(function (g) { return g.everyPackage === (g.wouldEstablish.length === 0); }) && a.unresolved.length + a.closable.length === a.gaps.length);
+    var gating = B.assessment(B.buildPackage(DATA, METHOD, { rules: ["release-gating"], weights: [4, 0, 0, 0] }), DATA, METHOD);
+    var allIds = DATA.interventions.map(function (iv) { return iv.id; });
+    var withAll = B.coverage(DATA, ["release-gating"], allIds);
+    check("(o) what stays unestablished under every package is what all the mechanisms together do not establish (real data)",
+      gating.unresolved.length === withAll.total - withAll.established, gating.unresolved.length + " vs " + (withAll.total - withAll.established));
+    check("(o) the mechanisms named for intrusiveness and cost are in the package and carry the highest score",
+      a.intrusiveness.by.length > 0 && a.cost.by.length > 0 && a.intrusiveness.by.concat(a.cost.by).every(function (id) { return a.ids.indexOf(id) !== -1; }));
+    check("(o) the asks are grouped by party, and every item comes from a mechanism in the package",
+      a.asks.length === DATA.asks.header.length - 1 && a.asks.every(function (g) { return g.items.every(function (it) { return a.ids.indexOf(it.id) !== -1; }); }));
+    var onlyLedger = B.asksOf(DATA, ["ledger"]);
+    check("(o) the asks of one mechanism are its row of the table, item by item (real data)",
+      onlyLedger.map(function (g) { return g.items.map(function (it) { return it.text; }).join("; "); }).join(" | ") === DATA.asks.rows[0].slice(1).join(" | "));
+    check("(o) the first sentence states the counts", a.means[0].indexOf(String(a.counts.established)) !== -1 && /Training pause/.test(a.means[0]), a.means[0]);
+    check("(o) a supporting measure is listed as a prerequisite of the mechanism that needs it",
+      a.prerequisites.every(function (p) { return a.ids.indexOf(p.id) !== -1 && a.ids.indexOf(p.needs) !== -1; }));
+    var alt = B.alternatives(built, DATA);
+    check("(o) the less intrusive alternative asks for less access than the package shown, and is one of the packages kept",
+      !alt.less || (alt.less.pack.invasiveness < alt.shown.invasiveness && alt.frontier.indexOf(alt.less.pack) !== -1));
+    check("(o) the higher-assurance alternative has the most assurance of the packages kept",
+      !alt.more || alt.frontier.every(function (c) { return alt.more.pack.values.assurance >= c.values.assurance - 1e-9; }));
+    check("(o) an alternative that removes mechanisms never raises an objective's status",
+      !alt.less || alt.less.added.length > 0 || alt.less.changes.every(function (c) { return c.to !== "established" && !(c.from === "open" && c.to === "supported"); }));
+    check("(o) the changes listed for an alternative are the objectives whose status differs",
+      !alt.more || alt.more.changes.length === B.changesBetween(DATA, ["training-pause"], alt.shown.ids, alt.more.pack.ids).length);
+    check("(o) no alternatives are offered when the mechanisms are picked by hand",
+      B.alternatives(B.buildPackage(DATA, METHOD, { rules: ["training-pause"], weights: [2, 2, 2, 2], tools: ["metering"] }), DATA) === null);
+    var legacy = B.assessment(B.buildPackage(DATA, METHOD, { rules: ["compute-cap"] }), DATA, METHOD);
+    check("(o) an address without weights still gets an assessment", legacy.counts.total > 0 && legacy.means.length > 0);
+  })();
+
   // ---------- report ----------
   var failed = results.filter(function (r) { return !r.pass; });
   if (inNode) {

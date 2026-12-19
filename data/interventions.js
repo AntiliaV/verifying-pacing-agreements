@@ -428,12 +428,12 @@ window.PACING_DATA = {
   },
   "strategy": {
     "paragraphs": [
-      "Verification must give participants reason to keep accepting restraint. Its design therefore turns on both the evidence a mechanism can produce and the incentives created by collecting and sharing that evidence. Parties in different positions may value the same arrangement differently: those ahead may favour rules that preserve their position, while those behind may favour rules that allow them to catch up. These interests shape willingness to accept verification and efforts to work around it.",
+      "Verification must give participants reason to keep accepting restraint. Its design therefore turns on both the evidence a mechanism can produce and the incentives created by collecting and sharing that evidence. Parties in different positions may value the same arrangement differently: [those ahead may favour rules that preserve their position, while those behind may favour rules that allow them to catch up](https://pacing.tech/#23-actors-and-their-incentives-around-pacing). These interests shape willingness to accept verification and efforts to work around it.",
       "A central difficulty is deciding how much access is enough. Evidence that reassures one party may expose information another considers commercially or strategically valuable. Access for outside assessors can also create opportunities for leaks and espionage. The question is consequently more specific than whether to demand greater transparency: what information is necessary to establish compliance, who needs to receive it, and how can unrelated sensitive information be protected? The answers affect both the strength of the checks and the willingness to participate.",
       "A second difficulty is distinguishing accurate declarations from complete ones. A party may provide convincing evidence about the facilities and activities it declares while leaving relevant activity undeclared. Scrutinising the declared activity more closely does not, by itself, resolve that uncertainty. A verification package must therefore be assessed against all the objectives needed to check the rule, including those concerning hidden capacity. Finding that capacity becomes harder as the computing power needed for a violation falls.",
       "Where a rule acts also matters. Physical inputs are comparatively easy to count and describe consistently across participants. Rules on those inputs can consequently be easier to coordinate, but they constrain beneficial activity as well as activity of concern. Evidence about capabilities becomes available later and is harder to standardise. Meanwhile, developers can redirect effort towards routes that a rule leaves available, weakening its effect even while complying with its terms.",
       "Finally, verification must fit the setting. Arrangements available under one state’s law do not automatically provide credible verification between states. Some mechanisms suited to strong treaty verification still require substantial development; access, authority to judge compliance and credible responses to violations also require political agreement. We therefore assess verification packages through their evidential contributions, their demands on the parties and the responses those demands encourage.",
-      "Sources: Douglas et al. (2026), [*Pacing the Frontier*](https://pacing.tech/); Harack et al. (2025), *Verification for International AI Governance*; Baker et al. (2025), *Verifying International Agreements on AI*; Koopmanschap and Barten (2026), *How to Catch a GPU*; Ansari (2026), *Hardware-Level Governance of AI Compute*; Hatz and Lundgren (2026), *The Politics of Verification in Frontier AI Governance*."
+      "Sources: Douglas et al. (2026), [*Pacing the Frontier*](https://pacing.tech/); Harack et al. (2025), [*Verification for International AI Governance*](https://www.oxfordmartin.ox.ac.uk/publications/verification-for-international-ai-governance); Baker et al. (2025), [*Verifying International Agreements on AI*](https://arxiv.org/abs/2507.15916); Koopmanschap and Barten (2026), [*How to Catch a GPU*](https://arxiv.org/abs/2607.22619); Ansari (2026), [*Hardware-Level Governance of AI Compute*](https://arxiv.org/abs/2604.04712); Hatz and Lundgren (2026), [*The Politics of Verification in Frontier AI Governance*](https://arxiv.org/abs/2612.24531)."
     ]
   },
   "requirements": {
@@ -489,6 +489,53 @@ window.PACING_DATA = {
         "Partly",
         "Inputs and infrastructure",
         "Ansari (2026) rates cloud providers' records as a strong fit for one state's regulation. Providers report under their own state's law, including on foreign customers; providers abroad report only if their state requires it."
+      ]
+    ]
+  },
+  "asks": {
+    "title": "What each mechanism asks of each party",
+    "header": [
+      "Mechanism",
+      "Governments",
+      "AI developers",
+      "Infrastructure providers",
+      "Parties to the agreement"
+    ],
+    "rows": [
+      [
+        "Chip production ledger",
+        "Set up a registry body that collects chip records and investigates gaps; Check the records against customs, tax and sales data",
+        "Report the chips they hold and the sites where they are",
+        "Record every chip made, sold, moved or destroyed, by serial number; Report those records to the registry body",
+        "Share commercially and strategically sensitive records; Agree how to respond to a gap in the register; Agree registration thresholds, and lower them as chips become more efficient"
+      ],
+      [
+        "Physical chip inspection",
+        "Set up an inspectorate of trained, security-vetted staff; Fund visits, whose cost grows with the number of sites",
+        "Give inspectors access to declared facilities; Let inspectors count chips, test chip identifiers and check seals",
+        "Give inspectors access to data centres and chip factories; Keep the purchase and registry records that samples are compared with",
+        "Agree rights of access, including to suspected hidden sites; Agree rules for warrants and disputes; Agree in advance the response to refused access; Set up a standing international body if monitoring is continuous or visits are at short notice"
+      ],
+      [
+        "Independent capability evaluation",
+        "Accredit evaluators and provide secure facilities for testing; Set thresholds and decision rules in advance, including for inconclusive results; Keep testing capacity up with the pace of frontier releases",
+        "Give an assessor controlled access to a model before it is released or trained further; Show that the model tested is the one in use",
+        "—",
+        "Recognise each other's evaluation results; Agree whether foreign evaluators may test a state's models"
+      ],
+      [
+        "Interconnect bandwidth cap",
+        "Audit network maps, cabling and procedures for loading models; Approve changes to network layout; Inspect sites at random, including the supply of networking hardware",
+        "Keep the cap in place at the sites that run their models; Keep each tightly linked group of chips within the agreed size",
+        "Install low-bandwidth links or physically separate clusters; Have changes to network layout approved",
+        "Agree the cap and the size of a tightly linked group of chips; Revise the cap as training methods change"
+      ],
+      [
+        "Cloud workload metering",
+        "Set common counting rules and thresholds; Receive providers' reports and audit their records and identity checks",
+        "Identify themselves to cloud providers; Label all the training runs of one model; Report use of their own hardware where on-site reporting is added",
+        "Verify who their customers are; Add up the computing power each project uses; Report, or halt new allocations, when a project nears a limit",
+        "Agree counting conventions; Set up an international body to reconcile reports across countries; Agree how one state can rely on the reports of another state's providers"
       ]
     ]
   },

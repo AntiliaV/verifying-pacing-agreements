@@ -780,3 +780,74 @@ button.term { text-decoration: underline dotted var(--link); text-decoration-thi
 .strategy p { max-width: var(--measure); }
 .strategy-sources { font-size: .76rem; color: var(--muted); }
 @media (max-width: 640px) { .weight-row { grid-template-columns: 1fr 1.5rem; } .weight-row label { grid-column: 1 / -1; } }
+
+/* ---------- Package page: the assessment in seven parts (19 Dec 2026) ---------- */
+.print-only { display: none; }
+.package-output h3 { font: 650 .92rem/1.5 var(--sans); letter-spacing: 0; margin: 1.4rem 0 .5rem; }
+.assess-card { padding: 1.4rem 1.5rem 1.2rem; border: 1px solid #b9ccbb; border-radius: 8px; background: var(--paper); scroll-margin-top: 6rem; }
+.assess-label { margin: 0 0 .35rem; font-size: .7rem; font-weight: 650; letter-spacing: .08em; text-transform: uppercase; color: #1e513c; }
+.assess-mechs { margin: 0 0 1.1rem; font-size: 1rem; font-weight: 600; line-height: 1.6; }
+.assess-mechs a { color: var(--ink); text-decoration: none; }
+.assess-mechs a:hover { color: var(--link); text-decoration: underline; }
+.assess-role { font-size: .75rem; font-weight: 400; color: var(--muted); }
+.assess-sep { color: var(--muted); }
+.assess-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem 2rem; margin: 0 0 1.2rem; padding: 1.1rem 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.assess-tile dt { margin-bottom: .25rem; font-size: .72rem; color: var(--muted); }
+.assess-tile dd { margin: 0; }
+.tile-value { display: block; font-size: 1rem; font-weight: 650; line-height: 1.4; }
+.tile-note { display: block; margin-top: .3rem; font-size: .74rem; line-height: 1.5; color: var(--muted); }
+.assess-card h3 { margin-top: 0; }
+.assess-card > p { margin: 0 0 .7rem; }
+details.worked.assess-change { margin-top: 1.1rem; }
+.cov-bar { display: flex; gap: 2px; width: 100%; max-width: 16rem; height: .5rem; margin: .35rem 0; }
+.cov-seg { display: block; height: 100%; border-radius: 2px; box-sizing: border-box; }
+.cov-seg-established { background: #2c5c4a; }
+.cov-seg-supported { background: #b9d0bd; }
+.cov-seg-open { background: var(--paper); border: 1px dashed #9aa89f; }
+.cov-legend { display: flex; margin: 0 0 .8rem; }
+details.cov-rule { margin: 1.2rem 0 0; padding-top: .9rem; border-top: 1px solid var(--line); }
+details.cov-rule > summary { display: grid; grid-template-columns: minmax(0, 1fr) minmax(6rem, 14rem) auto; align-items: center; gap: .4rem 1rem; cursor: pointer; list-style: none; }
+details.cov-rule > summary::-webkit-details-marker, details.obj > summary::-webkit-details-marker { display: none; }
+.cov-rule-name { font-size: .95rem; font-weight: 650; }
+.cov-rule-count { font-size: .74rem; color: var(--muted); white-space: nowrap; }
+.obj-list { list-style: none; margin: .7rem 0 0; padding: 0; }
+.obj-list > li { margin: 0; border-top: 1px solid var(--soft); }
+details.obj > summary { display: grid; grid-template-columns: 6.2rem minmax(0, 1fr) auto; align-items: baseline; gap: .3rem .8rem; padding: .6rem 0; cursor: pointer; list-style: none; }
+details.obj > summary:hover .obj-text { text-decoration: underline; }
+.obj-text { font-size: .88rem; line-height: 1.5; }
+.obj-flag { padding: .05rem .35rem; border: 1px solid var(--muted); border-radius: 3px; font-size: .64rem; color: var(--ink); white-space: nowrap; }
+.obj-body { padding: 0 0 .8rem 7rem; font-size: .8rem; }
+.obj-line { margin: 0 0 .35rem; }
+.obj-label { color: var(--muted); }
+.obj-body .cov-kind { margin: .4rem 0 0; }
+.asks-group { margin: 1rem 0 0; padding-top: .9rem; border-top: 1px solid var(--soft); }
+.asks-group h3 { margin-top: 0; }
+.asks-list { margin: 0; padding-left: 1.2rem; }
+.asks-list li { margin-bottom: .35rem; }
+.asks-from { font-size: .72rem; color: var(--muted); }
+.asks-from a { color: var(--muted); }
+.options-table th:first-child { width: 8rem; }
+.options-table td { vertical-align: top; }
+.options-table .cov-bar, .rules-reach .cov-bar { max-width: 10rem; }
+.sens-bar { display: flex; gap: 2px; height: .7rem; margin: .6rem 0 .8rem; }
+.sens-seg { display: block; border-radius: 2px; }
+.sens-seg.is-shown { background: #2c5c4a; }
+.sens-seg.sens-0 { background: #8fb09a; }
+.sens-seg.sens-1 { background: #cfdccf; }
+.sens-list { list-style: none; margin: 0 0 1rem; padding: 0; }
+.sens-list li { display: grid; grid-template-columns: .8rem minmax(0, 1fr) auto; align-items: baseline; gap: .6rem; padding: .3rem 0; font-size: .85rem; }
+.sens-key { width: .7rem; height: .7rem; border-radius: 50%; }
+.sens-share { font-weight: 600; font-variant-numeric: tabular-nums; }
+.change-list li { margin-bottom: .4rem; }
+.gap-open { display: block; margin-top: .2rem; font-size: .76rem; color: var(--muted); }
+@media (max-width: 760px) {
+  .assess-tiles { grid-template-columns: 1fr; }
+  details.cov-rule > summary, details.obj > summary { grid-template-columns: 1fr; }
+  .obj-body { padding-left: 0; }
+}
+@media print {
+  .print-only { display: block; font-size: 8pt; color: #333; }
+  .assess-change, .package-toolbar { display: none !important; }
+  .assess-card, details.obj, .asks-group { break-inside: avoid; }
+  .cov-seg, .sens-seg, .rank { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

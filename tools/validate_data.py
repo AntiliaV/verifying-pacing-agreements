@@ -91,7 +91,7 @@ STANCES = ["cooperate", "circumvent", "undermine"]
 TOOL_KEYWORDS = {"ledger": ["ledger"], "inspections": ["inspection"], "evaluations": ["evaluation"],
                  "bandwidth": ["interconnect", "bandwidth"], "metering": ["metering"]}
 # Top-level fields of data/interventions.js (anything else is left over from an older version).
-DATA_KEYS = ["siteTitle", "introduction", "summary", "proposals", "ranking", "rules", "builder", "strategy", "mechanisms", "requirements", "objectives", "interventions"]
+DATA_KEYS = ["siteTitle", "introduction", "summary", "proposals", "ranking", "rules", "builder", "strategy", "mechanisms", "requirements", "asks", "objectives", "interventions"]
 # Section titles in data/method.js.
 TITLE_KEYS = ["summary", "proposals", "tools", "builder", "appendix", "howWeScore", "glossary"]
 # The four routes to more capable AI (Agenda section 3.2), as the "routes" field of each tool names them,
@@ -124,6 +124,8 @@ LIFECYCLE = ["Inputs and infrastructure", "Capability development", "Use and dis
 OBJECTIVES_TITLE = "What must be established to verify each rule"
 # What each tool requires (section 6): the facts the explorer can set as conditions.
 REQUIREMENTS_TITLE = "What each mechanism requires"
+ASKS_TITLE = "What each mechanism asks of each party"
+ASKS_HEADER = ["Mechanism", "Governments", "AI developers", "Infrastructure providers", "Parties to the agreement"]
 REQUIREMENTS_HEADER = ["Mechanism", "Available", "Works under one state's law alone", "Needs the cooperation of the state being verified", "Acts on", "Basis"]
 REQUIREMENT_VALUES = [["Now", "In 1–3 years", "In 3+ years"], ["Yes", "Partly", "No"], ["Yes", "Partly", "No"]]
 OBJECTIVES_HEADER = ["Objective", "Kind", "Established by", "Supported by", "What stays open"]
@@ -338,6 +340,8 @@ def parse_website(path):
             web["tool_descriptions"] = paras
         elif h2.startswith("3.") and h3 == REQUIREMENTS_TITLE:
             web["requirements"] = {"intro": paras, "table": [b[1] for b in blocks if b[0] == "table"][0]}
+        elif h2.startswith("3.") and h3 == ASKS_TITLE:
+            web["asks"] = [b[1] for b in blocks if b[0] == "table"][0]
         elif h2.startswith("3.") and h3 == OBJECTIVES_TITLE:
             web["objectives"] = parse_objectives(blocks)
         elif h3 == BUILDER_TEXT_TITLE:
@@ -917,6 +921,17 @@ def check_site_text(data, method, glossary, web):
         eq("requirements: paragraphs", rq.get("intro"), wq["intro"])
         eq("requirements: table header", rq.get("header"), wq["table"][0])
         eq("requirements: table rows", rq.get("rows"), wq["table"][1:])
+    ak, wa = data.get("asks", {}), web.get("asks")
+    if not wa:
+        error("Website text.md: section 3 has no '%s' subsection" % ASKS_TITLE)
+    else:
+        eq("asks: title", ak.get("title"), ASKS_TITLE)
+        eq("asks: table header", ak.get("header"), wa[0])
+        eq("asks: table rows", ak.get("rows"), wa[1:])
+        if ak.get("header") != ASKS_HEADER:
+            error("data.asks.header should be %r" % ASKS_HEADER)
+        if [r[0] for r in ak.get("rows", []) if r] != [iv.get("name") for iv in data.get("interventions", [])]:
+            error("data.asks.rows should have one row per mechanism, in the order of the mechanisms")
     ob, wo = data.get("objectives", {}), web.get("objectives")
     if not wo:
         error("Website text.md: section 6 has no '%s' subsection" % OBJECTIVES_TITLE)

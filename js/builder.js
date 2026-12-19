@@ -610,6 +610,199 @@
     };
   }
 
+  // ---------- the assessment shown on the package page ----------
+
+  // What each kind of objective is about, in words that complete "establishes ..." and
+  // "does not establish ...". The wording follows the sentence that introduces the objectives.
+  var KIND_PHRASES = {
+    "Inventory": "what falls under the rule",
+    "Declared activity": "whether what is declared is accurate",
+    "Compliance": "whether what is declared meets the rule",
+    "Completeness at declared sites": "whether anything is left undeclared at known sites",
+    "Completeness elsewhere": "whether anything is left undeclared elsewhere"
+  };
+  function kindPhrase(kind) { return KIND_PHRASES[kind] || kind.charAt(0).toLowerCase() + kind.slice(1); }
+  function upperFirst(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+  function lowerFirst(s) { return s.charAt(0).toLowerCase() + s.slice(1); }
+  function plural(n, word) { return n + " " + word + (n === 1 ? "" : "s"); }
+  function feasibilityWord(v) { return v >= 1 ? "High" : v >= 0.5 ? "Medium" : "Low"; }
+
+  // The objectives a set of mechanisms does not establish. For each: whether another mechanism
+  // on the site would establish it, or none does ("everyPackage": it stays unestablished
+  // whatever package is formed from the mechanisms on the site).
+  function gapsOf(cov) {
+    var gaps = [];
+    cov.rules.forEach(function (r) {
+      r.objectives.forEach(function (o) {
+        if (o.status === "established") { return; }
+        gaps.push({ ruleId: r.id, rule: r.name, text: o.text, kind: o.kind, status: o.status, open: o.open,
+          wouldEstablish: o.couldEstablish.map(function (t) { return t.id; }),
+          wouldSupport: o.couldSupport.map(function (t) { return t.id; }),
+          everyPackage: o.couldEstablish.length === 0 });
+      });
+    });
+    return gaps;
+  }
+
+  // What the mechanisms ask of each party, from the table of that name: one group per party,
+  // each item with the mechanism it comes from.
+  function asksOf(data, ids) {
+    var table = data.asks || { header: [], rows: [] };
+    var map = byId(data.interventions);
+    return table.header.slice(1).map(function (label, i) {
+      var items = [];
+      ids.forEach(function (id) {
+        var row = table.rows.filter(function (r) { return r[0] === map[id].name; })[0];
+        var cell = row ? row[i + 1] : "";
+        if (!cell || cell === "\u2014") { return; }
+        cell.split("; ").forEach(function (text) { items.push({ text: text, id: id }); });
+      });
+      return { actor: label, items: items };
+    });
+  }
+
+  // Everything the package page says about one package, computed from the objectives tables,
+  // the scores and the tables of what each mechanism requires and asks. Nothing here is
+  // written for a particular package, so a new rule or mechanism changes it without editing.
+  function assessment(result, data, method) {
+    var map = byId(data.interventions);
+    var ids = result.layers.map(function (l) { return l.id; });
+    var ruleIds = result.scope.ruleIds;
+    var setting = result.choices.setting === "national" ? "national" : "states";
+    var m = measure(data, ruleIds, ids, setting);
+    var cov = result.coverage;
+    var open = m.total - m.established - m.supported;
+    var inv = criterionById(method, "invasiveness"), bur = criterionById(method, "burden");
+    function withScore(key, score) { return ids.filter(function (id) { return map[id].scores[key].score === score; }); }
+
+    var limits = [], notNow = [], needs = [], needsPartly = [];
+    ids.forEach(function (id) {
+      var req = requirementsOf(data, map[id]);
+      if (readinessValue(req.available) < 1) { limits.push({ id: id, why: "available " + lowerFirst(req.available) }); notNow.push(id); }
+      else if (settingFit(req, setting) < 1) { limits.push({ id: id, why: "works only partly under one state's law" }); }
+      if (req.cooperation === "Yes") { needs.push(id); } else if (req.cooperation === "Partly") { needsPartly.push(id); }
+    });
+
+    var kindsEstablished = [], counts = { open: {}, supported: {} }, order = [];
+    var conditions = [];
+    cov.rules.forEach(function (r) {
+      r.objectives.forEach(function (o) {
+        if (order.indexOf(o.kind) === -1) { order.push(o.kind); }
+        if (o.status === "established") {
+          if (kindsEstablished.indexOf(o.kind) === -1) { kindsEstablished.push(o.kind); }
+          o.establishedBy.forEach(function (t) { if (t.note) { conditions.push({ rule: r.name, text: o.text, id: t.id, note: t.note }); } });
+        } else {
+          counts[o.status][o.kind] = (counts[o.status][o.kind] || 0) + 1;
+        }
+      });
+    });
+    var kindsNot = order.filter(function (k) { return (counts.open[k] || counts.supported[k]) && kindsEstablished.indexOf(k) === -1; });
+
+    var gaps = gapsOf(cov);
+    // The principal unresolved issue: what no mechanism on the site establishes; failing that,
+    // the kind of objective this package most often leaves unestablished.
+    var principal = null;
+    var never = gaps.filter(function (g) { return g.everyPackage; });
+    if (never.length) {
+      var neverKinds = order.filter(function (k) { return never.some(function (g) { return g.kind === k; }); });
+      principal = { kinds: neverKinds, count: never.length, everyPackage: true,
+        text: upperFirst(joinList(neverKinds.map(kindPhrase))) + ": no mechanism on this site establishes " + (never.length === 1 ? "this objective" : "these " + never.length + " objectives") + "." };
+    } else if (gaps.length) {
+      var worst = null;
+      order.forEach(function (k) {
+        var n = (counts.open[k] || 0) + (counts.supported[k] || 0);
+        if (n && (!worst || n > worst.count)) { worst = { kind: k, count: n }; }
+      });
+      principal = { kinds: [worst.kind], count: worst.count, everyPackage: false,
+        text: upperFirst(kindPhrase(worst.kind)) + ": " + plural(worst.count, "objective") + " not established by this package." };
+    }
+    var prerequisites = [];
+    ids.forEach(function (id) {
+      (map[id].dependsOn || []).forEach(function (dep) {
+        prerequisites.push({ id: id, needs: dep, why: (map[id].dependsOnWhy || {})[dep] || "" });
+      });
+    });
+    var allIds = data.interventions.map(function (iv) { return iv.id; });
+    var otherRules = ((data.rules && data.rules.items) || []).map(function (r) {
+      var c = coverage(data, [r.id], allIds);
+      return { id: r.id, name: r.name, established: c.established, total: c.total, chosen: result.scope.filter && ruleIds.indexOf(r.id) !== -1 };
+    }).sort(function (a, b) { return (b.total ? b.established / b.total : 0) - (a.total ? a.established / a.total : 0); });
+
+    // The sentences of "What this means for the agreement".
+    var names = cov.rules.map(function (r) { return r.name; });
+    var lead = !result.scope.filter ? "For every rule on the site"
+      : "For the " + (names.length === 1 ? "rule" : "rules") + " chosen (" + names.join(", ") + ")";
+    var parts = [m.established === m.total ? "establishes all " + plural(m.total, "objective") : "establishes " + m.established + " of the " + plural(m.total, "objective")];
+    if (m.supported) { parts.push("adds evidence on " + m.supported); }
+    if (open) { parts.push("leaves " + open + " open"); }
+    var means = [lead + ", this package " + joinList(parts) + "."];
+    if (kindsEstablished.length) { means.push("It establishes " + joinList(kindsEstablished.map(kindPhrase)) + "."); }
+    if (kindsNot.length) { means.push("It does not establish " + joinList(kindsNot.map(kindPhrase)).replace(/ and (?!.* and )/, " or ") + "."); }
+    var requirement;
+    if (setting === "national") {
+      requirement = joinList(withScore("burden", m.burden).map(function (id) { return map[id].name; })) + " " +
+        (withScore("burden", m.burden).length === 1 ? "places" : "place") + " the heaviest burden on government (" + lowerFirst(wordFor(bur, m.burden, method)) + ").";
+    } else if (needs.length) {
+      requirement = joinList(needs.map(function (id) { return map[id].name; })) + (needs.length === 1 ? " needs" : " need") + " the cooperation of the state being verified.";
+    } else if (needsPartly.length) {
+      requirement = joinList(needsPartly.map(function (id) { return map[id].name; })) + (needsPartly.length === 1 ? " needs" : " need") + " the cooperation of the state being verified in part.";
+    } else {
+      requirement = "No mechanism in this package needs the cooperation of the state being verified.";
+    }
+
+    return {
+      ids: ids, setting: setting,
+      counts: { established: m.established, supported: m.supported, open: open, total: m.total },
+      intrusiveness: { score: m.invasiveness, word: wordFor(inv, m.invasiveness, method), by: withScore("invasiveness", m.invasiveness) },
+      cost: { score: m.burden, word: wordFor(bur, m.burden, method), by: withScore("burden", m.burden) },
+      feasibility: { value: m.feasibility, word: feasibilityWord(m.feasibility), limits: limits },
+      principal: principal,
+      means: means, requirement: requirement,
+      gaps: gaps,
+      unresolved: gaps.filter(function (g) { return g.everyPackage; }),
+      closable: gaps.filter(function (g) { return !g.everyPackage; }),
+      prerequisites: prerequisites, conditions: conditions,
+      notNow: notNow, needsCooperation: needs, needsCooperationPartly: needsPartly,
+      otherRules: otherRules,
+      asks: asksOf(data, ids)
+    };
+  }
+
+  // The objectives whose status differs between two sets of mechanisms.
+  function changesBetween(data, ruleIds, fromIds, toIds) {
+    var a = coverage(data, ruleIds, fromIds), b = coverage(data, ruleIds, toIds), out = [];
+    a.rules.forEach(function (r, ri) {
+      r.objectives.forEach(function (o, oi) {
+        var after = b.rules[ri].objectives[oi].status;
+        if (after !== o.status) { out.push({ rule: r.name, text: o.text, from: o.status, to: after }); }
+      });
+    });
+    return out;
+  }
+
+  // Two alternatives to the package shown, taken from the packages that no other package beats:
+  // the less intrusive one that keeps the most assurance, and the one with the most assurance.
+  // Each comes with the mechanisms it drops or adds and the objectives that change status.
+  function alternatives(result, data) {
+    var op = result.optimised;
+    if (!op || !op.winner) { return null; }
+    var shown = op.winner, eps = 1e-9, ruleIds = result.scope.ruleIds;
+    var less = op.frontier.filter(function (c) { return c.invasiveness < shown.invasiveness; })
+      .sort(function (x, y) { return y.values.assurance - x.values.assurance || x.invasiveness - y.invasiveness || x.ids.length - y.ids.length; })[0] || null;
+    var more = op.frontier.filter(function (c) { return c.values.assurance > shown.values.assurance + eps; })
+      .sort(function (x, y) { return y.values.assurance - x.values.assurance || x.invasiveness - y.invasiveness || x.burden - y.burden || x.ids.length - y.ids.length; })[0] || null;
+    function describe(c) {
+      if (!c) { return null; }
+      return { pack: c,
+        removed: shown.ids.filter(function (id) { return c.ids.indexOf(id) === -1; }),
+        added: c.ids.filter(function (id) { return shown.ids.indexOf(id) === -1; }),
+        changes: changesBetween(data, ruleIds, shown.ids, c.ids) };
+    }
+    var most = op.frontier.slice().sort(function (x, y) { return y.share - x.share; })[0];
+    return { shown: shown, less: describe(less), more: describe(more), frontier: op.frontier,
+      mostShare: most, shownHasMostShare: most.share <= shown.share + eps };
+  }
+
   // ---------- the one-line chain ("Supporting measure: chip ledger -> ...") ----------
 
   function layerLabel(layer, map) {
@@ -1000,6 +1193,12 @@
     proposalList: proposalList,
     scopeOf: scopeOf,
     coverage: coverage,
+    assessment: assessment,
+    alternatives: alternatives,
+    asksOf: asksOf,
+    kindPhrase: kindPhrase,
+    gapsOf: gapsOf,
+    changesBetween: changesBetween,
     asText: asText,
     computeWeights: computeWeights,
     orientScore: orientScore,
