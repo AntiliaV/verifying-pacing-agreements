@@ -152,22 +152,30 @@
     return entry ? entry.rows : [];
   }
 
-  // The proposals, read from the rules table (third column), in the order of the
-  // ranking table's columns. Each has an id made from its name, and the ids of its rules.
+  // The proposals, read from the rules table: its third column gives a proposal's main limits,
+  // and the second table (rules.also) the pacing rules it also contains. In the order of the
+  // ranking table's columns. Each has an id made from its name, the ids of all its pacing
+  // rules (in the order of the rules table) and, in "main", those that are its main limits.
   function slug(name) { return name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""); }
   function proposalList(data) {
     var rules = data.rules || { rows: [], items: [] };
-    var byName = {};
+    var also = (rules.also && rules.also.rows) || [];
+    var byName = {}, mainByName = {};
     var order = ((data.ranking && data.ranking.header) || []).slice(1);
-    rules.rows.forEach(function (row, i) {
-      if (!rules.items[i] || row[2] === "\u2014") { return; }
-      row[2].split("; ").forEach(function (name) {
-        if (!byName[name]) { byName[name] = []; if (order.indexOf(name) === -1) { order.push(name); } }
-        byName[name].push(rules.items[i].id);
+    function add(cell, id, isMain) {
+      if (!cell || cell === "\u2014") { return; }
+      cell.split("; ").forEach(function (name) {
+        if (!byName[name]) { byName[name] = []; mainByName[name] = []; if (order.indexOf(name) === -1) { order.push(name); } }
+        if (byName[name].indexOf(id) === -1) { byName[name].push(id); }
+        if (isMain) { mainByName[name].push(id); }
       });
+    }
+    rules.items.forEach(function (item, i) {
+      if (rules.rows[i]) { add(rules.rows[i][2], item.id, true); }
+      if (also[i]) { add(also[i][1], item.id, false); }
     });
     return order.filter(function (name) { return byName[name]; }).map(function (name) {
-      return { id: slug(name), name: name, rules: byName[name] };
+      return { id: slug(name), name: name, rules: byName[name], main: mainByName[name] };
     });
   }
   function proposalById(data, id) {
@@ -869,7 +877,11 @@
       if (verifies.length) { parts.push(joinList(verifies) + (verifies.length === 1 ? " establishes at least one objective" : " each establish at least one objective")); }
       if (helps.length) { parts.push(joinList(helps) + (helps.length === 1 ? " only adds" : " only add") + " supporting evidence"); }
       var ruleNames = joinList(scope.ruleIds.map(function (rid) { return lower(ruleById(data, rid).name); }));
-      var lead = scope.proposal ? "For the proposal to verify (" + scope.proposal.name + "), which imposes " + ruleNames + ", "
+      var names = function (list) { return joinList(list.map(function (rid) { return lower(ruleById(data, rid).name); })); };
+      var mainIds = scope.proposal ? scope.proposal.main : [];
+      var alsoIds = scope.proposal ? scope.proposal.rules.filter(function (rid) { return mainIds.indexOf(rid) === -1; }) : [];
+      var lead = scope.proposal ? "For the proposal to verify (" + scope.proposal.name + "), which " +
+          (mainIds.length ? "imposes " + names(mainIds) + (alsoIds.length ? " and also contains " + names(alsoIds) : "") : "contains " + names(alsoIds)) + ", "
         : rule ? "For the rule to verify (" + lower(rule.name) + "), "
         : "For the rules to verify (" + ruleNames + "), ";
       out.rule = lead + (parts.length ? parts.join("; ") + "." : "no mechanism here bears on it.") +

@@ -378,28 +378,28 @@ window.PACING_DATA = {
     "header": [
       "Rule",
       "What it means",
-      "Proposals that impose it"
+      "Proposals that impose it as a main limit"
     ],
     "rows": [
       [
         "Compute cap",
         "A limit, as an amount or a share, on the computing power that a training run, an actor or AI research may use. Training below the limit continues, so verification must measure how much is used.",
-        "MIRI agreement; We Must Pace the Frontier"
+        "MIRI agreement; AI 2040: Plan A; Building the Pause Button; Hardwired Pause"
       ],
       [
         "Training pause",
         "No frontier training at all by those covered, for a set period or until conditions are met. Chips are switched off, sealed or kept to running existing models, so verification must show that they are not training.",
-        "AI 2040: Plan A; Building the Pause Button; Hardwired Pause"
+        "AI 2040: Plan A; Hardwired Pause"
       ],
       [
         "Approved training",
         "Training above a threshold needs prior approval and may be subject to conditions, such as inspectors present or limits on techniques.",
-        "MIRI agreement"
+        "MIRI agreement; AI 2040: Plan A; We Must Pace the Frontier"
       ],
       [
         "Release gating",
         "A new model may not be released, or used, until it has passed agreed tests or a waiting period.",
-        "AI 2040: Plan A; Hardwired Pause; We Must Pace the Frontier"
+        "Hardwired Pause; We Must Pace the Frontier"
       ],
       [
         "Limits on AI improving AI",
@@ -409,7 +409,7 @@ window.PACING_DATA = {
       [
         "Chip production cap",
         "A limit on how many chips able to train frontier models may be made, as a yearly amount, a rate of growth or a halt. Verification must count what the factories make.",
-        "—"
+        "Building the Pause Button; Hardwired Pause"
       ],
       [
         "Price-based measures",
@@ -417,6 +417,42 @@ window.PACING_DATA = {
         "—"
       ]
     ],
+    "also": {
+      "header": [
+        "Rule",
+        "Proposals that also contain it"
+      ],
+      "rows": [
+        [
+          "Compute cap",
+          "—"
+        ],
+        [
+          "Training pause",
+          "We Must Pace the Frontier"
+        ],
+        [
+          "Approved training",
+          "—"
+        ],
+        [
+          "Release gating",
+          "AI 2040: Plan A; Building the Pause Button"
+        ],
+        [
+          "Limits on AI improving AI",
+          "AI 2040: Plan A"
+        ],
+        [
+          "Chip production cap",
+          "MIRI agreement; AI 2040: Plan A"
+        ],
+        [
+          "Price-based measures",
+          "—"
+        ]
+      ]
+    },
     "closing": [
       "Two rows stand out. Release gating rests on a single mechanism, so that mechanism's failure scenarios are the rule's. Limits on AI improving AI have no mechanism here that establishes any part of them: the proposals that impose them rely on evaluators' access inside companies."
     ]

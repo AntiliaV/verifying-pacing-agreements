@@ -536,7 +536,7 @@
             h("span", null, p.name),
             h("span", { class: "disclosure-icon", "aria-hidden": "true" })
           ]),
-          h("div", { class: "proposal-body" }, richBlocks(p.blocks, newCtx(pageCtx)))
+          h("div", { class: "proposal-body" }, [].concat(richBlocks(p.blocks, newCtx(pageCtx)), proposalRulesLine(p.name) || []))
         ]));
       })));
     }
@@ -578,6 +578,18 @@
       ]),
       h("div", { id: "what-each-says", class: "subsection summary-block" }, [h("h3", null, L.whatEachSays), h("div", null, DATA.ranking.summary.intro.split("\n\n").map(function (p) { return para(p, pageCtx); })), saysBox])
     ]);
+  }
+
+  // Under a proposal's description: every pacing rule it contains, its main limits first.
+  function proposalRulesLine(name) {
+    var pr = B.proposalList(DATA).filter(function (x) { return x.name === name; })[0];
+    if (!pr) { return null; }
+    function names(list) { return list.map(function (id) { return DATA.rules.items.filter(function (r) { return r.id === id; })[0].name; }).join("; "); }
+    var also = pr.rules.filter(function (id) { return pr.main.indexOf(id) === -1; });
+    var parts = [h("strong", null, "Pacing rules.")];
+    if (pr.main.length) { parts.push(" Main limits: " + names(pr.main) + "."); }
+    if (also.length) { parts.push(" Also contains: " + names(also) + "."); }
+    return h("p", { class: "proposal-rules" }, parts);
   }
 
   // A table cell whose items are separated by "; " becomes a bulleted list.

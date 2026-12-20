@@ -927,3 +927,6 @@ button.split-name::before { content: "\25B8"; color: var(--link); font-size: .85
 @media print { .split-tools { display: none; } .split-list > li { break-inside: avoid; } }
 @media print { .split-example { break-inside: avoid; } }
 
+
+/* Under a proposal's description: the pacing rules it contains, main limits first. */
+.proposal-body > p.proposal-rules { margin-top: 1rem; padding-top: .8rem; border-top: 1px solid var(--soft); font-size: .86rem; }

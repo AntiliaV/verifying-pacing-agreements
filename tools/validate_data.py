@@ -99,7 +99,10 @@ TITLE_KEYS = ["summary", "proposals", "tools", "builder", "appendix", "howWeScor
 ROUTES = ["compute", "algorithms", "postTraining", "elicitation"]
 ROUTE_VALUES = ["yes", "partly", "no"]
 # The rules table (section 5): rule, what it means, tools to directly verify, complementary tools.
-RULES_HEADER = ["Rule", "What it means", "Proposals that impose it"]
+RULES_HEADER = ["Rule", "What it means", "Proposals that impose it as a main limit"]
+# The second table: the pacing rules a proposal contains without being built around them.
+RULES_ALSO_TITLE = "Pacing rules a proposal also contains"
+RULES_ALSO_HEADER = ["Rule", "Proposals that also contain it"]
 # The proposals table (section 4): each cell item is "rule → verification named" or "rule → ?"
 # (nothing named), and an item ending in ":" is a group label ("Part 1:").
 SAYS_HEADER = ["Proposal", "Rules it would impose → verification it names"]
@@ -331,6 +334,8 @@ def parse_website(path):
             web.setdefault("ranking", {}).update({"summary_intro": "\n\n".join(paras) if paras else None, "summary": [b[1] for b in blocks if b[0] == "table"][0]})
         elif h3 == RULES_TITLE:
             web["rules"] = {"intro": paras[0], "table": [b[1] for b in blocks if b[0] == "table"][0], "closing": paras[1]}
+        elif h3 == RULES_ALSO_TITLE:
+            web["rules_also"] = [b[1] for b in blocks if b[0] == "table"][0]
         elif h3 == RELIES_TITLE:
             web.setdefault("ranking", {}).update({"intro": "\n\n".join(paras[:-1]) if len(paras) > 1 else None, "table": [b[1] for b in blocks if b[0] == "table"][0], "legend": paras[-1]})
         elif h3 == STRATEGY_TITLE:
@@ -889,6 +894,17 @@ def check_site_text(data, method, glossary, web):
     eq("rules: table header", ru.get("header"), wr["table"][0])
     eq("rules: table rows", ru.get("rows"), wr["table"][1:])
     eq("rules: closing paragraph", ru.get("closing"), [wr["closing"]])
+    wa = web.get("rules_also")
+    if wa is None:
+        error("Website text.md: no '%s' subsection" % RULES_ALSO_TITLE)
+    else:
+        al = ru.get("also") or {}
+        eq("rules: header of the second table", al.get("header"), wa[0])
+        eq("rules: rows of the second table", al.get("rows"), wa[1:])
+        if wa[0] != RULES_ALSO_HEADER:
+            error("Website text.md: the header of '%s' must be %s" % (RULES_ALSO_TITLE, RULES_ALSO_HEADER))
+        if [r[0] for r in wa[1:]] != [r[0] for r in wr["table"][1:]]:
+            error("'%s' must list the rules in the order of the rules table" % RULES_ALSO_TITLE)
 
     me = data.get("mechanisms", {})
     eq("mechanisms: section opening", me.get("opening"), web.get("mechanisms_opening"))
