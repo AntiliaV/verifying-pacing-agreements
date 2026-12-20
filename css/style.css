@@ -866,7 +866,6 @@ body[data-page="tool"] .tool-appendix { margin-top: 3rem; scroll-margin-top: 6re
 body[data-page="tool"] .tool-appendix > .sources { margin-top: .8rem; }
 
 /* ---------- Package page, third pass (19 Dec 2026): each pacing rule is a white box that opens ---------- */
-.package-output > h2#intro-terms { margin-top: 0; padding-top: 0; border-top: 0; }
 .package-output .status-key { margin-bottom: 1.6rem; }
 details.cov-rule { margin: .8rem 0 0; padding: 0; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); }
 details.cov-rule > summary { grid-template-columns: auto minmax(0, 1fr) minmax(6rem, 14rem) auto; padding: 1rem 1.2rem; }
@@ -885,3 +884,17 @@ details.cov-rule .obj-list > li:first-child { border-top: 0; }
 .package-output h3 { font-size: 1.12rem; line-height: 1.4; }
 .assess-card h3 { font-size: 1.12rem; }
 @media print { .package-output > h2 { font-size: 20pt; } }
+
+/* ---------- Package page: each pacing rule beside the verification objectives it splits into ---------- */
+.split-rule { display: grid; grid-template-columns: minmax(8rem, 11rem) 1.6rem minmax(0, 1fr); align-items: center; margin: 0 0 1.4rem; }
+.split-name { padding: .9rem .8rem; border: 1px solid #b9ccbb; border-radius: 6px; background: var(--paper); font-size: .95rem; font-weight: 650; line-height: 1.35; text-align: center; }
+.split-link { border-top: 1px solid #9aa89f; }
+.split-list { list-style: none; margin: 0; padding: .1rem 0 .1rem .9rem; border-left: 1px solid #9aa89f; }
+.split-list li { margin: .35rem 0; padding: .5rem .8rem; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); font-size: .86rem; line-height: 1.45; }
+@media (max-width: 760px) {
+  .split-rule { grid-template-columns: 1fr; }
+  .split-link { display: none; }
+  .split-list { margin: .5rem 0 0 1rem; }
+}
+@media print { .split-rule { break-inside: avoid; } }
+

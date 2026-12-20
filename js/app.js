@@ -1154,7 +1154,7 @@
     supporting: "supporting measure",
     means: "What this means for the agreement",
     principal: "Principal unresolved issue", requirement: "Key implementation requirement",
-    canCannot: "What can and cannot be verified", introTerms: "Introduction and key terms",
+    canCannot: "What can and cannot be verified", introTerms: "Introduction and key terms", split: "Rules split into verification objectives",
     introLine: "This page assesses a **verification package** for the **pacing rules** chosen in the builder. Typically, to verify a pacing rule, multiple elements must be verified at once; each of these elements is called a **verification objective**. The package either **directly establishes** an objective, supports it or leaves it open:",
     noneOnSite: "No verification mechanism on this site establishes it",
     implementation: "What implementation requires", byMechanism: "Mechanism by mechanism",
@@ -1212,6 +1212,20 @@
     return [h("h2", { id: "intro-terms" }, P.introTerms),
       h("p", null, rich(P.introLine, null)),
       h("ul", { class: "status-key" }, ["established", "supported", "open"].map(function (s) { return h("li", null, [statusBadge(s), h("span", null, statusNote[s])]); }))];
+  }
+
+  // Each pacing rule drawn beside the verification objectives it splits into: the rule on the
+  // left, its objectives on the right. No status here; the next section gives it.
+  function splitBlock(result) {
+    var nodes = [h("h2", { id: "split" }, P.split)];
+    result.coverage.rules.forEach(function (r) {
+      nodes.push(h("div", { class: "split-rule" }, [
+        h("div", { class: "split-name" }, r.name),
+        h("div", { class: "split-link", "aria-hidden": "true" }),
+        h("ul", { class: "split-list" }, r.objectives.map(function (o) { return h("li", null, o.text); }))
+      ]));
+    });
+    return nodes;
   }
 
   // Part 1: what the package is, its four measures, and what they mean for the agreement.
@@ -1379,8 +1393,9 @@
     function add(nodes) { [].concat(nodes).forEach(function (n) { if (n) { box.appendChild(n); } }); }
 
     add(h("p", { class: "print-only" }, "Verifying agreements to pace AI. " + location.href));
-    add(introAndTerms());
     add(assessmentCard(result, a));
+    add(introAndTerms());
+    add(splitBlock(result));
     add(coverageBlock(result, ctx));
     add(asksBlock(result, a));
     if (alt) { add(alternativesBlock(result, alt)); }
@@ -1601,8 +1616,9 @@
     view.appendChild(status);
     view.appendChild(output);
     var sections = [
-      { id: "intro-terms", label: P.introTerms },
       { id: "assessment", label: "Assessment" },
+      { id: "intro-terms", label: P.introTerms },
+      { id: "split", label: P.split },
       { id: "establishes", label: P.canCannot },
       { id: "what-it-asks", label: P.implementation },
       { id: "alternatives", label: P.alternatives },
