@@ -1146,7 +1146,7 @@
     if (a.principal) { lines.push("Principal unresolved issue: " + a.principal.text); }
     lines.push("Key implementation requirement: " + a.requirement);
     lines.push("");
-    lines.push("What can and cannot be verified:");
+    lines.push("Pacing rules split into verification objectives: what can and cannot be verified?");
     result.coverage.rules.forEach(function (r) {
       lines.push(r.name + ": " + r.established + " of " + r.total + " established");
       r.objectives.forEach(function (o) {

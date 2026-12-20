@@ -751,8 +751,13 @@ details.cov-rule .worked-body { padding: .6rem .6rem .1rem; }
 .toc ol.toc-sub { border-left: 0; margin: 0 0 .4rem 1.75rem; }
 .toc a.toc-sub-link { padding: .3rem .8rem .3rem .6rem; font-size: .7rem; }
 @media (max-width: 760px) { .filters { grid-template-columns: 1fr; } .pick-tags { margin-left: 0; width: 100%; } }
-/* Defined terms: a dotted underline that can be seen. */
-button.term { text-decoration: underline dotted var(--link); text-decoration-thickness: 2px; }
+/* Defined terms: a dotted line under the word, drawn as a border so that it does not depend on
+   how a browser reads text-decoration. */
+button.term { text-decoration: none; border-bottom: 2px dotted var(--link); border-radius: 0; }
+/* In the package's card the defined term is also highlighted: its definition comes later on the page. */
+.assess-card button.term { padding: 0 .25em; background: #dbe9d5; border-radius: 3px 3px 0 0; }
+.assess-card button.term:hover, .assess-card button.term[aria-expanded="true"] { background: #c4dbbf; }
+@media print { button.term, .assess-card button.term { padding: 0; border-bottom: 0; background: none; } }
 
 /* Filters as menus; the rule-to-mechanism table inside a proposal's own entry. */
 .filter-select { min-width: 0; }
@@ -886,15 +891,32 @@ details.cov-rule .obj-list > li:first-child { border-top: 0; }
 @media print { .package-output > h2 { font-size: 20pt; } }
 
 /* ---------- Package page: each pacing rule beside the verification objectives it splits into ---------- */
-.split-rule { display: grid; grid-template-columns: minmax(8rem, 11rem) 1.6rem minmax(0, 1fr); align-items: center; margin: 0 0 1.4rem; }
-.split-name { padding: .9rem .8rem; border: 1px solid #b9ccbb; border-radius: 6px; background: var(--paper); font-size: .95rem; font-weight: 650; line-height: 1.35; text-align: center; }
+.split-head, .split-rule { display: grid; grid-template-columns: minmax(8rem, 11rem) 1.6rem minmax(0, 1fr); }
+.split-head { align-items: end; margin: 0 0 .7rem; }
+.split-col { font-size: .8rem; color: var(--muted); }
+.split-col-objectives { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .3rem 1rem; padding-left: .9rem; }
+.split-tools { display: inline-flex; gap: 1rem; }
+.split-tools button { padding: 0; border: 0; background: none; font: inherit; font-size: .76rem; color: var(--link); text-decoration: underline; cursor: pointer; }
+.split-rule { align-items: center; margin: 0 0 1.4rem; }
+button.split-name { display: flex; align-items: center; justify-content: center; gap: .5rem; width: 100%; padding: .9rem .8rem; border: 1px solid #b9ccbb; border-radius: 6px; background: var(--paper); font: inherit; font-size: .95rem; font-weight: 650; line-height: 1.35; color: var(--ink); text-align: center; cursor: pointer; }
+button.split-name:hover { background: #eff4ec; }
+button.split-name::before { content: "\25B8"; color: var(--link); font-size: .85rem; line-height: 1; }
+.split-rule.is-open > button.split-name::before { content: "\25BE"; }
 .split-link { border-top: 1px solid #9aa89f; }
-.split-list { list-style: none; margin: 0; padding: .1rem 0 .1rem .9rem; border-left: 1px solid #9aa89f; }
-.split-list li { margin: .35rem 0; padding: .5rem .8rem; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); font-size: .86rem; line-height: 1.45; }
+.split-list { list-style: none; margin: 0 0 .5rem; padding: .1rem 0 .1rem .9rem; border-left: 1px solid #9aa89f; }
+.split-list > li { margin: .35rem 0; padding: .5rem .8rem; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); }
+.split-list details.obj > summary { grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding: 0; }
+.split-list .rank { min-width: 6.4rem; text-align: center; }
+.split-list .obj-body { padding: .6rem 0 .1rem; }
+.split-foot { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem .9rem; margin: 0; padding-left: .9rem; }
+.split-foot .cov-bar { width: 14rem; max-width: 100%; margin: 0; }
 @media (max-width: 760px) {
-  .split-rule { grid-template-columns: 1fr; }
-  .split-link { display: none; }
-  .split-list { margin: .5rem 0 0 1rem; }
+  .split-head, .split-rule { grid-template-columns: 1fr; }
+  .split-head > .split-col:first-child, .split-link { display: none; }
+  .split-col-objectives, .split-foot { padding-left: 0; }
+  .split-list { margin: .5rem 0 .5rem 1rem; }
+  .split-side { margin-top: .5rem; }
+  .split-list details.obj > summary { grid-template-columns: 1fr; gap: .4rem; }
 }
-@media print { .split-rule { break-inside: avoid; } }
+@media print { .split-tools { display: none; } .split-list > li { break-inside: avoid; } }
 

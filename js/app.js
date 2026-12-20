@@ -1154,7 +1154,8 @@
     supporting: "supporting measure",
     means: "What this means for the agreement",
     principal: "Principal unresolved issue", requirement: "Key implementation requirement",
-    canCannot: "What can and cannot be verified", introTerms: "Introduction and key terms", split: "Rules split into verification objectives",
+    introTerms: "Introduction and key terms", split: "Pacing rules split into verification objectives: what can and cannot be verified?",
+    colRule: "Pacing rule", colObjectives: "Verification objectives", expandAll: "Expand all", collapseAll: "Collapse all",
     introLine: "This page assesses a **verification package** for the **pacing rules** chosen in the builder. Typically, to verify a pacing rule, multiple elements must be verified at once; each of these elements is called a **verification objective**. The package either **directly establishes** an objective, supports it or leaves it open:",
     noneOnSite: "No verification mechanism on this site establishes it",
     implementation: "What implementation requires", byMechanism: "Mechanism by mechanism",
@@ -1215,15 +1216,64 @@
   }
 
   // Each pacing rule drawn beside the verification objectives it splits into: the rule on the
-  // left, its objectives on the right. No status here; the next section gives it.
-  function splitBlock(result) {
-    var nodes = [h("h2", { id: "split" }, P.split)];
-    result.coverage.rules.forEach(function (r) {
-      nodes.push(h("div", { class: "split-rule" }, [
-        h("div", { class: "split-name" }, r.name),
+  // left, its objectives on the right, each with its status. A rule's objectives fold away
+  // above its bar; opening an objective shows which mechanisms bear on it, what stays open
+  // and what would change it.
+  function setSplitOpen(box, open) {
+    var list = box.querySelector(".split-list");
+    box.classList.toggle("is-open", open);
+    box.querySelector(".split-name").setAttribute("aria-expanded", open ? "true" : "false");
+    list.hidden = !open;
+    if (!open) { [].forEach.call(list.querySelectorAll("details[open]"), function (d) { d.open = false; }); }
+  }
+  function splitBlock(result, ctx) {
+    var cov = result.coverage, boxes = [];
+    function withNote(t) { return [mechLink(t.id), t.note ? " (" + t.note + ")" : ""]; }
+    function line(label, content) { return h("p", { class: "obj-line" }, [h("span", { class: "obj-label" }, label + " "), content]); }
+    function joined(list) { return [].concat.apply([], list.map(function (x, i) { return i ? ["; "].concat(x) : x; })); }
+    function all(open) { return function () { boxes.forEach(function (box) { setSplitOpen(box, open); }); }; }
+    var nodes = [h("h2", { id: "split" }, P.split),
+      h("div", { class: "split-head" }, [
+        h("span", { class: "split-col" }, P.colRule),
+        h("span", { "aria-hidden": "true" }),
+        h("div", { class: "split-col split-col-objectives" }, [
+          h("span", null, P.colObjectives),
+          h("span", { class: "split-tools" }, [
+            h("button", { type: "button", onclick: all(true) }, P.expandAll),
+            h("button", { type: "button", onclick: all(false) }, P.collapseAll)
+          ])
+        ])
+      ])];
+    cov.rules.forEach(function (r, i) {
+      var c = { established: 0, supported: 0, open: 0, total: r.total };
+      r.objectives.forEach(function (o) { c[o.status] += 1; });
+      var items = r.objectives.map(function (o) {
+        var inside = o.establishedBy.map(withNote).concat(o.status === "established" ? [] : o.supportedBy.map(withNote));
+        var would = o.couldEstablish.map(function (t) { return [mechLink(t.id), " would establish it"]; })
+          .concat(o.status === "open" ? o.couldSupport.map(function (t) { return [mechLink(t.id), " would add evidence"]; }) : []);
+        return h("li", null, h("details", { class: "obj" }, [
+          h("summary", null, [h("span", { class: "obj-text" }, o.text), statusBadge(o.status)]),
+          h("div", { class: "obj-body" }, [
+            line(o.status === "established" ? "Established by:" : o.status === "supported" ? "Evidence from:" : "In this package:",
+              inside.length ? joined(inside) : "no mechanism bears on it"),
+            o.status === "established" ? null : line("Adding a mechanism:", would.length ? joined(would) : P.noneOnSite.charAt(0).toLowerCase() + P.noneOnSite.slice(1)),
+            line("What stays open:", rich(o.open, ctx)),
+            h("p", { class: "cov-kind" }, o.kind)
+          ])
+        ]));
+      });
+      var listId = "split-objectives-" + i;
+      var box = h("div", { class: "split-rule" }, [
+        h("button", { type: "button", class: "split-name", "aria-controls": listId, onclick: function () { setSplitOpen(box, !box.classList.contains("is-open")); } }, r.name),
         h("div", { class: "split-link", "aria-hidden": "true" }),
-        h("ul", { class: "split-list" }, r.objectives.map(function (o) { return h("li", null, o.text); }))
-      ]));
+        h("div", { class: "split-side" }, [
+          h("ul", { class: "split-list", id: listId }, items),
+          h("p", { class: "split-foot" }, [coverageBar(c), h("span", { class: "cov-rule-count" }, countsLine(c))])
+        ])
+      ]);
+      setSplitOpen(box, cov.rules.length <= 3);
+      boxes.push(box);
+      nodes.push(box);
     });
     return nodes;
   }
@@ -1255,38 +1305,6 @@
       a.principal ? h("p", null, [h("strong", null, P.principal + ": "), a.principal.text]) : null,
       h("p", null, [h("strong", null, P.requirement + ": "), a.requirement])
     ]);
-  }
-
-  // Part 2: rule by rule, each objective with its status; opening one shows which mechanisms
-  // bear on it, what stays open and what would change it.
-  function coverageBlock(result, ctx) {
-    var O = DATA.objectives, cov = result.coverage;
-    function withNote(t) { return [mechLink(t.id), t.note ? " (" + t.note + ")" : ""]; }
-    function line(label, content) { return h("p", { class: "obj-line" }, [h("span", { class: "obj-label" }, label + " "), content]); }
-    function joined(list) { return [].concat.apply([], list.map(function (x, i) { return i ? ["; "].concat(x) : x; })); }
-    var nodes = [h("h2", { id: "establishes" }, P.canCannot)];
-    cov.rules.forEach(function (r) {
-      var c = { established: 0, supported: 0, open: 0, total: r.total };
-      r.objectives.forEach(function (o) { c[o.status] += 1; });
-      var items = r.objectives.map(function (o) {
-        var inside = o.establishedBy.map(withNote).concat(o.status === "established" ? [] : o.supportedBy.map(withNote));
-        var would = o.couldEstablish.map(function (t) { return [mechLink(t.id), " would establish it"]; })
-          .concat(o.status === "open" ? o.couldSupport.map(function (t) { return [mechLink(t.id), " would add evidence"]; }) : []);
-        return h("li", null, h("details", { class: "obj" }, [
-          h("summary", null, [statusBadge(o.status), h("span", { class: "obj-text" }, o.text)]),
-          h("div", { class: "obj-body" }, [
-            line(o.status === "established" ? "Established by:" : o.status === "supported" ? "Evidence from:" : "In this package:",
-              inside.length ? joined(inside) : "no mechanism bears on it"),
-            o.status === "established" ? null : line("Adding a mechanism:", would.length ? joined(would) : P.noneOnSite.charAt(0).toLowerCase() + P.noneOnSite.slice(1)),
-            line("What stays open:", rich(o.open, ctx)),
-            h("p", { class: "cov-kind" }, o.kind)
-          ])
-        ]));
-      });
-      var head = [h("span", { class: "cov-rule-name" }, r.name), coverageBar(c), h("span", { class: "cov-rule-count" }, countsLine(c))];
-      nodes.push(h("details", { class: "cov-rule", open: cov.rules.length <= 3 }, [h("summary", null, head), h("ul", { class: "obj-list" }, items)]));
-    });
-    return nodes;
   }
 
   // Part 3: what the package asks, party by party; the scores stay one click away.
@@ -1395,8 +1413,7 @@
     add(h("p", { class: "print-only" }, "Verifying agreements to pace AI. " + location.href));
     add(assessmentCard(result, a));
     add(introAndTerms());
-    add(splitBlock(result));
-    add(coverageBlock(result, ctx));
+    add(splitBlock(result, ctx));
     add(asksBlock(result, a));
     if (alt) { add(alternativesBlock(result, alt)); }
     add(implicationsBlock(result, a, text, ctx));
@@ -1445,13 +1462,18 @@
   }
 
   // For the printed copy, every closed block on the package page is opened, then closed again.
-  var openedForPrint = [];
+  var openedForPrint = [], rulesOpenedForPrint = [];
   window.addEventListener("beforeprint", function () {
     if (page !== "package") { return; }
+    rulesOpenedForPrint = [].slice.call(document.querySelectorAll("#package-report .split-rule:not(.is-open)"));
+    rulesOpenedForPrint.forEach(function (box) { setSplitOpen(box, true); });
     openedForPrint = [].slice.call(document.querySelectorAll("#package-report details:not([open])"));
     openedForPrint.forEach(function (d) { d.open = true; });
   });
-  window.addEventListener("afterprint", function () { openedForPrint.forEach(function (d) { d.open = false; }); openedForPrint = []; });
+  window.addEventListener("afterprint", function () {
+    openedForPrint.forEach(function (d) { d.open = false; }); openedForPrint = [];
+    rulesOpenedForPrint.forEach(function (box) { setSplitOpen(box, false); }); rulesOpenedForPrint = [];
+  });
 
   // Paragraphs separated by a blank line; those that start with "- " are shown as one list.
   function openingBlocks(str, ctx) {
@@ -1619,7 +1641,6 @@
       { id: "assessment", label: "Assessment" },
       { id: "intro-terms", label: P.introTerms },
       { id: "split", label: P.split },
-      { id: "establishes", label: P.canCannot },
       { id: "what-it-asks", label: P.implementation },
       { id: "alternatives", label: P.alternatives },
       { id: "implications", label: P.implications },
