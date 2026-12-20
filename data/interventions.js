@@ -342,12 +342,12 @@ window.PACING_DATA = {
       {
         "id": "compute-cap",
         "name": "Compute cap",
-        "text": "A limit on the computing power that may be used for frontier training or AI research, as a share or as an amount."
+        "text": "A limit, as an amount or a share, on the computing power that a training run, an actor or AI research may use. Training below the limit continues, so verification must measure how much is used."
       },
       {
         "id": "training-pause",
         "name": "Training pause",
-        "text": "No frontier training runs above a threshold, for a set period or until conditions are met."
+        "text": "No frontier training at all by those covered, for a set period or until conditions are met. Chips are switched off, sealed or kept to running existing models, so verification must show that they are not training."
       },
       {
         "id": "approved-training",
@@ -378,12 +378,12 @@ window.PACING_DATA = {
     "rows": [
       [
         "Compute cap",
-        "A limit on the computing power that may be used for frontier training or AI research, as a share or as an amount.",
+        "A limit, as an amount or a share, on the computing power that a training run, an actor or AI research may use. Training below the limit continues, so verification must measure how much is used.",
         "MIRI agreement; We Must Pace the Frontier"
       ],
       [
         "Training pause",
-        "No frontier training runs above a threshold, for a set period or until conditions are met.",
+        "No frontier training at all by those covered, for a set period or until conditions are met. Chips are switched off, sealed or kept to running existing models, so verification must show that they are not training.",
         "AI 2040: Plan A; Building the Pause Button; Hardwired Pause"
       ],
       [
