@@ -918,5 +918,12 @@ button.split-name::before { content: "\25B8"; color: var(--link); font-size: .85
   .split-side { margin-top: .5rem; }
   .split-list details.obj > summary { grid-template-columns: 1fr; gap: .4rem; }
 }
+/* The same drawing without content, in "Introduction and key terms": nothing opens. */
+.split-example { margin: 1.2rem 0 1.6rem; }
+.split-example .split-name { padding: .9rem .8rem; border: 1px solid #b9ccbb; border-radius: 6px; background: var(--paper); font-size: .95rem; font-weight: 650; line-height: 1.35; text-align: center; }
+.split-example .split-list { margin: 0; }
+.split-example .split-list > li { font-size: .88rem; line-height: 1.5; }
+.package-output .split-example + p { margin-top: 0; }
 @media print { .split-tools { display: none; } .split-list > li { break-inside: avoid; } }
+@media print { .split-example { break-inside: avoid; } }
 

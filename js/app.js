@@ -1156,7 +1156,14 @@
     principal: "Principal unresolved issue", requirement: "Key implementation requirement",
     introTerms: "Introduction and key terms", split: "Pacing rules split into verification objectives: what can and cannot be verified?",
     splitShort: "Pacing rules split into verification objectives", colRule: "Pacing rule", colObjectives: "Verification objectives", expandAll: "Expand all", collapseAll: "Collapse all",
-    introLine: "This page assesses a **verification package** for the **pacing rules** chosen in the builder. Typically, to verify a pacing rule, multiple elements must be verified at once; each of these elements is called a **verification objective**. The package either **directly establishes** an objective, supports it or leaves it open:",
+    introTerms1: "A **pacing rule** is one obligation that a pacing proposal imposes, such as a cap on computing power. A **verification mechanism** is a way of checking that a pacing rule is followed, such as a register of chips. A **verification package** is a set of verification mechanisms used together.",
+    introTerms2: "Verifying a pacing rule means establishing several things at once. For a cap on computing power, these include how much computing power each actor holds and that no chips are used outside the count. Each is a **verification objective**.",
+    introExample: ["Pacing rule", ["Verification objective 1", "Verification objective 2", "etc."]],
+    introExampleLabel: "A pacing rule split into its verification objectives",
+    introStatuses: "A verification package does one of three things for each verification objective:",
+    introSuggested: "The package shown above scores highest for the weights chosen in the builder, on four dimensions: ",
+    introAlternative: "The package shown above is an alternative to the one that scores highest for the weights chosen in the builder. Packages are compared on four dimensions: ",
+    introDimensions: "**assurance** (the share of verification objectives it establishes, one it only supports counting for half), **intrusiveness** (the deepest access any of its mechanisms needs from AI labs), **cost** (the heaviest burden any of them places on government) and **feasibility** (how soon the slowest is available, and how well each fits the setting).",
     noneOnSite: "No verification mechanism on this site establishes it",
     implementation: "What implementation requires", byMechanism: "Mechanism by mechanism",
     alternatives: "Compare your options",
@@ -1207,12 +1214,20 @@
     return h("div", { class: "assess-tile" }, [h("dt", null, label), h("dd", null, [h("span", { class: "tile-value" }, value), h("span", { class: "tile-note" }, note)])]);
   }
 
-  // The first section of the page: what the page is and its key terms, in one short paragraph,
-  // then the three statuses.
-  function introAndTerms() {
+  // The section after the card: the key terms in prose, a small drawing of a pacing rule split
+  // into its verification objectives, the three statuses, and the four dimensions of the card.
+  function introAndTerms(result) {
     return [h("h2", { id: "intro-terms" }, P.introTerms),
-      h("p", null, rich(P.introLine, null)),
-      h("ul", { class: "status-key" }, ["established", "supported", "open"].map(function (s) { return h("li", null, [statusBadge(s), h("span", null, statusNote[s])]); }))];
+      h("p", null, rich(P.introTerms1, null)),
+      h("p", null, rich(P.introTerms2, null)),
+      h("div", { class: "split-rule split-example", role: "img", "aria-label": P.introExampleLabel }, [
+        h("div", { class: "split-name" }, P.introExample[0]),
+        h("div", { class: "split-link" }),
+        h("ul", { class: "split-list" }, P.introExample[1].map(function (text) { return h("li", null, text); }))
+      ]),
+      h("p", null, P.introStatuses),
+      h("ul", { class: "status-key" }, ["established", "supported", "open"].map(function (s) { return h("li", null, [statusBadge(s), h("span", null, statusNote[s])]); })),
+      h("p", null, rich((result.manual ? P.introAlternative : P.introSuggested) + P.introDimensions, null))];
   }
 
   // Each pacing rule drawn beside the verification objectives it splits into: the rule on the
@@ -1412,7 +1427,7 @@
 
     add(h("p", { class: "print-only" }, "Verifying agreements to pace AI. " + location.href));
     add(assessmentCard(result, a));
-    add(introAndTerms());
+    add(introAndTerms(result));
     add(splitBlock(result, ctx));
     add(asksBlock(result, a));
     if (alt) { add(alternativesBlock(result, alt)); }
