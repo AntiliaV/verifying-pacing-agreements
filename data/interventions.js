@@ -384,7 +384,7 @@ window.PACING_DATA = {
       [
         "Compute cap",
         "A limit, as an amount or a share, on the computing power that a training run, an actor or AI research may use. Training below the limit continues, so verification must measure how much is used.",
-        "MIRI agreement; Building the Pause Button"
+        "MIRI agreement; Building the Pause Button; Hardwired Pause"
       ],
       [
         "Training pause",
@@ -394,7 +394,7 @@ window.PACING_DATA = {
       [
         "Approved training",
         "Training above a threshold needs prior approval and may be subject to conditions, such as inspectors present or limits on techniques.",
-        "Building the Pause Button; We Must Pace the Frontier"
+        "MIRI agreement; Building the Pause Button; Hardwired Pause; We Must Pace the Frontier"
       ],
       [
         "Release gating",
@@ -429,11 +429,11 @@ window.PACING_DATA = {
         ],
         [
           "Training pause",
-          "MIRI agreement"
+          "—"
         ],
         [
           "Approved training",
-          "MIRI agreement; AI 2040: Plan A; Hardwired Pause"
+          "AI 2040: Plan A"
         ],
         [
           "Release gating",

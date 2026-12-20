@@ -415,22 +415,22 @@
 
     var proposals = B.proposalList(DATA);
     check("(l) the proposals are read from the rules table, in the order of the ranking table",
-      proposals.map(function (p) { return p.name; }).join("|") === DATA.ranking.header.slice(1).join("|") && proposals[0].rules.join(",") === "compute-cap,training-pause,approved-training,chip-production-cap" && proposals[0].main.join(",") === "compute-cap",
+      proposals.map(function (p) { return p.name; }).join("|") === DATA.ranking.header.slice(1).join("|") && proposals[0].rules.join(",") === "compute-cap,approved-training,chip-production-cap" && proposals[0].main.join(",") === "compute-cap,approved-training",
       JSON.stringify(proposals.map(function (p) { return p.id + ":" + p.rules.join("+"); })));
     var both = B.buildPackage(DATA, METHOD, { proposal: proposals[0].id, rule: "release-gating" });
     check("(l) rules ticked that are not a proposal's rules: the rules decide and the proposal's name is dropped",
       both.choices.proposal === "any" && both.scope.ruleIds.join(",") === "release-gating", JSON.stringify(both.scope.ruleIds));
     var miri = B.buildPackage(DATA, METHOD, { proposal: proposals[0].id });
     check("(l) a proposal to verify: its rules are the scope",
-      miri.choices.rule === "any" && miri.scope.ruleIds.join(",") === "compute-cap,training-pause,approved-training,chip-production-cap" && miri.coverage.rules.length === 4, JSON.stringify(miri.scope.ruleIds));
+      miri.choices.rule === "any" && miri.scope.ruleIds.join(",") === "compute-cap,approved-training,chip-production-cap" && miri.coverage.rules.length === 3, JSON.stringify(miri.scope.ruleIds));
     check("(l) a proposal to verify: every mechanism that establishes part of one of its rules is in the package",
       miri.rows.filter(function (r) { return r.establishes && r.feasible; }).every(function (r) { return ids(miri.layers).indexOf(r.id) !== -1; }), ids(miri.layers).join(","));
     check("(l) a proposal to verify: the explanation names the proposal and its rules",
-      /For the proposal to verify \(MIRI agreement\), which imposes compute cap and also contains training pause, approved training and chip production cap/.test(B.explain(miri, DATA, METHOD).rule), B.explain(miri, DATA, METHOD).rule);
+      /For the proposal to verify \(MIRI agreement\), which imposes compute cap and approved training and also contains chip production cap/.test(B.explain(miri, DATA, METHOD).rule), B.explain(miri, DATA, METHOD).rule);
     var miriA = B.assessment(miri, DATA, METHOD);
     check("(l) a proposal with main limits and other pacing rules: a second count for its main limits alone",
-      miriA.mainCounts && miriA.mainCounts.total === 5 && miriA.counts.total === 20 && miriA.mainCounts.established <= miriA.counts.established &&
-      /For its main limits alone: \d+ of 5 established/.test(B.asText(miri, DATA, METHOD)) && B.assessment(B.buildPackage(DATA, METHOD, { rule: "compute-cap" }), DATA, METHOD).mainCounts === null,
+      miriA.mainCounts && miriA.mainCounts.total === 10 && miriA.counts.total === 15 && miriA.mainCounts.established <= miriA.counts.established &&
+      /For its main limits alone: \d+ of 10 established/.test(B.asText(miri, DATA, METHOD)) && B.assessment(B.buildPackage(DATA, METHOD, { rule: "compute-cap" }), DATA, METHOD).mainCounts === null,
       JSON.stringify(miriA.mainCounts));
     check("(l) an unknown proposal id falls back to 'any'", B.buildPackage(DATA, METHOD, { proposal: "no-such-proposal" }).choices.proposal === "any");
     var open = B.buildPackage(DATA, METHOD, {});
@@ -447,7 +447,7 @@
     check("(l) an empty list of mechanisms is not a choice by hand", !B.buildPackage(DATA, METHOD, { tools: [] }).manual);
     var plain = B.asText(miri, DATA, METHOD);
     check("(l) the plain-text copy names the proposal and lists what the package establishes",
-      /Proposal to verify: MIRI agreement \(rules: Compute cap, Training pause, Approved training, Chip production cap\)/.test(plain) && /what can and cannot be verified\?/.test(plain) && /- Established: /.test(plain) && /Stays open: /.test(plain), plain.slice(0, 200));
+      /Proposal to verify: MIRI agreement \(rules: Compute cap, Approved training, Chip production cap\)/.test(plain) && /what can and cannot be verified\?/.test(plain) && /- Established: /.test(plain) && /Stays open: /.test(plain), plain.slice(0, 200));
     check("(l) the plain-text copy of a package chosen by hand says so", /Mechanisms chosen by hand\./.test(B.asText(hand, DATA, METHOD)));
   })();
 
@@ -458,7 +458,7 @@
       two.scope.ruleIds.join(",") === "compute-cap,release-gating" && two.choices.rule === "any" && two.choices.proposal === "any" && two.coverage.rules.length === 2, JSON.stringify(two.scope.ruleIds));
     check("(m) several rules ticked: the explanation names them",
       /^For the rules to verify \(compute cap and release gating\)/.test(B.explain(two, DATA, METHOD).rule), B.explain(two, DATA, METHOD).rule);
-    var asMiri = B.buildPackage(DATA, METHOD, { rules: ["approved-training", "compute-cap", "chip-production-cap", "training-pause"], proposal: "miri-agreement" });
+    var asMiri = B.buildPackage(DATA, METHOD, { rules: ["approved-training", "compute-cap", "chip-production-cap"], proposal: "miri-agreement" });
     check("(m) rules ticked that are exactly a proposal's rules keep its name", asMiri.choices.proposal === "miri-agreement" && asMiri.scope.proposal.name === "MIRI agreement");
     check("(m) one rule given as 'rule' or in 'rules' is the same choice",
       ids(B.buildPackage(DATA, METHOD, { rule: "release-gating" }).layers).join(",") === ids(B.buildPackage(DATA, METHOD, { rules: ["release-gating"] }).layers).join(","));
