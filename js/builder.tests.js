@@ -336,8 +336,8 @@
   // ---------- (k) a rule to verify. Real data. ----------
   (function () {
     var cells = B.ruleCells(DATA);
-    check("(k) the rules table has six rules and a cell for every mechanism",
-      Object.keys(cells).length === 6 && Object.keys(cells).every(function (r) { return Object.keys(cells[r]).length === 5; }), JSON.stringify(Object.keys(cells)));
+    check("(k) the rules table has seven rules and a cell for every mechanism",
+      Object.keys(cells).length === 7 && Object.keys(cells).every(function (r) { return Object.keys(cells[r]).length === 5; }), JSON.stringify(Object.keys(cells)));
     check("(k) no rule chosen: every mechanism bears on it", DATA.interventions.every(function (iv) { return B.bearsOnRule(iv.id, "any", cells); }));
     check("(k) normaliseChoices keeps a rule id and defaults to 'any'",
       B.normaliseChoices({ rule: "release-gating" }, METHOD).rule === "release-gating" && B.normaliseChoices({}, METHOD).rule === "any");

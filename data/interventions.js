@@ -365,6 +365,11 @@ window.PACING_DATA = {
         "text": "Restrictions on using frontier models for AI research, such as a waiting period before a new model may be used to build the next, or a cap on AI's share of research."
       },
       {
+        "id": "chip-production-cap",
+        "name": "Chip production cap",
+        "text": "A limit on how many chips able to train frontier models may be made, as a yearly amount, a rate of growth or a halt. Verification must count what the factories make."
+      },
+      {
         "id": "price-based-measures",
         "name": "Price-based measures",
         "text": "A tax on research compute or on model use, instead of a quantity limit."
@@ -400,6 +405,11 @@ window.PACING_DATA = {
         "Limits on AI improving AI",
         "Restrictions on using frontier models for AI research, such as a waiting period before a new model may be used to build the next, or a cap on AI's share of research.",
         "We Must Pace the Frontier"
+      ],
+      [
+        "Chip production cap",
+        "A limit on how many chips able to train frontier models may be made, as a yearly amount, a rate of growth or a halt. Verification must count what the factories make.",
+        "—"
       ],
       [
         "Price-based measures",
@@ -735,6 +745,46 @@ window.PACING_DATA = {
             "—",
             "—",
             "Needs access inside the developer"
+          ]
+        ]
+      },
+      {
+        "rule": "chip-production-cap",
+        "rows": [
+          [
+            "Which factories can make the chips covered",
+            "Inventory",
+            "—",
+            "Chip production ledger (the makers that register chips are known)",
+            "Factories that never report"
+          ],
+          [
+            "How many chips each declared factory makes",
+            "Declared activity",
+            "Chip production ledger (if every new chip is registered when it is made)",
+            "—",
+            "The ledger records what makers report"
+          ],
+          [
+            "That the chips made are of a kind the rule allows",
+            "Compliance",
+            "—",
+            "Physical chip inspection (tests samples at the sites it visits)",
+            "Whether a chip sold as unable to train can be made to train"
+          ],
+          [
+            "That a declared factory makes nothing beyond what it reports",
+            "Completeness at declared sites",
+            "—",
+            "—",
+            "Needs access to the factory; the proposals name wafer reconciliation and factory audits, outside these mechanisms"
+          ],
+          [
+            "That no chips are made at undeclared factories",
+            "Completeness elsewhere",
+            "—",
+            "Physical chip inspection (a chip found without a ledger entry shows production outside the count)",
+            "Undeclared factories; the proposals name a census of chipmaking machines and intelligence, outside these mechanisms"
           ]
         ]
       },
