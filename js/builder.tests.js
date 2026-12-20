@@ -427,6 +427,11 @@
       miri.rows.filter(function (r) { return r.establishes && r.feasible; }).every(function (r) { return ids(miri.layers).indexOf(r.id) !== -1; }), ids(miri.layers).join(","));
     check("(l) a proposal to verify: the explanation names the proposal and its rules",
       /For the proposal to verify \(MIRI agreement\), which imposes compute cap and approved training and also contains chip production cap/.test(B.explain(miri, DATA, METHOD).rule), B.explain(miri, DATA, METHOD).rule);
+    var miriA = B.assessment(miri, DATA, METHOD);
+    check("(l) a proposal with main limits and other pacing rules: a second count for its main limits alone",
+      miriA.mainCounts && miriA.mainCounts.total === 10 && miriA.counts.total === 15 && miriA.mainCounts.established <= miriA.counts.established &&
+      /For its main limits alone: \d+ of 10 established/.test(B.asText(miri, DATA, METHOD)) && B.assessment(B.buildPackage(DATA, METHOD, { rule: "compute-cap" }), DATA, METHOD).mainCounts === null,
+      JSON.stringify(miriA.mainCounts));
     check("(l) an unknown proposal id falls back to 'any'", B.buildPackage(DATA, METHOD, { proposal: "no-such-proposal" }).choices.proposal === "any");
     var open = B.buildPackage(DATA, METHOD, {});
     check("(l) nothing chosen to verify: coverage is reported for every rule", open.coverage.rules.length === DATA.rules.items.length && !open.scope.filter);

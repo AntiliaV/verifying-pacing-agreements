@@ -1167,7 +1167,7 @@
     means: "What this means for the agreement",
     principal: "Principal unresolved issue", requirement: "Key implementation requirement",
     introTerms: "Introduction and key terms", split: "Pacing rules split into verification objectives: what can and cannot be verified?",
-    splitShort: "Pacing rules split into verification objectives", colRule: "Pacing rule", colObjectives: "Verification objectives", expandAll: "Expand all", collapseAll: "Collapse all",
+    splitShort: "Pacing rules split into verification objectives", mainAlone: "For its main limits alone: ", groupMain: "Main limits", groupAlso: "Also contains", colRule: "Pacing rule", colObjectives: "Verification objectives", expandAll: "Expand all", collapseAll: "Collapse all",
     introTerms1: "A **pacing rule** is one obligation that a pacing proposal imposes, such as a cap on computing power. A **verification mechanism** is a way of checking that a pacing rule is followed, such as a register of chips. A **verification package** is a set of verification mechanisms used together.",
     introTerms2: "Verifying a pacing rule means establishing several things at once. For a cap on computing power, these include how much computing power each actor holds and that no chips are used outside the count. Each is a **verification objective**.",
     introExample: ["Pacing rule", ["Verification objective 1", "Verification objective 2", "etc."]],
@@ -1271,7 +1271,12 @@
           ])
         ])
       ])];
-    cov.rules.forEach(function (r, i) {
+    // Started from a proposal that has main limits and other pacing rules: its main limits come first.
+    var pr = result.scope && result.scope.proposal;
+    var grouped = pr && pr.main && pr.main.length && pr.main.length < cov.rules.length;
+    var ordered = !grouped ? cov.rules : cov.rules.filter(function (r) { return pr.main.indexOf(r.id) !== -1; }).concat(cov.rules.filter(function (r) { return pr.main.indexOf(r.id) === -1; }));
+    ordered.forEach(function (r, i) {
+      if (grouped && (i === 0 || i === pr.main.length)) { nodes.push(h("h3", { class: "split-group" }, i === 0 ? P.groupMain : P.groupAlso)); }
       var c = { established: 0, supported: 0, open: 0, total: r.total };
       r.objectives.forEach(function (o) { c[o.status] += 1; });
       var items = r.objectives.map(function (o) {
@@ -1322,7 +1327,8 @@
       result.manual ? h("p", { class: "assess-back" }, h("a", { href: (function () { var q = new URLSearchParams(choicesQuery().slice(1)); q.delete("tools"); return "package.html?" + q.toString(); })() }, P.back)) : null,
       h("p", { class: "assess-mechs" }, mechs),
       h("dl", { class: "assess-tiles" }, [
-        tile(L.colAssurance, rich(countsLine(a.counts), newCtx()), [coverageBar(a.counts), a.counts.supported + " supported, " + a.counts.open + " open"]),
+        tile(L.colAssurance, rich(countsLine(a.counts), newCtx()), [coverageBar(a.counts), a.counts.supported + " supported, " + a.counts.open + " open",
+          a.mainCounts ? h("span", { class: "tile-main" }, P.mainAlone + a.mainCounts.established + " of " + a.mainCounts.total + " established") : null]),
         tile(L.colIntrusiveness, a.intrusiveness.word, ["Deepest access: "].concat(mechList(a.intrusiveness.by))),
         tile(L.colCost, a.cost.word, ["Heaviest burden on government: "].concat(mechList(a.cost.by))),
         tile(L.colFeasibility, a.feasibility.word, feasNote)

@@ -761,6 +761,13 @@
     return {
       ids: ids, setting: setting,
       counts: { established: m.established, supported: m.supported, open: open, total: m.total },
+      // For a proposal that has main limits and other pacing rules: the same count for its main limits alone.
+      mainCounts: (function () {
+        var pr = result.scope.proposal;
+        if (!pr || !pr.main || !pr.main.length || pr.main.length === ruleIds.length) { return null; }
+        var mm = measure(data, pr.main, ids, setting);
+        return { established: mm.established, supported: mm.supported, open: mm.total - mm.established - mm.supported, total: mm.total, ruleIds: pr.main.slice() };
+      })(),
       intrusiveness: { score: m.invasiveness, word: wordFor(inv, m.invasiveness, method), by: withScore("invasiveness", m.invasiveness) },
       cost: { score: m.burden, word: wordFor(bur, m.burden, method), by: withScore("burden", m.burden) },
       feasibility: { value: m.feasibility, word: feasibilityWord(m.feasibility), limits: limits },
@@ -1150,6 +1157,7 @@
     lines.push("");
     lines.push("Assessment:");
     lines.push("- Assurance: " + a.counts.established + " of " + a.counts.total + " objectives established, " + a.counts.supported + " supported, " + a.counts.open + " open");
+    if (a.mainCounts) { lines.push("  For its main limits alone: " + a.mainCounts.established + " of " + a.mainCounts.total + " established, " + a.mainCounts.supported + " supported, " + a.mainCounts.open + " open"); }
     lines.push("- Intrusiveness: " + a.intrusiveness.word.toLowerCase() + " (deepest access: " + joinList(names(a.intrusiveness.by)) + ")");
     lines.push("- Cost: " + a.cost.word.toLowerCase() + " (heaviest burden on government: " + joinList(names(a.cost.by)) + ")");
     lines.push("- Feasibility: " + a.feasibility.word.toLowerCase() + (a.feasibility.limits.length
