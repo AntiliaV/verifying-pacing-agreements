@@ -137,7 +137,7 @@ window.PACING_DATA = {
           "AI 2040: Plan A",
           "Existing models keep serving, from data centres converted to run them only",
           "Relied on for releases: verified evaluations gate every new model",
-          "Not targeted directly",
+          "Restricted: training practices agreed to be unsafe are banned everywhere, and algorithmic progress is limited",
           "Kept, but converted: large data centres run existing models only; every chip tracked"
         ],
         [
@@ -228,7 +228,7 @@ window.PACING_DATA = {
         [
           "AI 2040: Plan A",
           "Kept with restrictions",
-          "Not targeted directly",
+          "Restricted",
           "Agreement between states"
         ],
         [
