@@ -1155,7 +1155,7 @@
     means: "What this means for the agreement",
     principal: "Principal unresolved issue", requirement: "Key implementation requirement",
     introTerms: "Introduction and key terms", split: "Pacing rules split into verification objectives: what can and cannot be verified?",
-    colRule: "Pacing rule", colObjectives: "Verification objectives", expandAll: "Expand all", collapseAll: "Collapse all",
+    splitShort: "Pacing rules split into verification objectives", colRule: "Pacing rule", colObjectives: "Verification objectives", expandAll: "Expand all", collapseAll: "Collapse all",
     introLine: "This page assesses a **verification package** for the **pacing rules** chosen in the builder. Typically, to verify a pacing rule, multiple elements must be verified at once; each of these elements is called a **verification objective**. The package either **directly establishes** an objective, supports it or leaves it open:",
     noneOnSite: "No verification mechanism on this site establishes it",
     implementation: "What implementation requires", byMechanism: "Mechanism by mechanism",
@@ -1640,7 +1640,7 @@
     var sections = [
       { id: "assessment", label: "Assessment" },
       { id: "intro-terms", label: P.introTerms },
-      { id: "split", label: P.split },
+      { id: "split", label: P.splitShort },
       { id: "what-it-asks", label: P.implementation },
       { id: "alternatives", label: P.alternatives },
       { id: "implications", label: P.implications },

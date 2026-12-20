@@ -751,13 +751,13 @@ details.cov-rule .worked-body { padding: .6rem .6rem .1rem; }
 .toc ol.toc-sub { border-left: 0; margin: 0 0 .4rem 1.75rem; }
 .toc a.toc-sub-link { padding: .3rem .8rem .3rem .6rem; font-size: .7rem; }
 @media (max-width: 760px) { .filters { grid-template-columns: 1fr; } .pick-tags { margin-left: 0; width: 100%; } }
-/* Defined terms: a dotted line under the word, drawn as a border so that it does not depend on
-   how a browser reads text-decoration. */
-button.term { text-decoration: none; border-bottom: 2px dotted var(--link); border-radius: 0; }
+/* Defined terms: a dotted underline that can be seen. Each part is set on its own line of the
+   rule, which more browsers read than the combined form. */
+button.term { text-decoration-line: underline; text-decoration-style: dotted; text-decoration-color: var(--link); text-decoration-thickness: 2px; }
 /* In the package's card the defined term is also highlighted: its definition comes later on the page. */
-.assess-card button.term { padding: 0 .25em; background: #dbe9d5; border-radius: 3px 3px 0 0; }
+.assess-card button.term { padding: 0 .25em; background: #dbe9d5; border-radius: 3px; }
 .assess-card button.term:hover, .assess-card button.term[aria-expanded="true"] { background: #c4dbbf; }
-@media print { button.term, .assess-card button.term { padding: 0; border-bottom: 0; background: none; } }
+@media print { button.term, .assess-card button.term { padding: 0; text-decoration-line: none; background: none; } }
 
 /* Filters as menus; the rule-to-mechanism table inside a proposal's own entry. */
 .filter-select { min-width: 0; }
