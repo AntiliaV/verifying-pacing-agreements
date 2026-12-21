@@ -28,6 +28,7 @@
     METHOD = root.PACING_METHOD;
     B = root.PacingBuilder;
   }
+  B.expandProposals(DATA);
 
   var results = [];
   function check(name, condition, detail) {

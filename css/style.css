@@ -683,7 +683,7 @@ p.caption { margin: 1.2rem 0 .5rem; max-width: none; text-align: center; font: 6
 #tool-behaviours .table-scroll { margin-top: 0; }
 
 /* ---------- What each proposal says and leaves unsaid: rules pointing to the verification named ---------- */
-.says { display: grid; grid-template-columns: 10rem minmax(16rem, 1.4fr) minmax(14rem, 1.2fr) 9rem; min-width: 52rem; font-size: .78rem; line-height: 1.6; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); overflow: hidden; }
+.says { display: grid; grid-template-columns: 8rem minmax(13rem, 1.4fr) minmax(11.5rem, 1.2fr) 7.5rem; min-width: 40rem; font-size: .78rem; line-height: 1.6; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); overflow: hidden; }
 .says-head { display: contents; }
 .says-h { padding: .8rem 1rem; background: #eef2ec; font-weight: 650; font-size: .76rem; border-bottom: 1px solid var(--line); }
 .says-row { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; border-top: 1px solid var(--line); }
@@ -755,9 +755,7 @@ details.cov-rule .worked-body { padding: .6rem .6rem .1rem; }
    rule, which more browsers read than the combined form. */
 button.term { text-decoration-line: underline; text-decoration-style: dotted; text-decoration-color: var(--link); text-decoration-thickness: 2px; }
 /* In the package's card the defined term is also highlighted: its definition comes later on the page. */
-.assess-card button.term { padding: 0 .25em; background: #dbe9d5; border-radius: 3px; }
-.assess-card button.term:hover, .assess-card button.term[aria-expanded="true"] { background: #c4dbbf; }
-@media print { button.term, .assess-card button.term { padding: 0; text-decoration-line: none; background: none; } }
+@media print { button.term { padding: 0; text-decoration-line: none; background: none; } }
 
 /* Filters as menus; the rule-to-mechanism table inside a proposal's own entry. */
 .filter-select { min-width: 0; }
@@ -943,6 +941,29 @@ button.split-name::before { content: "\25B8"; color: var(--link); font-size: .85
   .method-grid .rank { min-width: 0; }
 }
 @media print { .method-grid-wrap { break-inside: avoid; } }
+/* Table 2: proposals against the seven pacing rules. */
+.rules-grid thead td { width: 24%; }
+.rules-grid thead th { font-size: .72rem; }
+.rules-grid .rank { min-width: 3.2rem; }
+.rules-grid .grid-objective { font-weight: 650; }
+@media (max-width: 640px) { .method-grid.rules-grid { min-width: 44rem; } }
+/* Introduction: the chain from pacing proposal to verification package. */
+.flow { display: flex; align-items: flex-start; margin: 1.8rem 0 .6rem; font-family: var(--sans); }
+.flow-box { flex: 1 1 0; min-width: 0; min-height: 3.6rem; display: flex; align-items: center; justify-content: center; padding: .5rem .25rem; border: 1px solid #b9ccbb; border-radius: 6px; background: var(--paper); font-size: .78rem; font-weight: 650; line-height: 1.3; text-align: center; }
+.flow-link { flex: 0 0 4.2rem; display: flex; flex-direction: column; align-items: center; padding-top: 1.8rem; }
+.flow-arrow { position: relative; width: 62%; border-top: 1.5px solid #6f8577; }
+.flow-arrow::after { content: ""; position: absolute; right: -1px; top: -.3rem; border: .28rem solid transparent; border-left: .42rem solid #6f8577; border-right: 0; }
+.flow-verb { margin-top: .55rem; padding: 0 .15rem; color: var(--muted); font-size: .64rem; line-height: 1.3; text-align: center; }
+@media (max-width: 720px) {
+  .flow { flex-direction: column; align-items: stretch; }
+  .flow-box { flex: none; min-height: 0; padding: .6rem .8rem; }
+  .flow-link { flex: none; flex-direction: row; align-items: center; gap: .7rem; padding: .25rem 0 .25rem 1.6rem; }
+  .flow-arrow { width: 0; height: 1.3rem; border-top: 0; border-left: 1.5px solid #6f8577; }
+  .flow-arrow::after { right: auto; left: -.33rem; top: auto; bottom: -1px; border: .28rem solid transparent; border-top: .42rem solid #6f8577; border-bottom: 0; }
+  .flow-verb { margin-top: 0; padding: 0; font-size: .72rem; }
+}
+@media print { .flow { break-inside: avoid; } }
+
 
 
 

@@ -152,6 +152,32 @@
     return entry ? entry.rows : [];
   }
 
+  // The proposals are stored one record each (data.proposalRecords). The tables that the site
+  // and the builder read are built from the records here, once, when a page loads. Adding a
+  // proposal means adding one record.
+  function expandProposals(data) {
+    var recs = data.proposalRecords;
+    if (!recs || data.rules.rows) { return data; }
+    function cell(list) { return list.length ? list.join("; ") : "\u2014"; }
+    function holders(ruleId, key) {
+      return cell(recs.filter(function (r) { return r.rules[key].indexOf(ruleId) !== -1; }).map(function (r) { return r.name; }));
+    }
+    data.proposals.items = recs.map(function (r) { return r.description; });
+    data.proposals.filters.rows = recs.map(function (r) { return [r.name].concat(r.filters); });
+    data.proposals.strategic.rows = recs.map(function (r) { return [r.name].concat(r.strategic); });
+    data.proposals.map.points = recs.map(function (r) { return { name: r.name, slow: r.chart.slow, scope: r.chart.scope }; });
+    data.ranking.summary.rows = recs.map(function (r) {
+      return [r.name, r.says.map(function (pair) { return pair.length > 1 && pair[1] ? pair[0] + " \u2192 " + pair[1] : pair[0]; }).join("; ")];
+    });
+    data.ranking.header = [data.ranking.header[0]].concat(recs.map(function (r) { return r.name; }));
+    data.ranking.rows = data.interventions.map(function (iv) {
+      return [iv.name].concat(recs.map(function (r) { return r.mechanisms[iv.id] || "\u2014"; }));
+    });
+    data.rules.rows = data.rules.items.map(function (item) { return [item.name, item.text, holders(item.id, "main")]; });
+    data.rules.also.rows = data.rules.items.map(function (item) { return [item.name, holders(item.id, "also")]; });
+    return data;
+  }
+
   // The proposals, read from the rules table: its third column gives a proposal's main limits,
   // and the second table (rules.also) the pacing rules it also contains. In the order of the
   // ranking table's columns. Each has an id made from its name, the ids of all its pacing
@@ -1242,6 +1268,7 @@
     DIMENSIONS: DIMENSIONS,
     violations: violations,
     objectivesFor: objectivesFor,
+    expandProposals: expandProposals,
     proposalList: proposalList,
     scopeOf: scopeOf,
     coverage: coverage,

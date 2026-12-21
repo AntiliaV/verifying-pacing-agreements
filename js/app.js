@@ -19,6 +19,7 @@
     return;
   }
 
+  B.expandProposals(DATA);
   var L = METHOD.labels;
   var T = METHOD.sectionTitles;
   var interventions = DATA.interventions;
@@ -320,7 +321,7 @@
   var homeContents = [
     { id: "introduction", label: L.introduction },
     { id: "methodology", label: T.methodology, children: DATA.methodology.parts.map(function (part) { return { id: methodId(part.title), label: part.title }; }) },
-    { id: "proposals", label: T.proposals, children: [{ id: "explore-proposals", label: L.exploreProposals }, { id: "what-each-says", label: L.whatEachSays }] },
+    { id: "proposals", label: T.proposals, children: [{ id: "explore-proposals", label: L.exploreProposals }, { id: "implicit-gaps", label: L.whatEachSays }, { id: "decompose-rules", label: L.decompose }] },
     { id: "tools", label: T.tools, children: [{ id: "most-core", label: L.reliesOn }, { id: "strategic-considerations", label: L.strategicConsiderations }, { id: "explore-mechanisms", label: L.exploreMechanisms }] },
     { id: "builder", label: T.builder },
     { id: "appendix", label: T.appendix, children: [{ id: "our-classifications", label: "Our classifications" }, { id: "glossary", label: T.glossary }] }
@@ -504,6 +505,7 @@
     var showAll = h("button", { type: "button", class: "text-button", "aria-expanded": "false", onclick: function () { expanded = !expanded; drawList(); } }, L.showAllProposals);
     var chosenBox = h("div", { class: "chosen-proposals" });
     var saysBox = h("div", { class: "says-box" });
+    var rulesBox = h("div", { class: "says-box" });
     function isSelected(p) { return selectedProposals.indexOf(p.id) !== -1; }
     function shown() {
       return proposals.filter(function (p) {
@@ -543,24 +545,29 @@
         ]));
       })));
     }
+    // Tables 1 and 2 always show the proposals listed in METHOD.alwaysShownProposals, then any
+    // other proposal that is ticked.
+    function tableNames() {
+      var fixed = METHOD.alwaysShownProposals || [];
+      var first = fixed.map(function (id) { return proposals.filter(function (p) { return p.id === id; })[0]; }).filter(Boolean);
+      var rest = proposals.filter(function (p) { return fixed.indexOf(p.id) === -1 && isSelected(p); });
+      return first.concat(rest).map(function (p) { return p.name; });
+    }
     function drawSays() {
       saysBox.textContent = "";
-      var names = selectedNames();
-      if (!names.length) { saysBox.appendChild(h("p", { class: "empty-state" }, L.noneSelectedSays)); return; }
-      // One entry per ticked proposal, closed until it is clicked, like the descriptions above.
       saysBox.appendChild(caption("proposalsTable", L.saysTable));
-      saysBox.appendChild(h("ul", { class: "proposal-list" }, names.map(function (name) {
-        return h("li", null, h("details", { class: "proposal" }, [
-          h("summary", null, [h("span", null, name), h("span", { class: "disclosure-icon", "aria-hidden": "true" })]),
-          h("div", { class: "proposal-body says-body" }, saysGrid(newCtx(pageCtx), [name], true))
-        ]));
-      })));
+      saysBox.appendChild(saysGrid(newCtx(pageCtx), tableNames(), false));
     }
-    selectionListeners.push(function () { drawList(); drawChosen(); drawSays(); refreshScrollCues(); });
-    drawList(); drawChosen(); drawSays();
+    function drawRulesGrid() {
+      rulesBox.textContent = "";
+      rulesBox.appendChild(caption("rulesGrid", L.rulesGridTable));
+      rulesBox.appendChild(rulesGrid(tableNames()));
+      rulesBox.appendChild(h("p", { class: "legend" }, rich(L.rulesGridLegend, null)));
+    }
+    selectionListeners.push(function () { drawList(); drawChosen(); drawSays(); drawRulesGrid(); refreshScrollCues(); });
+    drawList(); drawChosen(); drawSays(); drawRulesGrid();
     return h("section", { id: "proposals", "aria-labelledby": "proposals-title" }, [
       sectionHead("proposals", T.proposals),
-      h("div", null, DATA.proposals.opening.split("\n\n").map(function (p) { return para(p, pageCtx); })),
       h("div", { id: "explore-proposals", class: "subsection" }, [
         h("h3", null, L.exploreProposals), para(DATA.proposals.intro, pageCtx),
         h("div", { class: "explore" }, [
@@ -579,8 +586,34 @@
         h("h4", { class: "chosen-title" }, L.selectedProposals),
         chosenBox
       ]),
-      h("div", { id: "what-each-says", class: "subsection summary-block" }, [h("h3", null, L.whatEachSays), h("div", null, DATA.ranking.summary.intro.split("\n\n").map(function (p) { return para(p, pageCtx); })), saysBox])
+      h("div", { id: "implicit-gaps", class: "subsection summary-block" }, [h("h3", null, L.whatEachSays), para(DATA.ranking.summary.intro, pageCtx), saysBox, para(DATA.ranking.summary.closing, pageCtx)]),
+      h("div", { id: "decompose-rules", class: "subsection summary-block" }, [h("h3", null, L.decompose), para(DATA.proposals.decompose.intro, pageCtx), rulesBox])
     ]);
+  }
+
+  // Table 2: the proposals down the side, the seven pacing rules across the top, and a tag
+  // where a proposal imposes the rule as a main limit or also contains it.
+  function rulesGrid(names) {
+    var recs = names.map(function (name) { return DATA.proposalRecords.filter(function (r) { return r.name === name; })[0]; }).filter(Boolean);
+    return h("div", { class: "method-grid-wrap table-scroll", tabindex: "0", role: "region", "aria-label": L.rulesGridTable }, h("table", { class: "method-grid rules-grid" }, [
+      h("thead", null, h("tr", null, [h("td", null, "")].concat(DATA.rules.items.map(function (item) { return h("th", { scope: "col" }, item.name); })))),
+      h("tbody", null, recs.map(function (r) {
+        return h("tr", null, [h("th", { scope: "row" }, h("span", { class: "grid-objective" }, r.name))].concat(DATA.rules.items.map(function (item) {
+          var main = r.rules.main.indexOf(item.id) !== -1, also = r.rules.also.indexOf(item.id) !== -1;
+          return h("td", null, main ? h("span", { class: "rank rank-core" }, L.rulesGridMain) : also ? h("span", { class: "rank rank-partial" }, L.rulesGridAlso) : null);
+        })));
+      }))
+    ]));
+  }
+
+  // The whole chain, from pacing proposal to verification package: boxes joined by arrows,
+  // with the verb that links two boxes under their arrow. "[Chain: box → verb → box → ...]".
+  function chainDrawing(spec) {
+    var parts = spec.split(" \u2192 ");
+    return h("div", { class: "flow", role: "img", "aria-label": parts.join(" ") }, parts.map(function (text, i) {
+      return i % 2 === 0 ? h("div", { class: "flow-box" }, text)
+        : h("div", { class: "flow-link" }, [h("span", { class: "flow-arrow", "aria-hidden": "true" }), h("span", { class: "flow-verb" }, text)]);
+    }));
   }
 
   // Under a proposal's description: every pacing rule it contains, its main limits first.
@@ -612,7 +645,9 @@
     grid.appendChild(h("div", { class: "says-head", role: "row" }, [sm.header[0], L.saysRule, L.saysNamed, L.saysLeft].map(function (c) {
       return h("div", { class: "says-h", role: "columnheader" }, c);
     })));
-    sm.rows.filter(function (row) { return !names || names.indexOf(row[0]) !== -1; }).forEach(function (row) {
+    (names || sm.rows.map(function (row) { return row[0]; })).forEach(function (name) {
+      var row = sm.rows.filter(function (candidate) { return candidate[0] === name; })[0];
+      if (!row) { return; }
       var items = row[1].split("; ");
       var cells = [h("div", { class: "says-name", role: "rowheader", style: "grid-row: span " + items.length }, row[0])];
       items.forEach(function (item) {
@@ -834,7 +869,10 @@
     ]));
     view.appendChild(renderSummary(ctx));
     view.appendChild(h("section", { id: "introduction", class: "intro", "aria-labelledby": "introduction-title" },
-      [sectionHead("introduction", L.introduction)].concat(DATA.introduction.map(function (p) { return para(p, ctx); }))));
+      [sectionHead("introduction", L.introduction)].concat(DATA.introduction.map(function (p) {
+        var chain = /^\[Chain: (.+)\]$/.exec(p);
+        return chain ? chainDrawing(chain[1]) : para(p, ctx);
+      }))));
     view.appendChild(renderMethodology(ctx));
     view.appendChild(contents(homeContents));
     view.appendChild(renderProposals(ctx));

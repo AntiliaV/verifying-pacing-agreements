@@ -30,7 +30,8 @@ window.PACING_DATA = {
   "introduction": [
     "An agreement to pace frontier AI development asks its participants to accept limits while their competitors could benefit from pressing ahead. Before accepting those limits, a government or company needs grounds for believing that others will respect them too. Verification supplies those grounds: evidence that the agreed pacing rules are being followed, and a way to investigate suspected violations. What can be verified therefore helps determine which agreements are possible in the first place.",
     "The difficulty is that the information needed to demonstrate compliance can itself be sensitive. A government may want evidence about a rival’s computing capacity without giving that rival access to its own facilities. A company may accept independent scrutiny while seeking to protect its research and security arrangements. An agreement must provide enough visibility to make restraint credible on terms that participants have reason to accept and maintain.",
-    "This site develops one part of the research agenda in [*Pacing the Frontier*](https://pacing.tech/): understanding how tradeoffs between verification and invasiveness affect the prospects for pacing AI development. This site's central question is practical: for the pacing proposals (and rules) under consideration, what could a verification package establish, what would remain unverified, and what would gaining more assurance ask of relevant parties? Pacing proposals provide starting points for the discussion; the mechanism assessments and package builder allow these questions to be explored more in depth."
+    "This site develops one part of the research agenda in [*Pacing the Frontier*](https://pacing.tech/): understanding how tradeoffs between verification and invasiveness affect the prospects for pacing AI development. This site's central question is practical: for the pacing proposals (and rules) under consideration, what could a verification package establish, what would remain unverified, and what would gaining more assurance ask of relevant parties? Pacing proposals provide starting points for the discussion; the mechanism assessments and package builder allow these questions to be explored more in depth.",
+    "[Chain: Pacing proposal → imposes → Pacing rules → each requires → Verification objectives → are checked by → Verification mechanisms → are combined into → Verification package]"
   ],
   "methodology": {
     "opening": "We examine this problem by connecting pacing proposals to the practical requirements of checking them.",
@@ -41,7 +42,7 @@ window.PACING_DATA = {
       },
       {
         "title": "Pacing rules → verification objectives",
-        "text": "Verifying that a pacing rule is adequately followed requires particular things to be established, which we call “**verification objectives**”, following the literature on nuclear arms verification ([Bonin et al. 2020](https://www.osti.gov/servlets/purl/1798426)).\n\n[Diagram: Pacing rule → Verification objective 1; Verification objective 2; etc.]\n\nFor example, verification objectives for a cap on computing power would include verifying how much computing power each actor holds and verifying that no chips are used outside the count."
+        "text": "Verifying that a pacing rule is adequately followed requires particular things to be established, which we call “**verification objectives**”, following the literature on nuclear arms verification ([Bonin et al. 2020](https://www.osti.gov/servlets/purl/1798426)).\n\n[Diagram: Pacing rule → Verification objective 1; Verification objective 2; etc.]\n\nFor example, verification objectives for a cap on computing power would include verifying how much computing power each actor holds and verifying that no chips are used outside the count.\n\nWe derive the verification objectives of every pacing rule from the same five questions. What falls under the rule, and who holds it (**inventory**)? Is what the parties declare accurate (**declared activity**)? Does what they declare meet the rule (**compliance**)? Is anything left undeclared at the sites that are known (**completeness at declared sites**), or at sites that are not (**completeness elsewhere**)?\n\nThe questions come from nuclear safeguards, where the International Atomic Energy Agency checks that what a state declares is correct and that it is complete. [Baker et al. (2025)](https://arxiv.org/abs/2507.15916) adapt this pair to agreements on AI computing power and add a check: that what is declared, even if accurate, has the properties the rule requires. We apply the same checks to whatever a pacing rule covers (chips, training runs or models), and put first the question of what the rule covers at all.\n\nA violator needs only one gap, so a pacing rule is only as well verified as its weakest objective (Baker et al. 2025). The package page therefore names the principal unresolved issue alongside the share of objectives established."
       },
       {
         "title": "Verification objectives → verification mechanisms",
@@ -75,66 +76,6 @@ window.PACING_DATA = {
   },
   "proposals": {
     "intro": "We distinguish proposals by how they handle physical computing capacity, how they handle software progress, and who would be bound. Together, these choices identify what is being restrained and where responsibility for making that restraint effective would lie. They also distinguish proposals that preserve the capacity to accelerate development from those that seek to restrict or remove it.",
-    "items": [
-      [
-        {
-          "type": "p",
-          "text": "[**MIRI agreement**](https://arxiv.org/abs/2511.10783) (Scher, Abecassis, Barnett & Abeyta, 2025). Proposed by the Machine Intelligence Research Institute, this is an international treaty to stop the development of superintelligent AI until it can be done safely. Parties register every cluster of AI chips above 16 H100-equivalents and gather them in declared, monitored facilities. Training runs above 10²⁴ FLOP are banned, while runs between 10²² and 10²⁴ FLOP require prior approval, with inspectors present. A treaty body monitors how chips are used, approves every chip transfer and limits which training techniques may be used; it can also restrict how fast chips communicate, so that they can run existing models but not train new ones."
-        }
-      ],
-      [
-        {
-          "type": "p",
-          "text": "[**AI 2040: Plan A**](https://www.ai-2040.com/) (AI Futures Project, 2026). A US–China deal to pause frontier AI training, accompanied by a detailed [verification plan](https://ai-2040.com/supplements/verification-plan). Chip tracking starts immediately, so that by a joint declaration in 2029 each side is confident the other hides less than approximately 1% of the world's AI computing power. Data centres above 10,000 H100-equivalents (about 99% of that computing power) are then converted to run existing models only, which is checked by network taps that copy traffic and by recomputing samples of the work, while smaller sites report and face spot checks. Additionally, third-party assessors chosen by both governments evaluate every company, and new models require verified evaluations before release."
-        }
-      ],
-      [
-        {
-          "type": "p",
-          "text": "[**Building the Pause Button**](https://arxiv.org/abs/2506.20530) (Al Ramiah et al., 2025). Rather than pausing AI development directly, this proposal sets up a global regime that puts in place, in advance, the means to pause if needed. The pause is triggered by a computing-power threshold rather than by tests of models, since such tests can miss failures nobody anticipated. The regime rests on three pillars:"
-        },
-        {
-          "type": "ul",
-          "items": [
-            "hardware controls on chips, starting with limits on how chips connect, and later controls built into the chips themselves;",
-            "tracking of chips from the machines that make them to their final users, including identity checks on cloud customers;",
-            "legal rules."
-          ]
-        },
-        {
-          "type": "p",
-          "text": "Violators are cut off from firmware updates, design software, cloud access and chipmaking mechanisms."
-        }
-      ],
-      [
-        {
-          "type": "p",
-          "text": "[**Hardwired Pause**](https://hardwired-pause.ai/) (Working Group on AI Pause Feasibility, 2026). This proposal aims to make a pause enforceable by the hardware itself. Every chip able to train frontier models is either counted in a global census or registered when made at a licensed factory, and only leaves the count through verified destruction; unaccounted chips are presumed hidden and charged to the country that hosts them. During the pause, licensed operators – kept separate from AI companies – run approved models only, eventually on chips that cannot train. Importantly, the pause can only last as long as the census remains complete enough, since hidden chips become more useful as algorithms improve. Buybacks and an amnesty for past export-control evasion encourage registration."
-        }
-      ],
-      [
-        {
-          "type": "p",
-          "text": "[**We Must Pace the Frontier**](https://darioamodei.com/post/we-must-pace-the-frontier) (Dario Amodei, 2026; [part 2](https://darioamodei.com/post/we-must-pace-the-frontier-part-2), November 2026). In the first essay, the chief executive of the AI company Anthropic argues that AI systems helping to build the next generation of AI are now speeding up progress, and that pacing is needed for safety work to keep up. The essay sets out three steps:"
-        },
-        {
-          "type": "ol",
-          "items": [
-            "Each frontier company gives independent evaluators employee-like access to check its safety practices, a step Anthropic commits to unilaterally.",
-            "Companies in democratic countries agree common limits backed by regulation, preferably based on what models can do.",
-            "The US seeks global agreements with China, ranging from bans on narrow dangerous uses to a full pause, which the essay considers unlikely in the near term."
-          ]
-        },
-        {
-          "type": "p",
-          "text": "In the meantime, chip export controls protect the US lead."
-        },
-        {
-          "type": "p",
-          "text": "The second essay turns these steps into five principles for legislation aimed at frontier companies: risk assessments before each new frontier model is trained or used internally, with serious incidents disclosed; mandatory testing by government agencies or licensed third parties, with the power to block releases and internal training; evaluators embedded in companies with employee-like access, on the model of bank supervision; a waiting period, initially of about 60 to 90 days, before a more capable model may be used to improve future models; and capability thresholds set by a qualified agency, which can block training or deployment above them. It prefers this blocking approach to limits on compute, and keeps export controls and blocks on Chinese remote access to US data centres as the measures towards China."
-        }
-      ]
-    ],
     "strategic": {
       "intro": "The proposals share the aim of buying time, and differ in four choices.",
       "header": [
@@ -143,43 +84,6 @@ window.PACING_DATA = {
         "Trust in safety evidence",
         "How to handle software progress",
         "Keep or remove the physical capacity to accelerate"
-      ],
-      "rows": [
-        [
-          "MIRI agreement",
-          "Existing models keep running; training above the thresholds stops",
-          "Low: development stops until it can be shown to be safe",
-          "Restricted directly: the treaty body limits which training techniques may be used",
-          "Kept, but locked down: chips registered, gathered in monitored sites, their links restricted"
-        ],
-        [
-          "AI 2040: Plan A",
-          "Existing models keep serving, from data centres converted to run them only",
-          "Relied on for releases: verified evaluations gate every new model",
-          "Restricted: training practices agreed to be unsafe are banned everywhere, and algorithmic progress is limited",
-          "Kept, but converted: large data centres run existing models only; every chip tracked"
-        ],
-        [
-          "Building the Pause Button",
-          "Everything below the computing-power threshold",
-          "Low as a trigger: tests miss failures nobody anticipated, so they only adjust the threshold",
-          "Not targeted directly",
-          "Kept, but controlled: hardware limits on how chips connect, chips tracked, violators cut off"
-        ],
-        [
-          "Hardwired Pause",
-          "Approved models, run by licensed operators separate from AI companies",
-          "Relied on for what may run: only models that pass evaluation are served",
-          "Not targeted; treated as the clock on the pause, since hidden chips gain value as algorithms improve",
-          "Removed over time: training chips counted until verified destruction; operators move to chips that cannot train"
-        ],
-        [
-          "We Must Pace the Frontier",
-          "Most of it: development continues at a pace safety work can match",
-          "High: capability thresholds and testing decide what may proceed",
-          "Capability-based rules rather than input caps; a waiting period before a new model improves the next",
-          "Kept; export controls keep it out of rivals' hands"
-        ]
       ]
     },
     "map": {
@@ -201,34 +105,7 @@ window.PACING_DATA = {
           "National law",
           "Agreement between states"
         ]
-      },
-      "points": [
-        {
-          "name": "MIRI agreement",
-          "slow": 3,
-          "scope": 3
-        },
-        {
-          "name": "AI 2040: Plan A",
-          "slow": 3,
-          "scope": 3
-        },
-        {
-          "name": "Building the Pause Button",
-          "slow": 3,
-          "scope": 3
-        },
-        {
-          "name": "Hardwired Pause",
-          "slow": 3,
-          "scope": 3
-        },
-        {
-          "name": "We Must Pace the Frontier",
-          "slow": 1,
-          "scope": 2
-        }
-      ]
+      }
     },
     "filters": {
       "header": [
@@ -236,122 +113,379 @@ window.PACING_DATA = {
         "How it handles physical compute",
         "How it handles software progress",
         "Who it binds"
-      ],
-      "rows": [
-        [
-          "MIRI agreement",
-          "Kept with restrictions",
-          "Restricted",
-          "Agreement between states"
-        ],
-        [
-          "AI 2040: Plan A",
-          "Kept with restrictions",
-          "Restricted",
-          "Agreement between states"
-        ],
-        [
-          "Building the Pause Button",
-          "Kept with restrictions",
-          "Not targeted directly",
-          "Agreement between states"
-        ],
-        [
-          "Hardwired Pause",
-          "Removed",
-          "Not targeted directly",
-          "Agreement between states"
-        ],
-        [
-          "We Must Pace the Frontier",
-          "Kept unconditionally",
-          "Restricted",
-          "National law"
-        ]
       ]
     },
-    "opening": "Verification begins with the obligation being agreed. A proposal is a bundle of pacing rules, and confidence that one rule is being followed need not establish compliance with another. We therefore begin by separating the proposals into their rules and identifying the verification task each creates. This provides a common basis for comparing proposals whose ambitions and institutional arrangements differ."
+    "decompose": {
+      "intro": "This section covers the first step of the methodology. We separate each proposal into the pacing rules it imposes, using the same seven rules for every proposal. This gives a common basis for comparing proposals whose ambitions and institutional arrangements differ."
+    }
   },
+  "proposalRecords": [
+    {
+      "id": "miri-agreement",
+      "name": "MIRI agreement",
+      "description": [
+        {
+          "type": "p",
+          "text": "[**MIRI agreement**](https://arxiv.org/abs/2511.10783) (Scher, Abecassis, Barnett & Abeyta, 2025). Proposed by the Machine Intelligence Research Institute, this is an international treaty to stop the development of superintelligent AI until it can be done safely. Parties register every cluster of AI chips above 16 H100-equivalents and gather them in declared, monitored facilities. Training runs above 10²⁴ FLOP are banned, while runs between 10²² and 10²⁴ FLOP require prior approval, with inspectors present. A treaty body monitors how chips are used, approves every chip transfer and limits which training techniques may be used; it can also restrict how fast chips communicate, so that they can run existing models but not train new ones."
+        }
+      ],
+      "filters": [
+        "Kept with restrictions",
+        "Restricted",
+        "Agreement between states"
+      ],
+      "rules": {
+        "main": [
+          "compute-cap",
+          "approved-training"
+        ],
+        "also": [
+          "chip-production-cap"
+        ]
+      },
+      "says": [
+        [
+          "Register every chip cluster above 16 H100-equivalents, in monitored facilities",
+          "A chip register, with declared facilities under monitoring"
+        ],
+        [
+          "Ban training runs above 10²⁴ FLOP",
+          "Treaty-body monitoring of how chips are used"
+        ],
+        [
+          "Approve runs between 10²² and 10²⁴ FLOP",
+          "Inspectors present during approved runs"
+        ],
+        [
+          "Approve every chip transfer",
+          "Treaty-body approval of each transfer"
+        ],
+        [
+          "Limit which training techniques may be used",
+          "Inspectors check the training code against a list of approved techniques"
+        ]
+      ],
+      "mechanisms": {
+        "ledger": "Core",
+        "inspections": "Core",
+        "evaluations": "Partial",
+        "bandwidth": "Option",
+        "metering": "Partial"
+      },
+      "strategic": [
+        "Existing models keep running; training above the thresholds stops",
+        "Low: development stops until it can be shown to be safe",
+        "Restricted directly: the treaty body limits which training techniques may be used",
+        "Kept, but locked down: chips registered, gathered in monitored sites, their links restricted"
+      ],
+      "chart": {
+        "slow": 3,
+        "scope": 3
+      }
+    },
+    {
+      "id": "ai-2040-plan-a",
+      "name": "AI 2040: Plan A",
+      "description": [
+        {
+          "type": "p",
+          "text": "[**AI 2040: Plan A**](https://www.ai-2040.com/) (AI Futures Project, 2026). A US–China deal to pause frontier AI training, accompanied by a detailed [verification plan](https://ai-2040.com/supplements/verification-plan). Chip tracking starts immediately, so that by a joint declaration in 2029 each side is confident the other hides less than approximately 1% of the world's AI computing power. Data centres above 10,000 H100-equivalents (about 99% of that computing power) are then converted to run existing models only, which is checked by network taps that copy traffic and by recomputing samples of the work, while smaller sites report and face spot checks. Additionally, third-party assessors chosen by both governments evaluate every company, and new models require verified evaluations before release."
+        }
+      ],
+      "filters": [
+        "Kept with restrictions",
+        "Restricted",
+        "Agreement between states"
+      ],
+      "rules": {
+        "main": [
+          "training-pause"
+        ],
+        "also": [
+          "compute-cap",
+          "approved-training",
+          "release-gating",
+          "limits-on-ai-improving-ai",
+          "chip-production-cap"
+        ]
+      },
+      "says": [
+        [
+          "Pause frontier training after a joint US–China declaration",
+          "Chip tracking from the start, so that each side is confident the other hides less than about 1% of computing power"
+        ],
+        [
+          "Convert data centres above 10,000 H100-equivalents to run existing models only",
+          "Network taps that copy traffic, and recomputation of samples of the work"
+        ],
+        [
+          "Smaller sites report",
+          "Spot checks"
+        ],
+        [
+          "No release without verified evaluations",
+          "Third-party assessors chosen by both governments"
+        ]
+      ],
+      "mechanisms": {
+        "ledger": "Core",
+        "inspections": "Core",
+        "evaluations": "Partial",
+        "bandwidth": "Core",
+        "metering": "Partial"
+      },
+      "strategic": [
+        "Existing models keep serving, from data centres converted to run them only",
+        "Relied on for releases: verified evaluations gate every new model",
+        "Restricted: training practices agreed to be unsafe are banned everywhere, and algorithmic progress is limited",
+        "Kept, but converted: large data centres run existing models only; every chip tracked"
+      ],
+      "chart": {
+        "slow": 3,
+        "scope": 3
+      }
+    },
+    {
+      "id": "building-the-pause-button",
+      "name": "Building the Pause Button",
+      "description": [
+        {
+          "type": "p",
+          "text": "[**Building the Pause Button**](https://arxiv.org/abs/2506.20530) (Al Ramiah et al., 2025). Rather than pausing AI development directly, this proposal sets up a global regime that puts in place, in advance, the means to pause if needed. The pause is triggered by a computing-power threshold rather than by tests of models, since such tests can miss failures nobody anticipated. The regime rests on three pillars:"
+        },
+        {
+          "type": "ul",
+          "items": [
+            "hardware controls on chips, starting with limits on how chips connect, and later controls built into the chips themselves;",
+            "tracking of chips from the machines that make them to their final users, including identity checks on cloud customers;",
+            "legal rules."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Violators are cut off from firmware updates, design software, cloud access and chipmaking mechanisms."
+        }
+      ],
+      "filters": [
+        "Kept with restrictions",
+        "Not targeted directly",
+        "Agreement between states"
+      ],
+      "rules": {
+        "main": [
+          "compute-cap",
+          "approved-training",
+          "chip-production-cap"
+        ],
+        "also": [
+          "release-gating"
+        ]
+      },
+      "says": [
+        [
+          "Pause once a computing-power threshold is crossed",
+          "?"
+        ],
+        [
+          "Limit how chips connect, later in the chips themselves",
+          "?"
+        ],
+        [
+          "Track chips from the factory to the final user",
+          "Identity checks on cloud customers"
+        ],
+        [
+          "Legal rules, with violators cut off from firmware updates, design software, cloud access and chipmaking mechanisms",
+          "?"
+        ]
+      ],
+      "mechanisms": {
+        "ledger": "Core",
+        "inspections": "Option",
+        "evaluations": "Partial",
+        "bandwidth": "Core",
+        "metering": "Option"
+      },
+      "strategic": [
+        "Everything below the computing-power threshold",
+        "Low as a trigger: tests miss failures nobody anticipated, so they only adjust the threshold",
+        "Not targeted directly",
+        "Kept, but controlled: hardware limits on how chips connect, chips tracked, violators cut off"
+      ],
+      "chart": {
+        "slow": 3,
+        "scope": 3
+      }
+    },
+    {
+      "id": "hardwired-pause",
+      "name": "Hardwired Pause",
+      "description": [
+        {
+          "type": "p",
+          "text": "[**Hardwired Pause**](https://hardwired-pause.ai/) (Working Group on AI Pause Feasibility, 2026). This proposal aims to make a pause enforceable by the hardware itself. Every chip able to train frontier models is either counted in a global census or registered when made at a licensed factory, and only leaves the count through verified destruction; unaccounted chips are presumed hidden and charged to the country that hosts them. During the pause, licensed operators – kept separate from AI companies – run approved models only, eventually on chips that cannot train. Importantly, the pause can only last as long as the census remains complete enough, since hidden chips become more useful as algorithms improve. Buybacks and an amnesty for past export-control evasion encourage registration."
+        }
+      ],
+      "filters": [
+        "Removed",
+        "Not targeted directly",
+        "Agreement between states"
+      ],
+      "rules": {
+        "main": [
+          "compute-cap",
+          "training-pause",
+          "approved-training",
+          "release-gating",
+          "chip-production-cap"
+        ],
+        "also": []
+      },
+      "says": [
+        [
+          "Count every chip able to train frontier models",
+          "A global census, or registration at licensed factories"
+        ],
+        [
+          "Chips leave the count only through destruction",
+          "Verified destruction"
+        ],
+        [
+          "Unaccounted chips are presumed hidden and charged to the host country",
+          "?"
+        ],
+        [
+          "During the pause, licensed operators separate from AI companies run approved models only",
+          "Chips that cannot train, eventually"
+        ],
+        [
+          "The pause lasts only while the census is complete enough",
+          "The census itself"
+        ]
+      ],
+      "mechanisms": {
+        "ledger": "Core",
+        "inspections": "Core",
+        "evaluations": "Core",
+        "bandwidth": "Partial",
+        "metering": "Partial"
+      },
+      "strategic": [
+        "Approved models, run by licensed operators separate from AI companies",
+        "Relied on for what may run: only models that pass evaluation are served",
+        "Not targeted; treated as the clock on the pause, since hidden chips gain value as algorithms improve",
+        "Removed over time: training chips counted until verified destruction; operators move to chips that cannot train"
+      ],
+      "chart": {
+        "slow": 3,
+        "scope": 3
+      }
+    },
+    {
+      "id": "we-must-pace-the-frontier",
+      "name": "We Must Pace the Frontier",
+      "description": [
+        {
+          "type": "p",
+          "text": "[**We Must Pace the Frontier**](https://darioamodei.com/post/we-must-pace-the-frontier) (Dario Amodei, 2026; [part 2](https://darioamodei.com/post/we-must-pace-the-frontier-part-2), November 2026). In the first essay, the chief executive of the AI company Anthropic argues that AI systems helping to build the next generation of AI are now speeding up progress, and that pacing is needed for safety work to keep up. The essay sets out three steps:"
+        },
+        {
+          "type": "ol",
+          "items": [
+            "Each frontier company gives independent evaluators employee-like access to check its safety practices, a step Anthropic commits to unilaterally.",
+            "Companies in democratic countries agree common limits backed by regulation, preferably based on what models can do.",
+            "The US seeks global agreements with China, ranging from bans on narrow dangerous uses to a full pause, which the essay considers unlikely in the near term."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "In the meantime, chip export controls protect the US lead."
+        },
+        {
+          "type": "p",
+          "text": "The second essay turns these steps into five principles for legislation aimed at frontier companies: risk assessments before each new frontier model is trained or used internally, with serious incidents disclosed; mandatory testing by government agencies or licensed third parties, with the power to block releases and internal training; evaluators embedded in companies with employee-like access, on the model of bank supervision; a waiting period, initially of about 60 to 90 days, before a more capable model may be used to improve future models; and capability thresholds set by a qualified agency, which can block training or deployment above them. It prefers this blocking approach to limits on compute, and keeps export controls and blocks on Chinese remote access to US data centres as the measures towards China."
+        }
+      ],
+      "filters": [
+        "Kept unconditionally",
+        "Restricted",
+        "National law"
+      ],
+      "rules": {
+        "main": [
+          "approved-training",
+          "release-gating",
+          "limits-on-ai-improving-ai"
+        ],
+        "also": []
+      },
+      "says": [
+        [
+          "Part 1:"
+        ],
+        [
+          "Each frontier company opens its safety practices to independent review",
+          "Embedded evaluators with employee-like access"
+        ],
+        [
+          "Common limits among companies in democratic countries, backed by regulation and based on capabilities",
+          "?"
+        ],
+        [
+          "Global agreements with China, from bans on narrow dangerous uses to a full pause",
+          "?"
+        ],
+        [
+          "Part 2:"
+        ],
+        [
+          "Risk assessments before each frontier model is trained or used internally, with serious incidents disclosed",
+          "Key content shared with independent evaluators or regulators"
+        ],
+        [
+          "Mandatory testing of frontier models for biology, cyber, loss-of-control and national-security risks",
+          "Government agencies or licensed third parties, with the power to block releases and internal training"
+        ],
+        [
+          "A waiting period before a more capable model may be used to improve future models",
+          "?"
+        ],
+        [
+          "Capability thresholds, with training or deployment blocked unless safety and security requirements are met",
+          "Testing and auditing by a qualified agency"
+        ]
+      ],
+      "mechanisms": {
+        "ledger": "—",
+        "inspections": "—",
+        "evaluations": "Core",
+        "bandwidth": "—",
+        "metering": "—"
+      },
+      "strategic": [
+        "Most of it: development continues at a pace safety work can match",
+        "High: capability thresholds and testing decide what may proceed",
+        "Capability-based rules rather than input caps; a waiting period before a new model improves the next",
+        "Kept; export controls keep it out of rivals' hands"
+      ],
+      "chart": {
+        "slow": 1,
+        "scope": 2
+      }
+    }
+  ],
   "ranking": {
     "summary": {
-      "intro": "A proposal’s commitment to verification can be more or less specific than the pacing rule it seeks to enforce. We record the two together: each rule is paired with the verification the proposal itself names. “Checks?” marks an obligation for which no check is specified.\n\nThis is the starting point for the subsequent assessment of verification mechanisms. It keeps the proposal’s stated arrangements distinct from the verification mechanisms we assess as capable of contributing evidence.",
+      "intro": "When putting forward certain pacing commitments, pacing proposals often suggest some associated verification procedures. However, a proposal’s commitment to verification can be much less specific than the pacing rule(s) it seeks to enforce. Table 1 illustrates this for five recent pacing proposals. The table pairs pacing rules with the verification the proposal itself names, and marks “Checks?” for each obligation for which no check is specified.",
       "header": [
         "Proposal",
         "Rules it would impose → verification it names"
       ],
-      "rows": [
-        [
-          "MIRI agreement",
-          "Register every chip cluster above 16 H100-equivalents, in monitored facilities → A chip register, with declared facilities under monitoring; Ban training runs above 10²⁴ FLOP → Treaty-body monitoring of how chips are used; Approve runs between 10²² and 10²⁴ FLOP → Inspectors present during approved runs; Approve every chip transfer → Treaty-body approval of each transfer; Limit which training techniques may be used → Inspectors check the training code against a list of approved techniques"
-        ],
-        [
-          "AI 2040: Plan A",
-          "Pause frontier training after a joint US–China declaration → Chip tracking from the start, so that each side is confident the other hides less than about 1% of computing power; Convert data centres above 10,000 H100-equivalents to run existing models only → Network taps that copy traffic, and recomputation of samples of the work; Smaller sites report → Spot checks; No release without verified evaluations → Third-party assessors chosen by both governments"
-        ],
-        [
-          "Building the Pause Button",
-          "Pause once a computing-power threshold is crossed → ?; Limit how chips connect, later in the chips themselves → ?; Track chips from the factory to the final user → Identity checks on cloud customers; Legal rules, with violators cut off from firmware updates, design software, cloud access and chipmaking mechanisms → ?"
-        ],
-        [
-          "Hardwired Pause",
-          "Count every chip able to train frontier models → A global census, or registration at licensed factories; Chips leave the count only through destruction → Verified destruction; Unaccounted chips are presumed hidden and charged to the host country → ?; During the pause, licensed operators separate from AI companies run approved models only → Chips that cannot train, eventually; The pause lasts only while the census is complete enough → The census itself"
-        ],
-        [
-          "We Must Pace the Frontier",
-          "Part 1:; Each frontier company opens its safety practices to independent review → Embedded evaluators with employee-like access; Common limits among companies in democratic countries, backed by regulation and based on capabilities → ?; Global agreements with China, from bans on narrow dangerous uses to a full pause → ?; Part 2:; Risk assessments before each frontier model is trained or used internally, with serious incidents disclosed → Key content shared with independent evaluators or regulators; Mandatory testing of frontier models for biology, cyber, loss-of-control and national-security risks → Government agencies or licensed third parties, with the power to block releases and internal training; A waiting period before a more capable model may be used to improve future models → ?; Capability thresholds, with training or deployment blocked unless safety and security requirements are met → Testing and auditing by a qualified agency"
-        ]
-      ]
+      "closing": "This gap between the verification objectives and mechanisms that a proposal itself puts forward is why, throughout the analysis, we keeps the proposal’s stated arrangements distinct from the verification mechanisms that would be needed for verification."
     },
     "intro": "We classify a verification mechanism as core where a proposal makes it central or required. Its recurrence across proposals identifies verification work on which different approaches to pacing depend. This helps locate shared requirements: improvements to the same mechanism could strengthen the verification arrangements available to several proposals.\n\nThe ranking measures reliance within the selected proposals. A mechanism’s contribution to a particular agreement still depends on the pacing rules that agreement imposes and the verification objectives that must be established.",
     "header": [
-      "Mechanism",
-      "MIRI agreement",
-      "AI 2040: Plan A",
-      "Building the Pause Button",
-      "Hardwired Pause",
-      "We Must Pace the Frontier"
-    ],
-    "rows": [
-      [
-        "Chip production ledger",
-        "Core",
-        "Core",
-        "Core",
-        "Core",
-        "—"
-      ],
-      [
-        "Physical chip inspection",
-        "Core",
-        "Core",
-        "Option",
-        "Core",
-        "—"
-      ],
-      [
-        "Independent capability evaluation",
-        "Partial",
-        "Partial",
-        "Partial",
-        "Core",
-        "Core"
-      ],
-      [
-        "Interconnect bandwidth cap",
-        "Option",
-        "Core",
-        "Core",
-        "Partial",
-        "—"
-      ],
-      [
-        "Cloud workload metering",
-        "Partial",
-        "Partial",
-        "Option",
-        "Partial",
-        "—"
-      ]
+      "Mechanism"
     ],
     "legend": "**Core:** central or required. **Partial:** a broader or closely related check is discussed. **Option:** described as a possibility, without commitment. **—:** not discussed."
   },
@@ -399,77 +533,10 @@ window.PACING_DATA = {
       "What it means",
       "Proposals that impose it as a main limit"
     ],
-    "rows": [
-      [
-        "Compute cap",
-        "A limit, as an amount or a share, on the computing power that a training run, an actor or AI research may use. Training below the limit continues, so verification must measure how much is used.",
-        "MIRI agreement; Building the Pause Button; Hardwired Pause"
-      ],
-      [
-        "Training pause",
-        "No frontier training at all by those covered, for a set period or until conditions are met. Chips are switched off, sealed or kept to running existing models, so verification must show that they are not training.",
-        "AI 2040: Plan A; Hardwired Pause"
-      ],
-      [
-        "Approved training",
-        "Training above a threshold needs prior approval and may be subject to conditions, such as inspectors present or limits on techniques.",
-        "MIRI agreement; Building the Pause Button; Hardwired Pause; We Must Pace the Frontier"
-      ],
-      [
-        "Release gating",
-        "A new model may not be released, or used, until it has passed agreed tests or a waiting period.",
-        "Hardwired Pause; We Must Pace the Frontier"
-      ],
-      [
-        "Limits on AI improving AI",
-        "Restrictions on using frontier models for AI research, such as a waiting period before a new model may be used to build the next, or a cap on AI's share of research.",
-        "We Must Pace the Frontier"
-      ],
-      [
-        "Chip production cap",
-        "A limit on how many chips able to train frontier models may be made, as a yearly amount, a rate of growth or a halt. Verification must count what the factories make.",
-        "Building the Pause Button; Hardwired Pause"
-      ],
-      [
-        "Price-based measures",
-        "A tax on research compute or on model use, instead of a quantity limit.",
-        "—"
-      ]
-    ],
     "also": {
       "header": [
         "Rule",
         "Proposals that also contain it"
-      ],
-      "rows": [
-        [
-          "Compute cap",
-          "AI 2040: Plan A"
-        ],
-        [
-          "Training pause",
-          "—"
-        ],
-        [
-          "Approved training",
-          "AI 2040: Plan A"
-        ],
-        [
-          "Release gating",
-          "AI 2040: Plan A; Building the Pause Button"
-        ],
-        [
-          "Limits on AI improving AI",
-          "AI 2040: Plan A"
-        ],
-        [
-          "Chip production cap",
-          "MIRI agreement; AI 2040: Plan A"
-        ],
-        [
-          "Price-based measures",
-          "—"
-        ]
       ]
     },
     "closing": [

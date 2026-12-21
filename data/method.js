@@ -20,7 +20,7 @@ window.PACING_METHOD = {
   "sectionTitles": {
     "summary": "Executive summary",
     "methodology": "Methodology",
-    "proposals": "Pacing proposals and how to verify them",
+    "proposals": "Pacing proposals and the pacing rules they impose",
     "tools": "Verification mechanisms",
     "builder": "Verification package builder",
     "appendix": "Appendix",
@@ -46,7 +46,8 @@ window.PACING_METHOD = {
     "sources": "Sources",
     "readMore": "Read the long-form article →",
     "whereTheySit": "Proposals by how far they would slow the frontier and who they would bind",
-    "whatEachSays": "What kind of verification does each proposal entail?",
+    "whatEachSays": "Implicit gaps in pacing proposals",
+    "decompose": "Decomposing pacing proposals into pacing rules",
     "onThisScale": "On this scale",
     "policyQuestions": "Three practical policy questions",
     "reliesOn": "Verification mechanisms most core to the proposals",
@@ -55,7 +56,11 @@ window.PACING_METHOD = {
     "strategicDifferences": "Strategic differences between proposals",
     "invasivenessDifferences": "Invasiveness differences between proposals",
     "strategicTable": "Four strategic choices, by proposal",
-    "saysTable": "Pacing rules and the verification each selected proposal names",
+    "saysTable": "Pacing rules and the verification each proposal names",
+    "rulesGridTable": "The pacing rules each proposal imposes",
+    "rulesGridMain": "Main",
+    "rulesGridAlso": "Also",
+    "rulesGridLegend": "**Main:** the proposal imposes the pacing rule as a main limit. **Also:** the proposal also contains the pacing rule.",
     "reliesTable": "The verification mechanisms most core to the selected proposals, ranked",
     "workarounds": "Who would work around it",
     "noWorkarounds": "Every actor is expected to cooperate with every mechanism in this package.",
@@ -289,9 +294,14 @@ window.PACING_METHOD = {
   },
   "captions": {
     "proposalsTable": "Table 1",
-    "ranking": "Table 2"
+    "rulesGrid": "Table 2",
+    "ranking": "Table 3"
   },
   "topN": 5,
+  "alwaysShownProposals": [
+    "we-must-pace-the-frontier",
+    "hardwired-pause"
+  ],
   "proposalFilterOptions": [
     [
       "Kept unconditionally",

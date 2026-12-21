@@ -44,6 +44,11 @@ What it checks
       the markers listed in "leave_out_of_justifications".
   (c) Every tool's sources list equals the mapping's "# Sources" list, links included,
       except the entries listed in "leave_out_of_sources".
+  Proposals. Each proposal is one record in data/interventions.js ("proposalRecords") and one
+  block under "Proposal records" in Website text.md; the two must be identical. The tables
+  about proposals (filters, what each proposal names, the ranked mechanisms, which proposals
+  impose each pacing rule) are stored nowhere: the site builds them from the records, and so
+  does this script before it runs the checks above.
   Also: every dependsOn id exists, no tool depends on itself or in a circle, every
   field the pages need is present (including each tool's "routes" and the rules table,
   which the package builder reads), the optional "article" link of a tool is an http(s)
@@ -91,7 +96,7 @@ STANCES = ["cooperate", "circumvent", "undermine"]
 TOOL_KEYWORDS = {"ledger": ["ledger"], "inspections": ["inspection"], "evaluations": ["evaluation"],
                  "bandwidth": ["interconnect", "bandwidth"], "metering": ["metering"]}
 # Top-level fields of data/interventions.js (anything else is left over from an older version).
-DATA_KEYS = ["siteTitle", "introduction", "methodology", "summary", "proposals", "ranking", "rules", "builder", "strategy", "mechanisms", "requirements", "asks", "objectives", "interventions"]
+DATA_KEYS = ["siteTitle", "introduction", "methodology", "summary", "proposals", "proposalRecords", "ranking", "rules", "builder", "strategy", "mechanisms", "requirements", "asks", "objectives", "interventions"]
 # Section titles in data/method.js.
 TITLE_KEYS = ["summary", "methodology", "proposals", "tools", "builder", "appendix", "howWeScore", "glossary"]
 # The four routes to more capable AI (Agenda section 3.2), as the "routes" field of each tool names them,
@@ -111,7 +116,17 @@ CONSIDERED_TITLE = "Explore proposals"
 STRATEGIC_TITLE = "Strategic differences between proposals"
 INVASIVENESS_TITLE = "Invasiveness differences between proposals"
 # The h3 titles inside section 4.
-SAYS_TITLE = "What kind of verification does each proposal entail?"
+SAYS_TITLE = "Implicit gaps in pacing proposals"
+DECOMPOSE_TITLE = "Decomposing pacing proposals into pacing rules"
+# One block per proposal in Website text.md, one record per proposal in the data.
+RECORDS_TITLE = "Proposal records"
+RECORD_FIELDS_HEADER = ["Field", "Value"]
+RECORD_SAYS_HEADER = ["Pacing rule it would impose", "Verification it names"]
+RECORD_MAIN, RECORD_ALSO = "Main limits", "Also contains"
+RECORD_CHART = {"slow": "Chart: how far it would slow the frontier (1 to 3)", "scope": "Chart: who it would bind (1 to 3)"}
+RANKING_VALUES = ["Core", "Partial", "Option", "\u2014"]
+STRATEGIC_HEADER = ["Proposal", "What continues while society buys time", "Trust in safety evidence", "How to handle software progress",
+                    "Keep or remove the physical capacity to accelerate"]
 RULES_TITLE = "The rules"
 RELIES_TITLE = "Verification mechanisms most core to the proposals"
 EXPLORE_TOOLS_TITLE = "Explore verification mechanisms"
@@ -331,17 +346,23 @@ def parse_website(path):
         elif h3 == FILTERS_TITLE:
             web["filters"] = [b[1] for b in blocks if b[0] == "table"][0]
         elif h3 == STRATEGIC_TITLE:
-            web["strategic"] = {"intro": paras[0], "table": [b[1] for b in blocks if b[0] == "table"][0]}
+            web["strategic"] = {"intro": paras[0]}
         elif h3 == INVASIVENESS_TITLE:
             web["map"] = paras
         elif h3 == SAYS_TITLE:
-            web.setdefault("ranking", {}).update({"summary_intro": "\n\n".join(paras) if paras else None, "summary": [b[1] for b in blocks if b[0] == "table"][0]})
+            # A paragraph before Table 1 and one after it; "[Table 1: ...]" marks where the table goes.
+            text = [p for p in paras if not p.startswith("[Table")]
+            web.setdefault("ranking", {}).update({"summary_intro": text[0], "summary_closing": text[1]})
+        elif h3 == DECOMPOSE_TITLE:
+            web["decompose"] = [p for p in paras if not p.startswith("[Table")][0]
+        elif h2 == RECORDS_TITLE and h3:
+            web.setdefault("records", []).append(parse_record(h3, blocks))
         elif h3 == RULES_TITLE:
             web["rules"] = {"intro": paras[0], "table": [b[1] for b in blocks if b[0] == "table"][0], "closing": paras[1]}
         elif h3 == RULES_ALSO_TITLE:
             web["rules_also"] = [b[1] for b in blocks if b[0] == "table"][0]
         elif h3 == RELIES_TITLE:
-            web.setdefault("ranking", {}).update({"intro": "\n\n".join(paras[:-1]) if len(paras) > 1 else None, "table": [b[1] for b in blocks if b[0] == "table"][0], "legend": paras[-1]})
+            web.setdefault("ranking", {}).update({"intro": "\n\n".join(paras[:-1]) if len(paras) > 1 else None, "legend": paras[-1]})
         elif h3 == STRATEGY_TITLE:
             web["strategy"] = paras
         elif h3 == EXPLORE_TOOLS_TITLE:
@@ -367,6 +388,150 @@ def parse_website(path):
                     terms.append((m.group(1), m.group(2)))
             web["glossary"] = terms
     return web
+
+
+def parse_record(name, blocks):
+    """One proposal's block: its description, then a table of fields, then a table pairing
+    what it requires with the verification it names."""
+    first_table = next(i for i, b in enumerate(blocks) if b[0] == "table")
+    tables = [b[1] for b in blocks if b[0] == "table"]
+    if len(tables) != 2 or tables[0][0] != RECORD_FIELDS_HEADER or tables[1][0] != RECORD_SAYS_HEADER:
+        error("Website text.md, proposal %r: expected a 'Field | Value' table and a '%s' table" % (name, " | ".join(RECORD_SAYS_HEADER)))
+    return {"name": name, "description": rich_blocks(blocks[:first_table]),
+            "fields": [(r[0], r[1]) for r in tables[0][1:]],
+            "says": [[r[0], r[1]] if len(r) > 1 and r[1] else [r[0]] for r in tables[1][1:]]}
+
+
+def slug(name):
+    return re.sub(r"^-+|-+$", "", re.sub(r"[^a-z0-9]+", "-", name.lower()))
+
+
+def records_from_website(web, data):
+    """The proposal blocks of Website text.md, in the form the data file stores them."""
+    rule_id = {it["name"]: it["id"] for it in data.get("rules", {}).get("items", [])}
+    tool_id = {iv["name"]: iv["id"] for iv in data.get("interventions", [])}
+    out = []
+    for rec in web.get("records", []):
+        n, fields = rec["name"], dict(rec["fields"])
+        labels = [f[0] for f in rec["fields"]]
+        wanted = FILTERS_HEADER[1:] + [RECORD_MAIN, RECORD_ALSO] + list(tool_id) + STRATEGIC_HEADER[1:] + [RECORD_CHART["slow"], RECORD_CHART["scope"]]
+        if labels != wanted:
+            error("Website text.md, proposal %r: the fields must be, in order, %s" % (n, wanted))
+            continue
+        m = re.match(r"\[\*\*([^*]+)\*\*\]", rec["description"][0]["text"]) if rec["description"] else None
+        if not m or m.group(1) != n:
+            error("Website text.md, proposal %r: the description must start with its linked name, [**%s**](address)" % (n, n))
+
+        def rules(label):
+            names = [] if fields[label] == "\u2014" else fields[label].split("; ")
+            for name in names:
+                if name not in rule_id:
+                    error("Website text.md, proposal %r, %s: %r is not one of the pacing rules" % (n, label, name))
+            return [rule_id[name] for name in names if name in rule_id]
+
+        chart = {}
+        for key, label in RECORD_CHART.items():
+            chart[key] = int(fields[label]) if fields[label] in ("1", "2", "3") else fields[label]
+        out.append({"id": slug(n), "name": n, "description": rec["description"], "filters": [fields[h] for h in FILTERS_HEADER[1:]],
+                    "rules": {"main": rules(RECORD_MAIN), "also": rules(RECORD_ALSO)}, "says": rec["says"],
+                    "mechanisms": {tool_id[name]: fields[name] for name in tool_id},
+                    "strategic": [fields[h] for h in STRATEGIC_HEADER[1:]], "chart": chart})
+    return out
+
+
+def tables_from_records(records, data):
+    """The tables the site builds from the proposal records (js/builder.js, expandProposals)."""
+    names = [r["name"] for r in records]
+
+    def holders(rule, key):
+        found = [r["name"] for r in records if rule in r["rules"][key]]
+        return "; ".join(found) if found else "\u2014"
+
+    items = data.get("rules", {}).get("items", [])
+    return {
+        "items": [r["description"] for r in records],
+        "filters": [[r["name"]] + r["filters"] for r in records],
+        "strategic": [[r["name"]] + r["strategic"] for r in records],
+        "points": [{"name": r["name"], "slow": r["chart"]["slow"], "scope": r["chart"]["scope"]} for r in records],
+        "says": [[r["name"], "; ".join(" \u2192 ".join(pair) for pair in r["says"])] for r in records],
+        "ranking_header": names,
+        "ranking": [[iv["name"]] + [r["mechanisms"].get(iv["id"], "\u2014") for r in records] for iv in data.get("interventions", [])],
+        "rules": [[it["name"], it["text"], holders(it["id"], "main")] for it in items],
+        "also": [[it["name"], holders(it["id"], "also")] for it in items],
+    }
+
+
+def apply_records(data, web):
+    """Check the proposal records, compare them with Website text.md, then build the tables
+    from them on both sides, so that the checks below read the same tables as the site."""
+    records = data.get("proposalRecords")
+    if not isinstance(records, list) or not records:
+        error("data.proposalRecords must be a non-empty list, one record per proposal")
+        return
+    rule_ids = [it["id"] for it in data.get("rules", {}).get("items", [])]
+    tool_ids = [iv["id"] for iv in data.get("interventions", [])]
+    seen = set()
+    for r in records:
+        n = r.get("name")
+        for key, kind in (("id", str), ("name", str), ("description", list), ("filters", list), ("rules", dict), ("says", list), ("mechanisms", dict), ("strategic", list), ("chart", dict)):
+            if not isinstance(r.get(key), kind) or not r.get(key):
+                error("data.proposalRecords (%r): '%s' is missing or of the wrong kind" % (n, key))
+                return
+        if r["id"] != slug(n) or r["id"] in seen:
+            error("data.proposalRecords (%r): the id must be made from the name (%r) and used once" % (n, slug(n)))
+        seen.add(r["id"])
+        for key in ("main", "also"):
+            for rule in r["rules"].get(key, []):
+                if rule not in rule_ids:
+                    error("data.proposalRecords (%r): %r is not the id of a pacing rule" % (n, rule))
+        if set(r["rules"].get("main", [])) & set(r["rules"].get("also", [])):
+            error("data.proposalRecords (%r): a pacing rule is listed both as a main limit and as also contained" % n)
+        if sorted(r["mechanisms"]) != sorted(tool_ids):
+            error("data.proposalRecords (%r): 'mechanisms' needs one entry per verification mechanism: %s" % (n, tool_ids))
+        for tool, value in r["mechanisms"].items():
+            if value not in RANKING_VALUES:
+                error("data.proposalRecords (%r): %r for %r should be one of %s" % (n, value, tool, RANKING_VALUES))
+        for pair in r["says"]:
+            if not isinstance(pair, list) or not 1 <= len(pair) <= 2:
+                error("data.proposalRecords (%r): each entry of 'says' is [what it requires, the verification it names] or [a label]" % n)
+    if errors:
+        return
+    wanted = records_from_website(web, data)
+    if [r["name"] for r in records] != [r["name"] for r in wanted]:
+        error("the proposals of data.proposalRecords %s differ from the blocks of '%s' in Website text.md %s" % ([r["name"] for r in records], RECORDS_TITLE, [r["name"] for r in wanted]))
+        return
+    for got, want in zip(records, wanted):
+        for key in want:
+            if got.get(key) != want[key]:
+                error("MISMATCH proposal %r, '%s'\n               site:   %r\n               source: %r" % (got["name"], key, got.get(key), want[key]))
+    for target, tables, is_data in ((data, tables_from_records(records, data), True), (web, tables_from_records(wanted, data), False)):
+        if is_data:
+            prop, rk, ru = target["proposals"], target["ranking"], target["rules"]
+            for key in ("items", "opening"):
+                if key in prop:
+                    error("data.proposals.%s is no longer stored: it is built from data.proposalRecords" % key)
+            for holder, key in ((prop.get("filters", {}), "rows"), (prop.get("strategic", {}), "rows"), (prop.get("map", {}), "points"), (rk.get("summary", {}), "rows"), (rk, "rows"), (ru, "rows"), (ru.get("also", {}), "rows")):
+                if key in holder:
+                    error("a table of proposals is stored in the data file (%r); it is built from data.proposalRecords" % key)
+            prop["items"] = tables["items"]
+            prop["filters"]["rows"] = tables["filters"]
+            prop["strategic"]["rows"] = tables["strategic"]
+            prop["map"]["points"] = tables["points"]
+            rk["summary"]["rows"] = tables["says"]
+            rk["header"] = rk["header"][:1] + tables["ranking_header"]
+            rk["rows"] = tables["ranking"]
+            ru["rows"] = tables["rules"]
+            ru["also"]["rows"] = tables["also"]
+        else:
+            target["proposals"]["items"] = tables["items"]
+            target["filters"] = [FILTERS_HEADER] + tables["filters"]
+            target["strategic"]["table"] = [STRATEGIC_HEADER] + tables["strategic"]
+            target["ranking"]["summary"] = [SAYS_HEADER] + tables["says"]
+            target["ranking"]["table"] = [["Mechanism"] + tables["ranking_header"]] + tables["ranking"]
+            if target["rules"]["table"][0] != RULES_HEADER[:2] or [r[:2] for r in target["rules"]["table"][1:]] != [r[:2] for r in tables["rules"]]:
+                error("Website text.md, '%s': the table must have the columns %s and one row per pacing rule, as in the data" % (RULES_TITLE, RULES_HEADER[:2]))
+            target["rules"]["table"] = [RULES_HEADER] + tables["rules"]
+            target["rules_also"] = [RULES_ALSO_HEADER] + tables["also"]
 
 
 def parse_objectives(blocks):
@@ -872,7 +1037,7 @@ def check_site_text(data, method, glossary, web):
     eq("executive summary: the three questions (section 2)", [d.get("text") for d in st.get("doors", [])], web["summary"]["doors"])
 
     prop = data.get("proposals", {})
-    eq("proposals: section opening", prop.get("opening"), web.get("proposals_opening"))
+    eq("proposals: paragraph of '%s'" % DECOMPOSE_TITLE, (prop.get("decompose") or {}).get("intro"), web.get("decompose"))
     eq("proposals: intro", prop.get("intro"), web["proposals"]["intro"])
     eq("proposals: the five proposals (paragraphs, lists and links)", prop.get("items"), web["proposals"]["items"])
     proposal_names = [re.match(r"\[\*\*([^*]+)\*\*\]", g[0]["text"]).group(1) for g in web["proposals"]["items"]]
@@ -891,6 +1056,7 @@ def check_site_text(data, method, glossary, web):
     eq("ranking: legend", rk.get("legend"), web["ranking"]["legend"])
     sm = rk.get("summary", {})
     eq("ranking: paragraph before the proposals table", sm.get("intro"), web["ranking"]["summary_intro"])
+    eq("ranking: paragraph after the proposals table", sm.get("closing"), web["ranking"]["summary_closing"])
     eq("ranking: proposals table header", sm.get("header"), web["ranking"]["summary"][0])
     eq("ranking: proposals table rows", sm.get("rows"), web["ranking"]["summary"][1:])
 
@@ -1021,7 +1187,7 @@ def check_site_text(data, method, glossary, web):
     }
     labels = method.get("labels", {})
     eq("strategic considerations: paragraphs", (data.get("strategy") or {}).get("paragraphs"), web.get("strategy"))
-    for key, want in (("exploreProposals", CONSIDERED_TITLE), ("whatEachSays", SAYS_TITLE), ("reliesOn", RELIES_TITLE), ("strategicConsiderations", STRATEGY_TITLE), ("exploreMechanisms", EXPLORE_TOOLS_TITLE)):
+    for key, want in (("exploreProposals", CONSIDERED_TITLE), ("whatEachSays", SAYS_TITLE), ("decompose", DECOMPOSE_TITLE), ("reliesOn", RELIES_TITLE), ("strategicConsiderations", STRATEGY_TITLE), ("exploreMechanisms", EXPLORE_TOOLS_TITLE)):
         eq("subsection title '%s'" % key, labels.get(key), want)
     for key, want in expect.items():
         eq("section title '%s'" % key, titles.get(key), want)
@@ -1160,6 +1326,13 @@ def main():
         print("\nRESULT: FAILED (Website text.md could not be read)")
         return 1
 
+    print("\n0. Proposal records")
+    apply_records(data, web)
+    if errors:
+        print("\n  (The other checks are skipped until the proposal records are fixed.)")
+        print("\nRESULT: FAILED with %d error(s) and %d warning(s)." % (len(errors), len(warnings)))
+        return 1
+    ok("%d proposals, each one record in the data and one block in Website text.md, identical" % len(data["proposalRecords"]))
     check_structure(data, method, glossary)
     if not errors:
         check_site_text(data, method, glossary, web)
