@@ -30,10 +30,29 @@ window.PACING_DATA = {
   "introduction": [
     "An agreement to pace frontier AI development asks its participants to accept limits while their competitors could benefit from pressing ahead. Before accepting those limits, a government or company needs grounds for believing that others will respect them too. Verification supplies those grounds: evidence that the agreed pacing rules are being followed, and a way to investigate suspected violations. What can be verified therefore helps determine which agreements are possible in the first place.",
     "The difficulty is that the information needed to demonstrate compliance can itself be sensitive. A government may want evidence about a rival’s computing capacity without giving that rival access to its own facilities. A company may accept independent scrutiny while seeking to protect its research and security arrangements. An agreement must provide enough visibility to make restraint credible on terms that participants have reason to accept and maintain.",
-    "We examine this problem by connecting pacing proposals to the practical requirements of checking them. Each proposal imposes pacing rules. Each rule requires particular things to be established, i.e. verification objectives. Verification mechanisms can establish some objectives, provide supporting evidence for others, and leave others open. Bringing mechanisms together into a verification package makes it possible to examine these contributions alongside the access and government effort they require.",
-    "This site's central question is therefore practical: for the pacing rules under consideration, what could a verification package establish, what would remain unverified, and what would gaining more assurance ask of the parties? The proposals provide starting points; the mechanism assessments and package builder allow those questions to be explored rule by rule.",
-    "This site develops one part of the research agenda in [*Pacing the Frontier*](https://pacing.tech/): understanding how verification requirements and the responses they induce affect the prospects for coordinated restraint."
+    "This site develops one part of the research agenda in [*Pacing the Frontier*](https://pacing.tech/): understanding how tradeoffs between verification and invasiveness affect the prospects for pacing AI development. This site's central question is practical: for the pacing proposals (and rules) under consideration, what could a verification package establish, what would remain unverified, and what would gaining more assurance ask of relevant parties? Pacing proposals provide starting points for the discussion; the mechanism assessments and package builder allow these questions to be explored more in depth."
   ],
+  "methodology": {
+    "opening": "We examine this problem by connecting pacing proposals to the practical requirements of checking them.",
+    "parts": [
+      {
+        "title": "Pacing proposal → pacing rules",
+        "text": "The goal of a **pacing proposal** is to impose multiple **pacing rules**:\n\n[Diagram: Pacing proposal → Pacing rule 1; Pacing rule 2; etc.]\n\nAn example of a pacing rule would be a cap on computing power."
+      },
+      {
+        "title": "Pacing rules → verification objectives",
+        "text": "Verifying that a pacing rule is adequately followed requires particular things to be established, which we call “**verification objectives**”, following the literature on nuclear arms verification ([Bonin et al. 2020](https://www.osti.gov/servlets/purl/1798426)).\n\n[Diagram: Pacing rule → Verification objective 1; Verification objective 2; etc.]\n\nFor example, verification objectives for a cap on computing power would include verifying how much computing power each actor holds and verifying that no chips are used outside the count."
+      },
+      {
+        "title": "Verification objectives → verification mechanisms",
+        "text": "A **verification mechanism** is a way of checking that a verification objective is being achieved (which helps establishing that a pacing rule is being followed).\n\nFor example, verifying how much computing power each actor holds can be done using a register of chips. A verification mechanism might fail to fully achieve a verification objective on its own, but can help support the objective nonetheless."
+      },
+      {
+        "title": "Verification mechanisms → verification package",
+        "text": "Within this project, a pacing rule counts as verified only as far as its objectives are established, which a single verification mechanism will often fail to do. For this reason, authors in the verification literature often recommend adopting by bringing multiple mechanisms together into a layered verification package ([Baker at al., 2025](https://arxiv.org/abs/2507.15916)).\n\nEach verification mechanism adopted in a package helps verify compliance, while together they give more assurance that verification objectives are being achieved, possibly even providing redundancy. A verification package does one of three things for each verification objective:\n\n- **Established:** a verification mechanism in the package can show it on its own.\n\n- **Supported:** a mechanism in the package adds evidence, but cannot show it alone.\n\n- **Open:** no mechanism in the package bears on it."
+      }
+    ]
+  },
   "summary": {
     "paragraphs": [
       "Any credible, substantive and sustained agreement to pace frontier AI development must be accompanied by solid verification mechanisms, irrespective of the specific pacing policy adopted. This site compares mechanisms for verifying such an agreement, and what each verification mechanism would ask of governments, AI developers and infrastructure providers.",

@@ -19,6 +19,7 @@
 window.PACING_METHOD = {
   "sectionTitles": {
     "summary": "Executive summary",
+    "methodology": "Methodology",
     "proposals": "Pacing proposals and how to verify them",
     "tools": "Verification mechanisms",
     "builder": "Verification package builder",

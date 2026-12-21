@@ -314,9 +314,12 @@
   // THE MAIN PAGE
   // =====================================================================
 
-  var homeOrder = ["proposals", "tools", "builder", "appendix"];
+  var homeOrder = ["introduction", "methodology", "proposals", "tools", "builder", "appendix"];
   // The contents list: the numbered sections, each with its subsections.
+  function methodId(title) { return "method-" + title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""); }
   var homeContents = [
+    { id: "introduction", label: L.introduction },
+    { id: "methodology", label: T.methodology, children: DATA.methodology.parts.map(function (part) { return { id: methodId(part.title), label: part.title }; }) },
     { id: "proposals", label: T.proposals, children: [{ id: "explore-proposals", label: L.exploreProposals }, { id: "what-each-says", label: L.whatEachSays }] },
     { id: "tools", label: T.tools, children: [{ id: "most-core", label: L.reliesOn }, { id: "strategic-considerations", label: L.strategicConsiderations }, { id: "explore-mechanisms", label: L.exploreMechanisms }] },
     { id: "builder", label: T.builder },
@@ -771,15 +774,45 @@
     return s;
   }
 
+  // Methodology: an opening line, then one subsection per step of the chain from a pacing
+  // proposal to a verification package. In the text, "[Diagram: A → b; c]" is drawn as a box
+  // split into its parts, and a list of the three statuses is shown with their tags.
+  function renderMethodology(ctx) {
+    var m = DATA.methodology;
+    var s = h("section", { id: "methodology", class: "intro method", "aria-labelledby": "methodology-title" }, [sectionHead("methodology", T.methodology), para(m.opening, ctx)]);
+    m.parts.forEach(function (part) {
+      s.appendChild(h("h3", { id: methodId(part.title) }, part.title));
+      var list = null;
+      part.text.split("\n\n").forEach(function (block) {
+        var d = /^\[Diagram: (.+?) \u2192 (.+)\]$/.exec(block);
+        var st = /^- \*\*(Established|Supported|Open):\*\* (.+)$/.exec(block);
+        if (!st) { list = null; }
+        if (d) {
+          var parts = d[2].split("; ");
+          s.appendChild(h("div", { class: "split-rule split-example", role: "img", "aria-label": d[1] + " split into: " + parts.join(", ") }, [
+            h("div", { class: "split-name" }, d[1]),
+            h("div", { class: "split-link" }),
+            h("ul", { class: "split-list" }, parts.map(function (text) { return h("li", null, text); }))
+          ]));
+        } else if (st) {
+          if (!list) { list = h("ul", { class: "status-key" }); s.appendChild(list); }
+          list.appendChild(h("li", null, [statusBadge(st[1].toLowerCase()), h("span", null, st[2])]));
+        } else { s.appendChild(para(block, ctx)); }
+      });
+    });
+    return s;
+  }
+
   function renderHome() {
     var ctx = newCtx();
     document.title = DATA.siteTitle;
-    view.appendChild(h("header", { class: "site-head", id: "introduction" }, [
+    view.appendChild(h("header", { class: "site-head" }, [
       h("h1", { tabindex: "-1" }, DATA.siteTitle)
     ]));
     view.appendChild(renderSummary(ctx));
     view.appendChild(h("section", { id: "introduction", class: "intro", "aria-labelledby": "introduction-title" },
-      [h("div", { class: "section-heading" }, h("h2", { id: "introduction-title" }, L.introduction))].concat(DATA.introduction.map(function (p) { return para(p, ctx); }))));
+      [sectionHead("introduction", L.introduction)].concat(DATA.introduction.map(function (p) { return para(p, ctx); }))));
+    view.appendChild(renderMethodology(ctx));
     view.appendChild(contents(homeContents));
     view.appendChild(renderProposals(ctx));
     view.appendChild(renderMechanisms(ctx));
@@ -1166,16 +1199,8 @@
     supporting: "supporting measure",
     means: "What this means for the agreement",
     principal: "Principal unresolved issue", requirement: "Key implementation requirement",
-    introTerms: "Introduction and key terms", split: "Pacing rules split into verification objectives: what can and cannot be verified?",
+    split: "Pacing rules split into verification objectives: what can and cannot be verified?",
     splitShort: "Pacing rules split into verification objectives", mainAlone: "For its main limits alone: ", groupMain: "Main limits", groupAlso: "Also contains", colRule: "Pacing rule", colObjectives: "Verification objectives", expandAll: "Expand all", collapseAll: "Collapse all",
-    introTerms1: "A **pacing rule** is one obligation that a pacing proposal imposes, such as a cap on computing power. A **verification mechanism** is a way of checking that a pacing rule is followed, such as a register of chips. A **verification package** is a set of verification mechanisms used together.",
-    introTerms2: "Verifying a pacing rule means establishing several things at once. For a cap on computing power, these include how much computing power each actor holds and that no chips are used outside the count. Each is a **verification objective**.",
-    introExample: ["Pacing rule", ["Verification objective 1", "Verification objective 2", "etc."]],
-    introExampleLabel: "A pacing rule split into its verification objectives",
-    introStatuses: "A verification package does one of three things for each verification objective:",
-    introSuggested: "The package shown above scores highest for the weights chosen in the builder, on four dimensions: ",
-    introAlternative: "The package shown above is an alternative to the one that scores highest for the weights chosen in the builder. Packages are compared on four dimensions: ",
-    introDimensions: "**assurance** (the share of verification objectives it establishes, one it only supports counting for half), **intrusiveness** (the deepest access any of its mechanisms needs from AI labs), **cost** (the heaviest burden any of them places on government) and **feasibility** (how soon the slowest is available, and how well each fits the setting).",
     noneOnSite: "No verification mechanism on this site establishes it",
     implementation: "What implementation requires", byMechanism: "Mechanism by mechanism",
     alternatives: "Compare your options",
@@ -1186,11 +1211,6 @@
     detail: "Further detail", print: "Print or save as PDF"
   };
   var statusWord = { established: "established", supported: "supported", open: "open" };
-  var statusNote = {
-    established: "a verification mechanism in the package can show it on its own.",
-    supported: "a mechanism in the package adds evidence, but cannot show it alone.",
-    open: "no mechanism in the package bears on it."
-  };
   // One plain line icon per party, drawn here so that nothing is loaded from elsewhere.
   var ACTOR_ICONS = {
     "Governments": '<path d="M3 21h18M5 21V10M9 21V10M15 21V10M19 21V10M3 10h18L12 4 3 10z"/>',
@@ -1224,22 +1244,6 @@
   }
   function tile(label, value, note) {
     return h("div", { class: "assess-tile" }, [h("dt", null, label), h("dd", null, [h("span", { class: "tile-value" }, value), h("span", { class: "tile-note" }, note)])]);
-  }
-
-  // The section after the card: the key terms in prose, a small drawing of a pacing rule split
-  // into its verification objectives, the three statuses, and the four dimensions of the card.
-  function introAndTerms(result) {
-    return [h("h2", { id: "intro-terms" }, P.introTerms),
-      h("p", null, rich(P.introTerms1, null)),
-      h("p", null, rich(P.introTerms2, null)),
-      h("div", { class: "split-rule split-example", role: "img", "aria-label": P.introExampleLabel }, [
-        h("div", { class: "split-name" }, P.introExample[0]),
-        h("div", { class: "split-link" }),
-        h("ul", { class: "split-list" }, P.introExample[1].map(function (text) { return h("li", null, text); }))
-      ]),
-      h("p", null, P.introStatuses),
-      h("ul", { class: "status-key" }, ["established", "supported", "open"].map(function (s) { return h("li", null, [statusBadge(s), h("span", null, statusNote[s])]); })),
-      h("p", null, rich((result.manual ? P.introAlternative : P.introSuggested) + P.introDimensions, null))];
   }
 
   // Each pacing rule drawn beside the verification objectives it splits into: the rule on the
@@ -1445,7 +1449,6 @@
 
     add(h("p", { class: "print-only" }, "Verifying agreements to pace AI. " + location.href));
     add(assessmentCard(result, a));
-    add(introAndTerms(result));
     add(splitBlock(result, ctx));
     add(asksBlock(result, a));
     if (alt) { add(alternativesBlock(result, alt)); }
@@ -1672,7 +1675,6 @@
     view.appendChild(output);
     var sections = [
       { id: "assessment", label: "Assessment" },
-      { id: "intro-terms", label: P.introTerms },
       { id: "split", label: P.splitShort },
       { id: "what-it-asks", label: P.implementation },
       { id: "alternatives", label: P.alternatives },

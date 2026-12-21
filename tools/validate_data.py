@@ -91,9 +91,9 @@ STANCES = ["cooperate", "circumvent", "undermine"]
 TOOL_KEYWORDS = {"ledger": ["ledger"], "inspections": ["inspection"], "evaluations": ["evaluation"],
                  "bandwidth": ["interconnect", "bandwidth"], "metering": ["metering"]}
 # Top-level fields of data/interventions.js (anything else is left over from an older version).
-DATA_KEYS = ["siteTitle", "introduction", "summary", "proposals", "ranking", "rules", "builder", "strategy", "mechanisms", "requirements", "asks", "objectives", "interventions"]
+DATA_KEYS = ["siteTitle", "introduction", "methodology", "summary", "proposals", "ranking", "rules", "builder", "strategy", "mechanisms", "requirements", "asks", "objectives", "interventions"]
 # Section titles in data/method.js.
-TITLE_KEYS = ["summary", "proposals", "tools", "builder", "appendix", "howWeScore", "glossary"]
+TITLE_KEYS = ["summary", "methodology", "proposals", "tools", "builder", "appendix", "howWeScore", "glossary"]
 # The four routes to more capable AI (Agenda section 3.2), as the "routes" field of each tool names them,
 # and the values it may hold.
 ROUTES = ["compute", "algorithms", "postTraining", "elicitation"]
@@ -312,15 +312,19 @@ def parse_website(path):
             web["headings"].append(h2)
         if h2 == "Site title":
             web["site_title"] = paras[0]
-        elif h2 == "Introduction":
+        elif h2 == "1. Introduction":
             web["introduction"] = paras
+        elif h2 == "2. Methodology" and h3 is None:
+            web["methodology"] = {"opening": "\n\n".join(paras), "parts": []}
+        elif h2 == "2. Methodology":
+            web["methodology"]["parts"].append({"title": h3, "text": "\n\n".join(("- " + b[1]) if b[0] == "li" else b[1] for b in blocks if b[0] in ("p", "li"))})
         elif h2 == "Executive summary":
             web["summary"] = {"paragraphs": paras, "doors": [b[1] for b in blocks if b[0] == "li"]}
-        elif h2.startswith("1.") and h3 is None:
-            web["proposals_opening"] = "\n\n".join(paras)
-        elif h2.startswith("2.") and h3 is None:
-            web["mechanisms_opening"] = "\n\n".join(paras)
         elif h2.startswith("3.") and h3 is None:
+            web["proposals_opening"] = "\n\n".join(paras)
+        elif h2.startswith("4.") and h3 is None:
+            web["mechanisms_opening"] = "\n\n".join(paras)
+        elif h2.startswith("5.") and h3 is None:
             web["builder_opening"] = "\n\n".join(("- " + b[1]) if b[0] == "li" else b[1] for b in blocks if b[0] in ("p", "li"))
         elif h3 == CONSIDERED_TITLE:
             web["proposals"] = parse_proposals(blocks)
@@ -343,19 +347,19 @@ def parse_website(path):
         elif h3 == EXPLORE_TOOLS_TITLE:
             web["tools_intro"] = [p for p in paras if not p.startswith("**")]
             web["tool_descriptions"] = paras
-        elif h2.startswith("3.") and h3 == REQUIREMENTS_TITLE:
+        elif h2.startswith("5.") and h3 == REQUIREMENTS_TITLE:
             web["requirements"] = {"intro": paras, "table": [b[1] for b in blocks if b[0] == "table"][0]}
-        elif h2.startswith("3.") and h3 == ASKS_TITLE:
+        elif h2.startswith("5.") and h3 == ASKS_TITLE:
             web["asks"] = [b[1] for b in blocks if b[0] == "table"][0]
-        elif h2.startswith("3.") and h3 == OBJECTIVES_TITLE:
+        elif h2.startswith("5.") and h3 == OBJECTIVES_TITLE:
             web["objectives"] = parse_objectives(blocks)
         elif h3 == BUILDER_TEXT_TITLE:
             web["builder"] = parse_builder(blocks)
         elif h2 == "Mechanism pages" and h3:
             web["tools"][h3] = parse_tool(blocks)
-        elif h2.startswith("4.") and h3 == "How we score":
+        elif h2.startswith("6.") and h3 == "How we score":
             web["how_we_score"] = {"blocks": blocks}
-        elif h2.startswith("4.") and h3 == "Glossary":
+        elif h2.startswith("6.") and h3 == "Glossary":
             terms = []
             for kind, value in blocks:
                 m = re.fullmatch(r"\*\*(.+?):\*\* (.+)", value) if kind == "li" else None
@@ -857,6 +861,7 @@ def check_site_text(data, method, glossary, web):
 
     eq("site title", data.get("siteTitle"), web["site_title"])
     eq("introduction (paragraphs)", data.get("introduction"), web["introduction"])
+    eq("methodology (opening and subsections)", data.get("methodology"), web.get("methodology"))
     for page in ("index.html", "tool.html"):
         html = (SITE / page).read_text(encoding="utf-8")
         m = re.search(r"<title>(.*?)</title>", html, flags=re.S)
@@ -1007,10 +1012,11 @@ def check_site_text(data, method, glossary, web):
     titles = method.get("sectionTitles", {})
     expect = {
         "summary": "Executive summary",
-        "proposals": next(v for k, v in wanted.items() if k.startswith("1.")),
-        "tools": next(v for k, v in wanted.items() if k.startswith("2.")),
-        "builder": next(v for k, v in wanted.items() if k.startswith("3.")),
-        "appendix": next(v for k, v in wanted.items() if k.startswith("4.")),
+        "methodology": next(v for k, v in wanted.items() if k.startswith("2.")),
+        "proposals": next(v for k, v in wanted.items() if k.startswith("3.")),
+        "tools": next(v for k, v in wanted.items() if k.startswith("4.")),
+        "builder": next(v for k, v in wanted.items() if k.startswith("5.")),
+        "appendix": next(v for k, v in wanted.items() if k.startswith("6.")),
         "howWeScore": "How we score",
     }
     labels = method.get("labels", {})
@@ -1059,7 +1065,7 @@ def check_glossary(glossary, web):
             error("glossary: every entry needs term, match (a list) and definition: %r" % g.get("term"))
     # Which terms appear in the site's text? A term nobody can see is only a warning.
     corpus = " ".join(
-        [web["site_title"]] + web["introduction"] + web["summary"]["paragraphs"] + web["summary"]["doors"]
+        [web["site_title"]] + web["introduction"] + [web["methodology"]["opening"]] + [x["text"] for x in web["methodology"]["parts"]] + web["summary"]["paragraphs"] + web["summary"]["doors"]
         + [web["proposals"]["intro"]] + [flatten_text(g) for g in web["proposals"]["items"]] + web["map"]
         + [web["strategic"]["intro"]] + [" ".join(r) for r in web["strategic"]["table"]]
         + [x for x in (web["ranking"]["intro"], web["ranking"]["legend"], web["ranking"]["summary_intro"]) if x] + [" ".join(r) for r in web["ranking"]["summary"]]
