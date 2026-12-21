@@ -322,7 +322,7 @@
     { id: "introduction", label: L.introduction },
     { id: "methodology", label: T.methodology, children: DATA.methodology.parts.map(function (part) { return { id: methodId(part.title), label: part.title }; }) },
     { id: "proposals", label: T.proposals, children: [{ id: "explore-proposals", label: L.exploreProposals }, { id: "implicit-gaps", label: L.whatEachSays }, { id: "decompose-rules", label: L.decompose }] },
-    { id: "tools", label: T.tools, children: [{ id: "most-core", label: L.reliesOn }, { id: "strategic-considerations", label: L.strategicConsiderations }, { id: "explore-mechanisms", label: L.exploreMechanisms }] },
+    { id: "tools", label: T.tools, children: [{ id: "most-core", label: L.reliesOn }, { id: "explore-mechanisms", label: L.exploreMechanisms }, { id: "strategic-considerations", label: L.strategicConsiderations }] },
     { id: "builder", label: T.builder },
     { id: "appendix", label: T.appendix, children: [{ id: "our-classifications", label: "Our classifications" }, { id: "glossary", label: T.glossary }, { id: "sources", label: L.sources }] }
   ];
@@ -414,6 +414,15 @@
   }
 
   // "Where the proposals sit": a 3 x 3 grid, one cell per combination of the two axes.
+  // Figures are numbered in the order they appear on the page. In the text, a line
+  // "[Figure: title]" just before a drawing becomes its caption.
+  var figureCount = 0;
+  function figureCaption(title) {
+    figureCount += 1;
+    return h("p", { class: "caption" }, [h("span", { class: "caption-number" }, "Figure " + figureCount), " \u00b7 ", title]);
+  }
+  var FIGURE_LINE = /^\[Figure: (.+)\]$/;
+
   // A caption: the table or figure number, then its title.
   function caption(key, title) {
     var num = (METHOD.captions || {})[key];
@@ -566,7 +575,9 @@
       rulesBox.textContent = "";
       rulesBox.appendChild(caption("rulesGrid", L.rulesGridTable));
       rulesBox.appendChild(rulesGrid(tableNames()));
-      rulesBox.appendChild(h("p", { class: "legend" }, rich(L.rulesGridLegend, null)));
+      rulesBox.appendChild(h("p", { class: "rules-legend" }, [
+        h("span", null, [ruleMark("full", ""), L.rulesGridMain]), h("span", null, [ruleMark("half", ""), L.rulesGridAlso])
+      ]));
     }
     selectionListeners.push(function () { drawList(); drawChosen(); drawSays(); drawRulesGrid(); refreshScrollCues(); });
     drawList(); drawChosen(); drawSays(); drawRulesGrid();
@@ -597,6 +608,7 @@
 
   // Table 2: the proposals down the side, the seven pacing rules across the top, and a tag
   // where a proposal imposes the rule as a main limit or also contains it.
+  function ruleMark(kind, label) { return h("span", { class: "mark mark-" + kind, role: "img", "aria-label": label }); }
   function rulesGrid(names) {
     var recs = names.map(function (name) { return DATA.proposalRecords.filter(function (r) { return r.name === name; })[0]; }).filter(Boolean);
     return h("div", { class: "method-grid-wrap table-scroll", tabindex: "0", role: "region", "aria-label": L.rulesGridTable }, h("table", { class: "method-grid rules-grid" }, [
@@ -604,7 +616,7 @@
       h("tbody", null, recs.map(function (r) {
         return h("tr", null, [h("th", { scope: "row" }, h("span", { class: "grid-objective" }, r.name))].concat(DATA.rules.items.map(function (item) {
           var main = r.rules.main.indexOf(item.id) !== -1, also = r.rules.also.indexOf(item.id) !== -1;
-          return h("td", null, main ? h("span", { class: "rank rank-core" }, L.rulesGridMain) : also ? h("span", { class: "rank rank-partial" }, L.rulesGridAlso) : null);
+          return h("td", null, main ? ruleMark("full", L.rulesGridMain) : also ? ruleMark("half", L.rulesGridAlso) : null);
         })));
       }))
     ]));
@@ -764,8 +776,6 @@
       sectionHead("tools", T.tools),
       h("div", null, DATA.mechanisms.opening.split("\n\n").map(function (p) { return para(p, pageCtx); })),
       h("div", { id: "most-core", class: "subsection relies-block" }, [h("h3", null, L.reliesOn), h("div", null, DATA.ranking.intro.split("\n\n").map(function (p) { return para(p, pageCtx); })), coreBox]),
-      h("div", { id: "strategic-considerations", class: "subsection strategy" }, [h("h3", null, L.strategicConsiderations)].concat(
-        DATA.strategy.paragraphs.map(function (ptext, i, list) { return h("p", { class: i === list.length - 1 ? "strategy-sources" : null }, rich(ptext, pageCtx)); }))),
       h("div", { id: "explore-mechanisms", class: "subsection" }, [
         h("h3", null, L.exploreMechanisms),
         h("div", null, DATA.mechanisms.exploreIntro.split("\n\n").map(function (p) { return para(p, pageCtx); })),
@@ -778,7 +788,9 @@
           ])
         ]),
         cards
-      ])
+      ]),
+      h("div", { id: "strategic-considerations", class: "subsection strategy" }, [h("h3", null, L.strategicConsiderations)].concat(
+        DATA.strategy.paragraphs.map(function (ptext, i, list) { return h("p", { class: i === list.length - 1 ? "strategy-sources" : null }, rich(ptext, pageCtx)); })))
     ]);
   }
 
@@ -853,8 +865,11 @@
         var d = /^\[Diagram: (.+?) \u2192 (.+)\]$/.exec(block);
         var st = /^- \*\*(Established|Supported|Open):\*\* (.+)$/.exec(block);
         var grid = /^\[Grid: (.+)\]$/.exec(block);
+        var figure = FIGURE_LINE.exec(block);
         if (!st) { list = null; }
-        if (grid) {
+        if (figure) {
+          s.appendChild(figureCaption(figure[1]));
+        } else if (grid) {
           s.appendChild(methodGrid(grid[1]));
         } else if (d) {
           var parts = d[2].split("; ");
@@ -881,8 +896,8 @@
     view.appendChild(renderSummary(ctx));
     view.appendChild(h("section", { id: "introduction", class: "intro", "aria-labelledby": "introduction-title" },
       [sectionHead("introduction", L.introduction)].concat(DATA.introduction.map(function (p) {
-        var chain = /^\[Chain: (.+)\]$/.exec(p);
-        return chain ? chainDrawing(chain[1]) : para(p, ctx);
+        var chain = /^\[Chain: (.+)\]$/.exec(p), figure = FIGURE_LINE.exec(p);
+        return figure ? figureCaption(figure[1]) : chain ? chainDrawing(chain[1]) : para(p, ctx);
       }))));
     view.appendChild(renderMethodology(ctx));
     view.appendChild(contents(homeContents));
