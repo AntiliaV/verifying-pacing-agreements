@@ -256,7 +256,7 @@ window.PACING_GLOSSARY = [
       "mechanisms",
       "mechanism"
     ],
-    "definition": "A way of checking that a pacing rule is followed, such as a register of chips, an inspection or a test of a model."
+    "definition": "A way of checking that a verification objective is being achieved, such as a register of chips, an inspection or a test of a model."
   },
   {
     "term": "Verification package",

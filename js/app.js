@@ -777,6 +777,26 @@
   // Methodology: an opening line, then one subsection per step of the chain from a pacing
   // proposal to a verification package. In the text, "[Diagram: A → b; c]" is drawn as a box
   // split into its parts, and a list of the three statuses is shown with their tags.
+  // "[Grid: | column | column // row | cell | cell]": verification objectives down the side,
+  // verification mechanisms across the top, a tag in each cell. A column whose title starts
+  // with "\u2192 " is the result for the package, set apart from the others.
+  var GRID_TAGS = { "Establishes": "core", "Established": "core", "Supports": "partial", "Supported": "partial", "No bearing": "option", "Open": "option" };
+  function methodGrid(spec) {
+    var rows = spec.split(" // ").map(function (row) { return row.replace(/^\|/, " |").split(" | ").map(function (c) { return c.trim(); }); });
+    var head = rows[0].slice(1);
+    var isResult = head.map(function (title) { return title.slice(0, 2) === "\u2192 "; });
+    return h("div", { class: "method-grid-wrap" }, h("table", { class: "method-grid" }, [
+      h("thead", null, h("tr", null, [h("td", null, "")].concat(head.map(function (title, i) {
+        return h("th", { scope: "col", class: isResult[i] ? "is-result" : null }, isResult[i] ? title.slice(2) : title);
+      })))),
+      h("tbody", null, rows.slice(1).map(function (row) {
+        return h("tr", null, [h("th", { scope: "row" }, h("span", { class: "grid-objective" }, row[0]))].concat(row.slice(1).map(function (cell, i) {
+          return h("td", { class: isResult[i] ? "is-result" : null }, h("span", { class: "rank rank-" + (GRID_TAGS[cell] || "option") }, cell));
+        })));
+      }))
+    ]));
+  }
+
   function renderMethodology(ctx) {
     var m = DATA.methodology;
     var s = h("section", { id: "methodology", class: "intro method", "aria-labelledby": "methodology-title" }, [sectionHead("methodology", T.methodology), para(m.opening, ctx)]);
@@ -786,8 +806,11 @@
       part.text.split("\n\n").forEach(function (block) {
         var d = /^\[Diagram: (.+?) \u2192 (.+)\]$/.exec(block);
         var st = /^- \*\*(Established|Supported|Open):\*\* (.+)$/.exec(block);
+        var grid = /^\[Grid: (.+)\]$/.exec(block);
         if (!st) { list = null; }
-        if (d) {
+        if (grid) {
+          s.appendChild(methodGrid(grid[1]));
+        } else if (d) {
           var parts = d[2].split("; ");
           s.appendChild(h("div", { class: "split-rule split-example", role: "img", "aria-label": d[1] + " split into: " + parts.join(", ") }, [
             h("div", { class: "split-name" }, d[1]),
@@ -1199,6 +1222,7 @@
     supporting: "supporting measure",
     means: "What this means for the agreement",
     principal: "Principal unresolved issue", requirement: "Key implementation requirement",
+    methodPointer: "The terms and tags used on this page are explained on the main page, under ",
     split: "Pacing rules split into verification objectives: what can and cannot be verified?",
     splitShort: "Pacing rules split into verification objectives", mainAlone: "For its main limits alone: ", groupMain: "Main limits", groupAlso: "Also contains", colRule: "Pacing rule", colObjectives: "Verification objectives", expandAll: "Expand all", collapseAll: "Collapse all",
     noneOnSite: "No verification mechanism on this site establishes it",
@@ -1449,6 +1473,7 @@
 
     add(h("p", { class: "print-only" }, "Verifying agreements to pace AI. " + location.href));
     add(assessmentCard(result, a));
+    add(h("p", { class: "method-pointer" }, [P.methodPointer, h("a", { href: "index.html#methodology" }, T.methodology), "."]));
     add(splitBlock(result, ctx));
     add(asksBlock(result, a));
     if (alt) { add(alternativesBlock(result, alt)); }

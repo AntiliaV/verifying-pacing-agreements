@@ -926,6 +926,24 @@ button.split-name::before { content: "\25B8"; color: var(--link); font-size: .85
 .package-output .split-example + p { margin-top: 0; }
 @media print { .split-tools { display: none; } .split-list > li { break-inside: avoid; } }
 @media print { .split-example { break-inside: avoid; } }
+/* Methodology: a grid of verification objectives (rows) against verification mechanisms (columns). */
+.method-grid-wrap { margin: 1.2rem 0 1.6rem; overflow-x: auto; }
+.method-grid { width: 100%; border-collapse: separate; border-spacing: .5rem 0; table-layout: fixed; font: .88rem/1.5 var(--sans); }
+.method-grid thead th { padding: 0 .2rem .2rem; color: var(--muted); font-size: .78rem; font-weight: 500; line-height: 1.35; text-align: center; vertical-align: bottom; }
+.method-grid thead td { width: 34%; }
+.method-grid tbody th { padding: .18rem 0; font-weight: 400; text-align: left; }
+.method-grid .grid-objective { display: block; padding: .5rem .8rem; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); }
+.method-grid tbody td { padding: .18rem 0; text-align: center; }
+.method-grid .rank { display: inline-block; min-width: 6.4rem; text-align: center; }
+.method-grid th.is-result, .method-grid td.is-result { border-left: 1px solid #9aa89f; padding-left: .5rem; }
+.method-grid thead th.is-result { color: var(--ink); font-weight: 650; }
+.method-pointer { margin: 1rem 0 0; color: var(--muted); font: .88rem/1.5 var(--sans); }
+@media (max-width: 640px) {
+  .method-grid { min-width: 30rem; }
+  .method-grid .rank { min-width: 0; }
+}
+@media print { .method-grid-wrap { break-inside: avoid; } }
+
 
 
 /* Under a proposal's description: the pacing rules it contains, main limits first. */
