@@ -624,12 +624,28 @@
 
   // The whole chain, from pacing proposal to verification package: boxes joined by arrows,
   // with the verb that links two boxes under their arrow. "[Chain: box → verb → box → ...]".
+  // " | label: last N" at the end puts a bracket with that label under the last N boxes.
+  // The group's starting width counts its inner arrow and the padding and border of its boxes,
+  // so that its boxes come out as wide as the others (see .flow-box and .flow-link in the styles).
   function chainDrawing(spec) {
-    var parts = spec.split(" \u2192 ");
-    return h("div", { class: "flow", role: "img", "aria-label": parts.join(" ") }, parts.map(function (text, i) {
+    var bracket = /^(.+) \| (.+): last (\d+)$/.exec(spec);
+    var parts = (bracket ? bracket[1] : spec).split(" \u2192 ");
+    var nodes = parts.map(function (text, i) {
       return i % 2 === 0 ? h("div", { class: "flow-box" }, text)
         : h("div", { class: "flow-link" }, [h("span", { class: "flow-arrow", "aria-hidden": "true" }), h("span", { class: "flow-verb" }, text)]);
-    }));
+    });
+    var label = parts.join(" ");
+    if (bracket) {
+      var span = Number(bracket[3]);
+      var grouped = nodes.splice(nodes.length - (2 * span - 1));
+      nodes.push(h("div", { class: "flow-group", style: "flex: " + span + " 1 calc(" + ((span - 1) * 4.2) + "rem + " + span + " * (.5rem + 2px))" }, [
+        h("div", { class: "flow-group-row" }, grouped),
+        h("div", { class: "flow-bracket" }),
+        h("div", { class: "flow-bracket-label" }, bracket[2])
+      ]));
+      label += ". " + bracket[2] + ": " + parts.filter(function (x, i) { return i % 2 === 0; }).slice(-span).join(", ");
+    }
+    return h("div", { class: "flow", role: "img", "aria-label": label }, nodes);
   }
 
   // Under a proposal's description: every pacing rule it contains, its main limits first.
