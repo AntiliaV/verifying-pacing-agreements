@@ -298,6 +298,10 @@ window.PACING_METHOD = {
     "ranking": "Table 3"
   },
   "topN": 5,
+  "defaultSelectedProposals": [
+    "we-must-pace-the-frontier",
+    "hardwired-pause"
+  ],
   "alwaysShownProposals": [
     "we-must-pace-the-frontier",
     "hardwired-pause"

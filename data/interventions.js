@@ -26,7 +26,7 @@
 // This file must stay valid JSON after "window.PACING_DATA =".
 
 window.PACING_DATA = {
-  "siteTitle": "Verifying agreements to pace AI",
+  "siteTitle": "Verifying agreements to pace frontier AI",
   "introduction": [
     "An agreement to pace frontier AI development asks its participants to accept limits while their competitors could benefit from pressing ahead. Before accepting those limits, a government or company needs grounds for believing that others will respect them too. Verification supplies those grounds: evidence that the agreed pacing rules are being followed, and a way to investigate suspected violations. What can be verified therefore helps determine which agreements are possible in the first place.",
     "The difficulty is that the information needed to demonstrate compliance can itself be sensitive. A government may want evidence about a rival’s computing capacity without giving that rival access to its own facilities. A company may accept independent scrutiny while seeking to protect its research and security arrangements. An agreement must provide enough visibility to make restraint credible on terms that participants have reason to accept and maintain.",
@@ -38,15 +38,15 @@ window.PACING_DATA = {
     "parts": [
       {
         "title": "Pacing proposal → pacing rules",
-        "text": "The goal of a **pacing proposal** is to impose multiple **pacing rules**:\n\n[Diagram: Pacing proposal → Pacing rule 1; Pacing rule 2; etc.]\n\nAn example of a pacing rule would be a cap on computing power."
+        "text": "The goal of a pacing proposal is to impose multiple pacing rules:\n\n[Diagram: Pacing proposal → Pacing rule 1; Pacing rule 2; etc.]\n\nAn example of a pacing rule would be a cap on computing power."
       },
       {
         "title": "Pacing rules → verification objectives",
-        "text": "Verifying that a pacing rule is adequately followed requires particular things to be established, which we call “**verification objectives**”, following the literature on nuclear arms verification ([Bonin et al. 2020](https://www.osti.gov/servlets/purl/1798426)).\n\n[Diagram: Pacing rule → Verification objective 1; Verification objective 2; etc.]\n\nFor example, verification objectives for a cap on computing power would include verifying how much computing power each actor holds and verifying that no chips are used outside the count.\n\nWe derive the verification objectives of every pacing rule from the same five questions. What falls under the rule, and who holds it (**inventory**)? Is what the parties declare accurate (**declared activity**)? Does what they declare meet the rule (**compliance**)? Is anything left undeclared at the sites that are known (**completeness at declared sites**), or at sites that are not (**completeness elsewhere**)?\n\nThe questions come from nuclear safeguards, where the International Atomic Energy Agency checks that what a state declares is correct and that it is complete. [Baker et al. (2025)](https://arxiv.org/abs/2507.15916) adapt this pair to agreements on AI computing power and add a check: that what is declared, even if accurate, has the properties the rule requires. We apply the same checks to whatever a pacing rule covers (chips, training runs or models), and put first the question of what the rule covers at all.\n\nA violator needs only one gap, so a pacing rule is only as well verified as its weakest objective (Baker et al. 2025). The package page therefore names the principal unresolved issue alongside the share of objectives established."
+        "text": "Verifying that a pacing rule is adequately followed requires particular things to be established, which we call “verification objectives”, following the literature on nuclear arms verification ([Bonin et al. 2020](https://www.osti.gov/servlets/purl/1798426)).\n\n[Diagram: Pacing rule → Verification objective 1; Verification objective 2; etc.]\n\nFor example, verification objectives for a cap on computing power would include verifying how much computing power each actor holds and verifying that no chips are used outside the count.\n\nWe derive the verification objectives of every pacing rule from the same five questions. What falls under the rule, and who holds it (**inventory**)? Is what the parties declare accurate (**declared activity**)? Does what they declare meet the rule (**compliance**)? Is anything left undeclared at the sites that are known (**completeness at declared sites**), or at sites that are not (**completeness elsewhere**)?\n\nThe questions come from nuclear safeguards, where the International Atomic Energy Agency checks that what a state declares is correct and that it is complete. [Baker et al. (2025)](https://arxiv.org/abs/2507.15916) adapt this pair to agreements on AI computing power and add a check: that what is declared, even if accurate, has the properties the rule requires. We apply the same checks to whatever a pacing rule covers (chips, training runs or models), and put first the question of what the rule covers at all.\n\nA violator needs only one gap, so a pacing rule is only as well verified as its weakest objective (Baker et al. 2025). The package page therefore names the principal unresolved issue alongside the share of objectives established."
       },
       {
         "title": "Verification objectives → verification mechanisms",
-        "text": "A **verification mechanism** is a way of checking that a verification objective is being achieved (which helps establish that a pacing rule is being followed).\n\n[Grid: | Verification mechanism A | Verification mechanism B // Verification objective 1 | Establishes | Supports // Verification objective 2 | Supports | No bearing // Verification objective 3 | No bearing | No bearing]\n\nFor example, verifying how much computing power each actor holds can be done using a register of chips. A verification mechanism might fail to fully achieve a verification objective on its own, but can help support the objective nonetheless."
+        "text": "A verification mechanism is a way of checking that a verification objective is being achieved (which helps establish that a pacing rule is being followed).\n\n[Grid: | Verification mechanism // Verification objective 1 | Establishes // Verification objective 2 | Supports // Verification objective 3 | No bearing]\n\nFor example, verifying how much computing power each actor holds can be done using a register of chips. A verification mechanism might fail to fully achieve a verification objective on its own, but can help support the objective nonetheless."
       },
       {
         "title": "Verification mechanisms → verification package",
@@ -476,12 +476,12 @@ window.PACING_DATA = {
   ],
   "ranking": {
     "summary": {
-      "intro": "When putting forward certain pacing commitments, pacing proposals often suggest some associated verification procedures. However, a proposal’s commitment to verification can be much less specific than the pacing rule(s) it seeks to enforce. Table 1 illustrates this for five recent pacing proposals. The table pairs pacing rules with the verification the proposal itself names, and marks “Checks?” for each obligation for which no check is specified.",
+      "intro": "When putting forward certain pacing commitments, pacing proposals often suggest some associated verification procedures. However, a proposal’s commitment to verification can be much less specific than the pacing rule(s) it seeks to enforce. Table 1 illustrates this for recent pacing proposals. The table pairs pacing rules with the verification the proposal itself names, and marks “Checks?” for each obligation for which no check is specified.",
       "header": [
         "Proposal",
         "Rules it would impose → verification it names"
       ],
-      "closing": "This gap between the verification objectives and mechanisms that a proposal itself puts forward is why, throughout the analysis, we keeps the proposal’s stated arrangements distinct from the verification mechanisms that would be needed for verification."
+      "closing": "This gap between the pacing rules a proposal imposes and the verification objectives and mechanisms that the proposal itself puts forward is why, throughout the analysis, we keep the proposal’s stated arrangements distinct from the verification mechanisms that would be needed for verification."
     },
     "intro": "We classify a verification mechanism as core where a proposal makes it central or required. Its recurrence across proposals identifies verification work on which different approaches to pacing depend. This helps locate shared requirements: improvements to the same mechanism could strengthen the verification arrangements available to several proposals.\n\nThe ranking measures reliance within the selected proposals. A mechanism’s contribution to a particular agreement still depends on the pacing rules that agreement imposes and the verification objectives that must be established.",
     "header": [
@@ -1579,5 +1579,19 @@ window.PACING_DATA = {
   "mechanisms": {
     "opening": "The next question is how the required evidence could be obtained. We examine verification mechanisms in terms of what they establish, where they reach, the access and effort they require, and how the parties involved can be expected to respond. These assessments provide the basis for considering mechanisms together in a verification package.",
     "exploreIntro": "The filters connect the pacing rule being checked to the evidence needed to check it. They distinguish which rule a verification mechanism helps verify, which kind of verification objective it establishes, and where in AI development or use it acts."
-  }
+  },
+  "bibliography": [
+    "AI Futures Project (2026). [*AI 2040: Plan A*](https://www.ai-2040.com/), with its supplement by Romeo Dean, [*Verification Plan*](https://ai-2040.com/supplements/verification-plan).",
+    "Al Ramiah, A., Koopmanschap, R., Thorsteinson, J., Khan, S., Zhou, J., Noh, S., Meindertsma, J. and Shafiq, F. (2025). [*Toward a Global Regime for Compute Governance: Building the Pause Button*](https://arxiv.org/abs/2506.20530). arXiv:2506.20530. On this site: Building the Pause Button.",
+    "Amodei, D. (2026). [*We Must Pace the Frontier*](https://darioamodei.com/post/we-must-pace-the-frontier) and [*We Must Pace the Frontier, Part 2*](https://darioamodei.com/post/we-must-pace-the-frontier-part-2).",
+    "Ansari, S. (2026). [*Hardware-Level Governance of AI Compute: A Feasibility Taxonomy for Regulatory Compliance and Treaty Verification*](https://arxiv.org/abs/2604.04712). arXiv:2604.04712.",
+    "Baker, M., Kulp, G., Brundage, M., Marks, O. and Heim, L. (2025). [*Verifying International Agreements on AI: Six Layers of Verification for Rules on Large-Scale AI Development and Deployment*](https://arxiv.org/abs/2507.15916). arXiv:2507.15916.",
+    "Bonin, B., Uribe, E., Reinhardt, J. and Hamel, M. (2020). [*Facilitating International Cooperation through a Metrics Framework for Comparative Assessment of Nuclear Arms Control Verification Methods*](https://www.osti.gov/servlets/purl/1798426). Proceedings of the INMM 61st Annual Meeting. Sandia National Laboratories, SAND2020-6216C.",
+    "Douglas, R., Dillon, C., Moore, N., Leech, G., Avin, S. et al. (2026). [*Pacing the Frontier: A Framework & Research Agenda*](https://pacing.tech/).",
+    "Harack, B., Trager, R. F., Reuel, A., Manheim, D., Brundage, M. et al. (2025). [*Verification for International AI Governance*](https://www.oxfordmartin.ox.ac.uk/publications/verification-for-international-ai-governance).",
+    "Hatz, S. and Lundgren, M. (2026). [*The Politics of Verification in Frontier AI Governance*](https://arxiv.org/abs/2612.24531). arXiv:2612.24531.",
+    "Koopmanschap, R. and Barten, O. (2026). [*How to Catch a GPU: A Taxonomy of Verification and Enforcement Mechanisms for International AI Agreements*](https://arxiv.org/abs/2607.22619). arXiv:2607.22619.",
+    "Scher, A., Abecassis, D., Barnett, P. and Abeyta, B. (2025). [*An International Agreement to Prevent the Premature Creation of Artificial Superintelligence*](https://arxiv.org/abs/2511.10783). Machine Intelligence Research Institute. arXiv:2511.10783. On this site: MIRI agreement.",
+    "Working Group on AI Pause Feasibility (2026). [*The Feasibility of a Hardwired Pause of Frontier AI Training*](https://hardwired-pause.ai/). Working paper. On this site: Hardwired Pause."
+  ]
 };

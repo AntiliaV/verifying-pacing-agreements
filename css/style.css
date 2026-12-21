@@ -928,7 +928,7 @@ button.split-name::before { content: "\25B8"; color: var(--link); font-size: .85
 .method-grid-wrap { margin: 1.2rem 0 1.6rem; overflow-x: auto; }
 .method-grid { width: 100%; border-collapse: separate; border-spacing: .5rem 0; table-layout: fixed; font: .88rem/1.5 var(--sans); }
 .method-grid thead th { padding: 0 .2rem .2rem; color: var(--muted); font-size: .78rem; font-weight: 500; line-height: 1.35; text-align: center; vertical-align: bottom; }
-.method-grid thead td { width: 34%; }
+.method-grid thead th { width: 9.5rem; }
 .method-grid tbody th { padding: .18rem 0; font-weight: 400; text-align: left; }
 .method-grid .grid-objective { display: block; padding: .5rem .8rem; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); }
 .method-grid tbody td { padding: .18rem 0; text-align: center; }
@@ -941,8 +941,12 @@ button.split-name::before { content: "\25B8"; color: var(--link); font-size: .85
   .method-grid .rank { min-width: 0; }
 }
 @media print { .method-grid-wrap { break-inside: avoid; } }
+/* Appendix: the list of sources. */
+.bibliography { margin: 0; padding: 0; list-style: none; }
+.bibliography li { margin: 0 0 .8rem; padding-left: 1.4rem; text-indent: -1.4rem; font: .88rem/1.6 var(--sans); }
 /* Table 2: proposals against the seven pacing rules. */
 .rules-grid thead td { width: 24%; }
+.rules-grid thead th { width: auto; }
 .rules-grid thead th { font-size: .72rem; }
 .rules-grid .rank { min-width: 3.2rem; }
 .rules-grid .grid-objective { font-weight: 650; }

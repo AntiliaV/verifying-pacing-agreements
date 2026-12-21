@@ -324,13 +324,17 @@
     { id: "proposals", label: T.proposals, children: [{ id: "explore-proposals", label: L.exploreProposals }, { id: "implicit-gaps", label: L.whatEachSays }, { id: "decompose-rules", label: L.decompose }] },
     { id: "tools", label: T.tools, children: [{ id: "most-core", label: L.reliesOn }, { id: "strategic-considerations", label: L.strategicConsiderations }, { id: "explore-mechanisms", label: L.exploreMechanisms }] },
     { id: "builder", label: T.builder },
-    { id: "appendix", label: T.appendix, children: [{ id: "our-classifications", label: "Our classifications" }, { id: "glossary", label: T.glossary }] }
+    { id: "appendix", label: T.appendix, children: [{ id: "our-classifications", label: "Our classifications" }, { id: "glossary", label: T.glossary }, { id: "sources", label: L.sources }] }
   ];
 
   // The proposals ticked in "Explore proposals". The tables that follow show only these.
   // The choice travels in the address ("proposals="); nothing is stored in the browser.
   function slug(name) { return name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""); }
-  var selectedProposals = (new URLSearchParams(location.search).get("proposals") || "").split(",").filter(Boolean);
+  // With no "proposals=" in the address, the proposals of METHOD.defaultSelectedProposals are
+  // ticked; "proposals=none" means the visitor has unticked everything.
+  var proposalsParam = new URLSearchParams(location.search).get("proposals");
+  var selectedProposals = proposalsParam === null ? (METHOD.defaultSelectedProposals || []).slice()
+    : proposalsParam.split(",").filter(function (id) { return id && id !== "none"; });
   var selectionListeners = [];
   function selectedNames() {
     return DATA.proposals.filters.rows.map(function (row) { return row[0]; }).filter(function (name) { return selectedProposals.indexOf(slug(name)) !== -1; });
@@ -338,7 +342,7 @@
   function setSelectedProposals(ids) {
     selectedProposals = ids;
     var params = new URLSearchParams(location.search);
-    if (ids.length) { params.set("proposals", ids.join(",")); } else { params.delete("proposals"); }
+    params.set("proposals", ids.length ? ids.join(",") : "none");
     var query = params.toString();
     history.replaceState(null, "", location.pathname + (query ? "?" + query : "") + location.hash);
     selectionListeners.forEach(function (fn) { fn(); });
@@ -806,6 +810,11 @@
       h("summary", null, [T.glossary, h("span", { class: "disclosure-icon", "aria-hidden": "true" })]),
       h("div", { class: "reference-body" }, [search, count, empty, h("dl", { class: "glossary" }, entries)])
     ]));
+    // Sources: the external works mentioned on the main page, in alphabetical order.
+    s.appendChild(h("details", { class: "reference", id: "sources" }, [
+      h("summary", null, [L.sources, h("span", { class: "disclosure-icon", "aria-hidden": "true" })]),
+      h("div", { class: "reference-body" }, h("ul", { class: "bibliography" }, (DATA.bibliography || []).map(function (item) { return h("li", null, rich(item, null)); })))
+    ]));
     return s;
   }
 
@@ -838,6 +847,8 @@
     m.parts.forEach(function (part) {
       s.appendChild(h("h3", { id: methodId(part.title) }, part.title));
       var list = null;
+      // Each subsection underlines a glossary term the first time it appears in it.
+      var partCtx = newCtx();
       part.text.split("\n\n").forEach(function (block) {
         var d = /^\[Diagram: (.+?) \u2192 (.+)\]$/.exec(block);
         var st = /^- \*\*(Established|Supported|Open):\*\* (.+)$/.exec(block);
@@ -855,7 +866,7 @@
         } else if (st) {
           if (!list) { list = h("ul", { class: "status-key" }); s.appendChild(list); }
           list.appendChild(h("li", null, [statusBadge(st[1].toLowerCase()), h("span", null, st[2])]));
-        } else { s.appendChild(para(block, ctx)); }
+        } else { s.appendChild(para(block, partCtx)); }
       });
     });
     return s;
@@ -1509,7 +1520,7 @@
     var alt = B.alternatives(result, DATA);
     function add(nodes) { [].concat(nodes).forEach(function (n) { if (n) { box.appendChild(n); } }); }
 
-    add(h("p", { class: "print-only" }, "Verifying agreements to pace AI. " + location.href));
+    add(h("p", { class: "print-only" }, DATA.siteTitle + ". " + location.href));
     add(assessmentCard(result, a));
     add(h("p", { class: "method-pointer" }, [P.methodPointer, h("a", { href: "index.html#methodology" }, T.methodology), "."]));
     add(splitBlock(result, ctx));

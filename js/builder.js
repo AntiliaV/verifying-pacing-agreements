@@ -164,8 +164,9 @@
     }
     data.proposals.items = recs.map(function (r) { return r.description; });
     data.proposals.filters.rows = recs.map(function (r) { return [r.name].concat(r.filters); });
-    data.proposals.strategic.rows = recs.map(function (r) { return [r.name].concat(r.strategic); });
-    data.proposals.map.points = recs.map(function (r) { return { name: r.name, slow: r.chart.slow, scope: r.chart.scope }; });
+    // "strategic" and "chart" are optional: neither is shown on the site at present.
+    data.proposals.strategic.rows = recs.filter(function (r) { return r.strategic; }).map(function (r) { return [r.name].concat(r.strategic); });
+    data.proposals.map.points = recs.filter(function (r) { return r.chart; }).map(function (r) { return { name: r.name, slow: r.chart.slow, scope: r.chart.scope }; });
     data.ranking.summary.rows = recs.map(function (r) {
       return [r.name, r.says.map(function (pair) { return pair.length > 1 && pair[1] ? pair[0] + " \u2192 " + pair[1] : pair[0]; }).join("; ")];
     });

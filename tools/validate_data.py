@@ -96,7 +96,7 @@ STANCES = ["cooperate", "circumvent", "undermine"]
 TOOL_KEYWORDS = {"ledger": ["ledger"], "inspections": ["inspection"], "evaluations": ["evaluation"],
                  "bandwidth": ["interconnect", "bandwidth"], "metering": ["metering"]}
 # Top-level fields of data/interventions.js (anything else is left over from an older version).
-DATA_KEYS = ["siteTitle", "introduction", "methodology", "summary", "proposals", "proposalRecords", "ranking", "rules", "builder", "strategy", "mechanisms", "requirements", "asks", "objectives", "interventions"]
+DATA_KEYS = ["siteTitle", "introduction", "methodology", "summary", "proposals", "proposalRecords", "bibliography", "ranking", "rules", "builder", "strategy", "mechanisms", "requirements", "asks", "objectives", "interventions"]
 # Section titles in data/method.js.
 TITLE_KEYS = ["summary", "methodology", "proposals", "tools", "builder", "appendix", "howWeScore", "glossary"]
 # The four routes to more capable AI (Agenda section 3.2), as the "routes" field of each tool names them,
@@ -380,6 +380,8 @@ def parse_website(path):
             web["tools"][h3] = parse_tool(blocks)
         elif h2.startswith("6.") and h3 == "How we score":
             web["how_we_score"] = {"blocks": blocks}
+        elif h2.startswith("6.") and h3 == "Sources":
+            web["bibliography"] = [b[1] for b in blocks if b[0] == "li"]
         elif h2.startswith("6.") and h3 == "Glossary":
             terms = []
             for kind, value in blocks:
@@ -414,7 +416,10 @@ def records_from_website(web, data):
     for rec in web.get("records", []):
         n, fields = rec["name"], dict(rec["fields"])
         labels = [f[0] for f in rec["fields"]]
-        wanted = FILTERS_HEADER[1:] + [RECORD_MAIN, RECORD_ALSO] + list(tool_id) + STRATEGIC_HEADER[1:] + [RECORD_CHART["slow"], RECORD_CHART["scope"]]
+        # The four strategic fields and the two chart positions are optional (neither is shown on the site).
+        has_strategic = STRATEGIC_HEADER[1] in fields
+        has_chart = RECORD_CHART["slow"] in fields
+        wanted = FILTERS_HEADER[1:] + [RECORD_MAIN, RECORD_ALSO] + list(tool_id) + (STRATEGIC_HEADER[1:] if has_strategic else []) + ([RECORD_CHART["slow"], RECORD_CHART["scope"]] if has_chart else [])
         if labels != wanted:
             error("Website text.md, proposal %r: the fields must be, in order, %s" % (n, wanted))
             continue
@@ -429,13 +434,14 @@ def records_from_website(web, data):
                     error("Website text.md, proposal %r, %s: %r is not one of the pacing rules" % (n, label, name))
             return [rule_id[name] for name in names if name in rule_id]
 
-        chart = {}
-        for key, label in RECORD_CHART.items():
-            chart[key] = int(fields[label]) if fields[label] in ("1", "2", "3") else fields[label]
-        out.append({"id": slug(n), "name": n, "description": rec["description"], "filters": [fields[h] for h in FILTERS_HEADER[1:]],
-                    "rules": {"main": rules(RECORD_MAIN), "also": rules(RECORD_ALSO)}, "says": rec["says"],
-                    "mechanisms": {tool_id[name]: fields[name] for name in tool_id},
-                    "strategic": [fields[h] for h in STRATEGIC_HEADER[1:]], "chart": chart})
+        record = {"id": slug(n), "name": n, "description": rec["description"], "filters": [fields[h] for h in FILTERS_HEADER[1:]],
+                  "rules": {"main": rules(RECORD_MAIN), "also": rules(RECORD_ALSO)}, "says": rec["says"],
+                  "mechanisms": {tool_id[name]: fields[name] for name in tool_id}}
+        if has_strategic:
+            record["strategic"] = [fields[h] for h in STRATEGIC_HEADER[1:]]
+        if has_chart:
+            record["chart"] = {key: int(fields[label]) if fields[label] in ("1", "2", "3") else fields[label] for key, label in RECORD_CHART.items()}
+        out.append(record)
     return out
 
 
@@ -451,8 +457,8 @@ def tables_from_records(records, data):
     return {
         "items": [r["description"] for r in records],
         "filters": [[r["name"]] + r["filters"] for r in records],
-        "strategic": [[r["name"]] + r["strategic"] for r in records],
-        "points": [{"name": r["name"], "slow": r["chart"]["slow"], "scope": r["chart"]["scope"]} for r in records],
+        "strategic": [[r["name"]] + r["strategic"] for r in records if r.get("strategic")],
+        "points": [{"name": r["name"], "slow": r["chart"]["slow"], "scope": r["chart"]["scope"]} for r in records if r.get("chart")],
         "says": [[r["name"], "; ".join(" \u2192 ".join(pair) for pair in r["says"])] for r in records],
         "ranking_header": names,
         "ranking": [[iv["name"]] + [r["mechanisms"].get(iv["id"], "\u2014") for r in records] for iv in data.get("interventions", [])],
@@ -474,6 +480,8 @@ def apply_records(data, web):
     for r in records:
         n = r.get("name")
         for key, kind in (("id", str), ("name", str), ("description", list), ("filters", list), ("rules", dict), ("says", list), ("mechanisms", dict), ("strategic", list), ("chart", dict)):
+            if key in ("strategic", "chart") and key not in r:
+                continue
             if not isinstance(r.get(key), kind) or not r.get(key):
                 error("data.proposalRecords (%r): '%s' is missing or of the wrong kind" % (n, key))
                 return
@@ -501,9 +509,9 @@ def apply_records(data, web):
         error("the proposals of data.proposalRecords %s differ from the blocks of '%s' in Website text.md %s" % ([r["name"] for r in records], RECORDS_TITLE, [r["name"] for r in wanted]))
         return
     for got, want in zip(records, wanted):
-        for key in want:
-            if got.get(key) != want[key]:
-                error("MISMATCH proposal %r, '%s'\n               site:   %r\n               source: %r" % (got["name"], key, got.get(key), want[key]))
+        for key in sorted(set(want) | set(got)):
+            if got.get(key) != want.get(key):
+                error("MISMATCH proposal %r, '%s'\n               site:   %r\n               source: %r" % (got["name"], key, got.get(key), want.get(key)))
     for target, tables, is_data in ((data, tables_from_records(records, data), True), (web, tables_from_records(wanted, data), False)):
         if is_data:
             prop, rk, ru = target["proposals"], target["ranking"], target["rules"]
@@ -1037,6 +1045,7 @@ def check_site_text(data, method, glossary, web):
     eq("executive summary: the three questions (section 2)", [d.get("text") for d in st.get("doors", [])], web["summary"]["doors"])
 
     prop = data.get("proposals", {})
+    eq("appendix: the list of sources", data.get("bibliography"), web.get("bibliography"))
     eq("proposals: paragraph of '%s'" % DECOMPOSE_TITLE, (prop.get("decompose") or {}).get("intro"), web.get("decompose"))
     eq("proposals: intro", prop.get("intro"), web["proposals"]["intro"])
     eq("proposals: the five proposals (paragraphs, lists and links)", prop.get("items"), web["proposals"]["items"])
@@ -1044,7 +1053,8 @@ def check_site_text(data, method, glossary, web):
     eq("proposals: strategic differences, intro", prop.get("strategic", {}).get("intro"), web["strategic"]["intro"])
     eq("proposals: strategic differences, table header", prop.get("strategic", {}).get("header"), web["strategic"]["table"][0])
     eq("proposals: strategic differences, table rows", prop.get("strategic", {}).get("rows"), web["strategic"]["table"][1:])
-    eq("proposals: the strategic table names every proposal, in order", [r[0] for r in prop.get("strategic", {}).get("rows", [])], proposal_names)
+    eq("proposals: the strategic table names every proposal that has strategic fields, in order", [r[0] for r in prop.get("strategic", {}).get("rows", [])],
+       [r["name"] for r in data.get("proposalRecords", []) if r.get("strategic")])
     eq("proposals: 'Invasiveness differences' paragraphs", prop.get("map", {}).get("paragraphs"), web["map"])
     point_names = [p.get("name") for p in prop.get("map", {}).get("points", [])]
     eq("proposals: the map places every proposal, in order", point_names, proposal_names)

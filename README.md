@@ -1,4 +1,4 @@
-# Verifying agreements to pace AI
+# Verifying agreements to pace frontier AI
 
 A short website for policymakers that compares five mechanisms for verifying agreements to pace frontier AI: the chip production ledger, physical chip inspection, independent capability evaluation, the interconnect bandwidth cap and cloud workload metering. It is organised in three levels: the pacing proposals, the rules a proposal imposes, and the mechanisms that can verify each rule.
 

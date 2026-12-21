@@ -227,6 +227,14 @@ window.PACING_GLOSSARY = [
     "definition": "Dario Amodei's two 2026 essays on pacing AI development: a three-step plan, then five principles for legislation."
   },
   {
+    "term": "Pacing proposal",
+    "match": [
+      "pacing proposals",
+      "pacing proposal"
+    ],
+    "definition": "A document that sets out how frontier AI development should be paced, such as a draft treaty, a plan, a bill or an essay. A proposal is a bundle of pacing rules."
+  },
+  {
     "term": "Pacing rule",
     "match": [
       "pacing rules",
