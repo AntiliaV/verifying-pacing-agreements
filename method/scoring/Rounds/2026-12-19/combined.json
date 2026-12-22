@@ -1,0 +1,871 @@
+{
+  "id": "2026-12-19",
+  "model": "claude-opus-5-5",
+  "runs": 5,
+  "scales": {
+    "setting": "How does this mechanism perform as part of verifying an agreement between states to pace frontier AI development, where each state applies the mechanism on its own territory and the other parties must be able to rely on the result?",
+    "criteria": [
+      {
+        "id": "targeting",
+        "name": "Targeting",
+        "levels": [
+          "Hits mainly beneficial work",
+          "Hits beneficial work about as much as the activity the rule aims at",
+          "Some spillover onto beneficial work",
+          "Spillover limited to work that closely resembles the activity the rule aims at",
+          "Little spillover"
+        ],
+        "reverse": false
+      },
+      {
+        "id": "verifiability-and-enforceability",
+        "name": "Verifiability and enforceability",
+        "levels": [
+          "Violations mostly undetectable",
+          "Detectable only from the violator's own reports, or too late to act on",
+          "Detectable for declared or large activity; blind to undeclared activity",
+          "Detected with confidence for declared activity, in time to act; some evidence on undeclared activity",
+          "Detected quickly and with confidence; enforcement credible or automatic"
+        ],
+        "reverse": false
+      },
+      {
+        "id": "regulatory-burden",
+        "name": "Regulatory burden",
+        "levels": [
+          "Light reporting on records firms already keep",
+          "New records or reports from firms, handled by an existing body",
+          "A new body plus periodic audits",
+          "National bodies plus a shared international function (common standards, exchange of data, occasional joint checks)",
+          "A standing international inspectorate or new hardware standards"
+        ],
+        "reverse": true
+      },
+      {
+        "id": "robustness-and-flexibility",
+        "name": "Robustness and flexibility",
+        "levels": [
+          "Breaks when circumstances shift; hard to lift",
+          "Works now but rests on a fixed parameter that is already moving (for example a compute threshold), with no way to revise it",
+          "Degrades gracefully but needs active revision",
+          "Stays useful if the compute needed for a violation falls tenfold, or has a built-in way to be revised; lifting it takes some unwinding",
+          "Adapts by design; can be lifted without an overhang"
+        ],
+        "reverse": false
+      },
+      {
+        "id": "invasiveness-for-labs",
+        "name": "Invasiveness for labs",
+        "levels": [
+          "Self-report: the lab declares, and nobody checks on its premises or systems",
+          "Records held by another firm, or monitoring from outside the lab",
+          "On-site inspection of declared facilities, at intervals",
+          "Continuous observation, or mechanisms built into the lab's hardware",
+          "As 4, and another party can stop or limit the lab's chips"
+        ],
+        "reverse": true
+      }
+    ],
+    "rules": [
+      "Verifiability is scored on the easiest listed failure scenario, not on the typical case, and the justification names that scenario. (Strait & Edmunds assess a regime by its least-detectable evasion path; Baker et al. by its weakest subgoal.)",
+      "Invasiveness moves one level up if what is disclosed is among the lab's most sensitive assets in readable form (weights, code, training data), and one level down if a privacy-preserving technique limits disclosure to the answer on compliance. Levels 1 to 4 are Hatz & Lundgren's four access levels; level 5 is the project's own \"loss of control\"; the adjustment follows Hatz & Lundgren and the three factors in Harack et al."
+    ]
+  },
+  "mechanisms": [
+    {
+      "id": "ledger",
+      "name": "Chip production ledger",
+      "passages": [
+        {
+          "id": "P1",
+          "criterion": "targeting",
+          "quote_words": 59,
+          "file": "MIRI agreement.pdf",
+          "where": "p. 30"
+        },
+        {
+          "id": "P2",
+          "criterion": "targeting",
+          "quote_words": 17,
+          "file": "MIRI agreement.pdf",
+          "where": "p. 28"
+        },
+        {
+          "id": "P3",
+          "criterion": "targeting",
+          "quote_words": 49,
+          "file": "2402.08797v1.pdf",
+          "where": "p. 68"
+        },
+        {
+          "id": "P4",
+          "criterion": "targeting",
+          "quote_words": 31,
+          "file": "2402.08797v1.pdf",
+          "where": "p. 41"
+        },
+        {
+          "id": "P5",
+          "criterion": "targeting",
+          "quote_words": 34,
+          "file": "2402.08797v1.pdf",
+          "where": "p. 41"
+        },
+        {
+          "id": "P6",
+          "criterion": "targeting",
+          "quote_words": 31,
+          "file": "Pacing The Frontier: An Agenda.webarchive",
+          "where": "3.2. Targeting and tradeoffs"
+        },
+        {
+          "id": "P7",
+          "criterion": "targeting",
+          "quote_words": 61,
+          "file": "Pacing The Frontier: An Agenda.webarchive",
+          "where": "3. Pace What?"
+        },
+        {
+          "id": "P8",
+          "criterion": "targeting",
+          "quote_words": 48,
+          "file": "Verification Plan - AI 2040 Plan A.pdf",
+          "where": "p. 1"
+        },
+        {
+          "id": "P9",
+          "criterion": "targeting",
+          "quote_words": 40,
+          "file": "AI-2040.pdf",
+          "where": "p. 8"
+        },
+        {
+          "id": "P10",
+          "criterion": "targeting",
+          "quote_words": 25,
+          "file": "Building the Pause button.pdf",
+          "where": "p. 19"
+        },
+        {
+          "id": "P11",
+          "criterion": "targeting",
+          "quote_words": 57,
+          "file": "MIRI agreement.pdf",
+          "where": "p. 8"
+        },
+        {
+          "id": "P12",
+          "criterion": "targeting",
+          "quote_words": 35,
+          "file": "Website text.md",
+          "where": "Chip production ledger"
+        },
+        {
+          "id": "P13",
+          "criterion": "verifiability-and-enforceability",
+          "quote_words": 40,
+          "file": "2402.08797v1.pdf",
+          "where": "p. 40"
+        },
+        {
+          "id": "P14",
+          "criterion": "verifiability-and-enforceability",
+          "quote_words": 38,
+          "file": "2402.08797v1.pdf",
+          "where": "p. 41"
+        },
+        {
+          "id": "P15",
+          "criterion": "verifiability-and-enforceability",
+          "quote_words": 36,
+          "file": "Hardwired Pause.pdf",
+          "where": "p. 8"
+        },
+        {
+          "id": "P16",
+          "criterion": "verifiability-and-enforceability",
+          "quote_words": 47,
+          "file": "Hardwired Pause.pdf",
+          "where": "p. 78"
+        },
+        {
+          "id": "P17",
+          "criterion": "verifiability-and-enforceability",
+          "quote_words": 20,
+          "file": "Hardwired Pause.pdf",
+          "where": "p. 84"
+        },
+        {
+          "id": "P18",
+          "criterion": "verifiability-and-enforceability",
+          "quote_words": 38,
+          "file": "Hardwired Pause.pdf",
+          "where": "p. 114"
+        },
+        {
+          "id": "P19",
+          "criterion": "verifiability-and-enforceability",
+          "quote_words": 58,
+          "file": "Hardwired Pause.pdf",
+          "where": "p. 50"
+        },
+        {
+          "id": "P20",
+          "criterion": "verifiability-and-enforceability",
+          "quote_words": 43,
+          "file": "MIRI agreement.pdf",
+          "where": "p. 28"
+        },
+        {
+          "id": "P21",
+          "criterion": "verifiability-and-enforceability",
+          "quote_words": 45,
+          "file": "Verification Plan - AI 2040 Plan A.pdf",
+          "where": "p. 1"
+        },
+        {
+          "id": "P22",
+          "criterion": "verifiability-and-enforceability",
+          "quote_words": 43,
+          "file": "AI-2040.pdf",
+          "where": "p. 42"
+        },
+        {
+          "id": "P23",
+          "criterion": "verifiability-and-enforceability",
+          "quote_words": 26,
+          "file": "Building the Pause button.pdf",
+          "where": "p. 17"
+        },
+        {
+          "id": "P24",
+          "criterion": "verifiability-and-enforceability",
+          "quote_words": 13,
+          "file": "Building the Pause button.pdf",
+          "where": "p. 19"
+        },
+        {
+          "id": "P25",
+          "criterion": "regulatory-burden",
+          "quote_words": 33,
+          "file": "Building the Pause button.pdf",
+          "where": "p. 17"
+        },
+        {
+          "id": "P26",
+          "criterion": "regulatory-burden",
+          "quote_words": 52,
+          "file": "Building the Pause button.pdf",
+          "where": "p. 17"
+        },
+        {
+          "id": "P27",
+          "criterion": "regulatory-burden",
+          "quote_words": 39,
+          "file": "Building the Pause button.pdf",
+          "where": "p. 19"
+        },
+        {
+          "id": "P28",
+          "criterion": "regulatory-burden",
+          "quote_words": 25,
+          "file": "Building the Pause button.pdf",
+          "where": "p. 19"
+        },
+        {
+          "id": "P29",
+          "criterion": "regulatory-burden",
+          "quote_words": 26,
+          "file": "Hardwired Pause.pdf",
+          "where": "p. 61"
+        },
+        {
+          "id": "P30",
+          "criterion": "regulatory-burden",
+          "quote_words": 46,
+          "file": "Hardwired Pause.pdf",
+          "where": "p. 61"
+        },
+        {
+          "id": "P31",
+          "criterion": "regulatory-burden",
+          "quote_words": 45,
+          "file": "Hardwired Pause.pdf",
+          "where": "p. 49"
+        },
+        {
+          "id": "P32",
+          "criterion": "regulatory-burden",
+          "quote_words": 91,
+          "file": "Hardwired Pause.pdf",
+          "where": "p. 81"
+        },
+        {
+          "id": "P33",
+          "criterion": "regulatory-burden",
+          "quote_words": 26,
+          "file": "Hardwired Pause.pdf",
+          "where": "p. 82"
+        },
+        {
+          "id": "P34",
+          "criterion": "regulatory-burden",
+          "quote_words": 61,
+          "file": "MIRI agreement.pdf",
+          "where": "p. 26"
+        },
+        {
+          "id": "P35",
+          "criterion": "regulatory-burden",
+          "quote_words": 44,
+          "file": "2402.08797v1.pdf",
+          "where": "p. 40"
+        },
+        {
+          "id": "P36",
+          "criterion": "regulatory-burden",
+          "quote_words": 31,
+          "file": "Verification Plan - AI 2040 Plan A.pdf",
+          "where": "p. 1"
+        },
+        {
+          "id": "P37",
+          "criterion": "robustness-and-flexibility",
+          "quote_words": 92,
+          "file": "MIRI agreement.pdf",
+          "where": "p. 8"
+        },
+        {
+          "id": "P38",
+          "criterion": "robustness-and-flexibility",
+          "quote_words": 40,
+          "file": "MIRI agreement.pdf",
+          "where": "p. 28"
+        },
+        {
+          "id": "P39",
+          "criterion": "robustness-and-flexibility",
+          "quote_words": 41,
+          "file": "MIRI agreement.pdf",
+          "where": "p. 28"
+        },
+        {
+          "id": "P40",
+          "criterion": "robustness-and-flexibility",
+          "quote_words": 55,
+          "file": "MIRI agreement.pdf",
+          "where": "p. 9"
+        },
+        {
+          "id": "P41",
+          "criterion": "robustness-and-flexibility",
+          "quote_words": 68,
+          "file": "Hardwired Pause.pdf",
+          "where": "p. 7"
+        },
+        {
+          "id": "P42",
+          "criterion": "robustness-and-flexibility",
+          "quote_words": 71,
+          "file": "Hardwired Pause.pdf",
+          "where": "p. 121"
+        },
+        {
+          "id": "P43",
+          "criterion": "robustness-and-flexibility",
+          "quote_words": 32,
+          "file": "Hardwired Pause.pdf",
+          "where": "p. 122"
+        },
+        {
+          "id": "P44",
+          "criterion": "robustness-and-flexibility",
+          "quote_words": 52,
+          "file": "2402.08797v1.pdf",
+          "where": "p. 67"
+        },
+        {
+          "id": "P45",
+          "criterion": "robustness-and-flexibility",
+          "quote_words": 45,
+          "file": "2402.08797v1.pdf",
+          "where": "p. 77"
+        },
+        {
+          "id": "P46",
+          "criterion": "robustness-and-flexibility",
+          "quote_words": 21,
+          "file": "Verification Plan - AI 2040 Plan A.pdf",
+          "where": "p. 1"
+        },
+        {
+          "id": "P47",
+          "criterion": "robustness-and-flexibility",
+          "quote_words": 91,
+          "file": "Hardwired Pause.pdf",
+          "where": "p. 81"
+        },
+        {
+          "id": "P48",
+          "criterion": "robustness-and-flexibility",
+          "quote_words": 26,
+          "file": "MIRI agreement.pdf",
+          "where": "p. 31"
+        },
+        {
+          "id": "P49",
+          "criterion": "invasiveness-for-labs",
+          "quote_words": 14,
+          "file": "Website text.md",
+          "where": "Chip production ledger"
+        },
+        {
+          "id": "P50",
+          "criterion": "invasiveness-for-labs",
+          "quote_words": 22,
+          "file": "Verification Plan - AI 2040 Plan A.pdf",
+          "where": "p. 1"
+        },
+        {
+          "id": "P51",
+          "criterion": "invasiveness-for-labs",
+          "quote_words": 42,
+          "file": "Verification Plan - AI 2040 Plan A.pdf",
+          "where": "p. 1"
+        },
+        {
+          "id": "P52",
+          "criterion": "invasiveness-for-labs",
+          "quote_words": 45,
+          "file": "MIRI agreement.pdf",
+          "where": "p. 26"
+        },
+        {
+          "id": "P53",
+          "criterion": "invasiveness-for-labs",
+          "quote_words": 45,
+          "file": "MIRI agreement.pdf",
+          "where": "p. 25"
+        },
+        {
+          "id": "P54",
+          "criterion": "invasiveness-for-labs",
+          "quote_words": 50,
+          "file": "Hardwired Pause.pdf",
+          "where": "p. 50"
+        },
+        {
+          "id": "P55",
+          "criterion": "invasiveness-for-labs",
+          "quote_words": 35,
+          "file": "Hardwired Pause.pdf",
+          "where": "p. 50"
+        },
+        {
+          "id": "P56",
+          "criterion": "invasiveness-for-labs",
+          "quote_words": 50,
+          "file": "Building the Pause button.pdf",
+          "where": "p. 19"
+        },
+        {
+          "id": "P57",
+          "criterion": "invasiveness-for-labs",
+          "quote_words": 15,
+          "file": "Building the Pause button.pdf",
+          "where": "p. 19"
+        },
+        {
+          "id": "P58",
+          "criterion": "invasiveness-for-labs",
+          "quote_words": 49,
+          "file": "2402.08797v1.pdf",
+          "where": "p. 68"
+        },
+        {
+          "id": "P59",
+          "criterion": "invasiveness-for-labs",
+          "quote_words": 41,
+          "file": "Pacing The Frontier: An Agenda.webarchive",
+          "where": "5.5.2 Political norms and culture"
+        },
+        {
+          "id": "P60",
+          "criterion": "invasiveness-for-labs",
+          "quote_words": 36,
+          "file": "CNAS-Report-Tech-Secure-Chips-Jan-24-finalb.pdf",
+          "where": "p. 12"
+        }
+      ],
+      "scores": {
+        "targeting": {
+          "level": 4,
+          "confidence": "medium",
+          "flagged": false,
+          "flag": "",
+          "runs": [
+            {
+              "run": 1,
+              "level": 3,
+              "passages": [
+                "P1",
+                "P3",
+                "P12",
+                "P6",
+                "P7",
+                "P10"
+              ],
+              "justification": "AI chips are easy to tell apart from other chips, so other industries are hardly touched (P1, P3, P12), but the ledger covers every AI chip, and those chips also serve a wide range of civilian and commercial uses (P10); chip-level interventions affect harmful and beneficial activity alike (P6, P7), so some beneficial work is caught too.",
+              "scenario": null
+            },
+            {
+              "run": 2,
+              "level": 4,
+              "passages": [
+                "P1",
+                "P3",
+                "P8",
+                "P12",
+                "P7"
+              ],
+              "justification": "AI chips are easily told apart from other chips, so other industries are hardly affected and low-powered consumer production stays unrestricted (P1, P3, P8, P12), but the ledger covers every AI chip, so it also reaches beneficial AI work that runs on the same hardware as the targeted activity (P7)."
+            },
+            {
+              "run": 3,
+              "level": 4,
+              "passages": [
+                "P1",
+                "P3",
+                "P8",
+                "P10",
+                "P12"
+              ],
+              "justification": "AI chips are easily told apart from other chips, so other industries and consumers are hardly affected (P1, P3, P8, P12), but the ledger still covers all AI chips, which also power a wide range of civilian and commercial AI uses (P10), so spillover is limited to work that closely resembles the activity aimed at.",
+              "scenario": null
+            },
+            {
+              "run": 4,
+              "level": 4,
+              "passages": [
+                "P1",
+                "P3",
+                "P12",
+                "P2",
+                "P8",
+                "P9",
+                "P10",
+                "P6"
+              ],
+              "justification": "AI chips are easy to tell apart from other chips, so other industries are hardly affected and consumers fall below the thresholds (P1, P3, P12, P2, P8, P9); what spillover remains lands on other users of the same AI chips, who closely resemble the activity the rule aims at (P10, P6)."
+            },
+            {
+              "run": 5,
+              "level": 4,
+              "passages": [
+                "P1",
+                "P3",
+                "P8",
+                "P9",
+                "P12",
+                "P6",
+                "P7"
+              ],
+              "justification": "AI chips are easy to tell apart from other chips and small consumers can be exempted (P1, P3, P8, P9, P12), so other industries are hardly affected, but as an upstream control on chips the ledger also covers beneficial AI work that uses the same chips (P6, P7)."
+            }
+          ]
+        },
+        "verifiability-and-enforceability": {
+          "level": 3,
+          "confidence": "high",
+          "flagged": false,
+          "flag": "",
+          "runs": [
+            {
+              "run": 1,
+              "level": 3,
+              "passages": [
+                "P13",
+                "P15",
+                "P16",
+                "P18",
+                "P19",
+                "P20",
+                "P22"
+              ],
+              "justification": "Audits of the ledger can catch diversion of registered chips (P13, P15), but if a state hides chips by withholding its internal records, or the chips were smuggled, the other parties see at most gaps in the census and cannot force disclosure (P16, P18, P19, P20, P22), so the ledger is largely blind to undeclared stock.",
+              "scenario": "A state conceals pre-pause or smuggled AI chips from the census by refusing to share the internal government records needed to find them."
+            },
+            {
+              "run": 2,
+              "level": 3,
+              "passages": [
+                "P14",
+                "P15",
+                "P16",
+                "P20",
+                "P21",
+                "P22",
+                "P19"
+              ],
+              "justification": "Declared transfers and the large stock of documented chips can be audited and mostly located (P14, P15, P21), but smuggled chips are hard to trace and a state that undermines its own census leaves gaps that the other parties can only estimate, not detect (P16, P19, P20, P22).",
+              "scenario": "A state hides undeclared chips (smuggled chips or pre-existing stock withheld from the census) by not cooperating with or undermining its own domestic census."
+            },
+            {
+              "run": 3,
+              "level": 3,
+              "passages": [
+                "P14",
+                "P16",
+                "P18",
+                "P19",
+                "P20",
+                "P21",
+                "P22"
+              ],
+              "justification": "Declared production and transfers can be audited, and undeclared stock shows only as census gaps and negotiated bounds (P19, P21); if a state conceals pre-pause or smuggled chips and refuses to cooperate with the census, the other party cannot force it to locate them (P16, P18, P20, P22), so the ledger is effectively blind to undeclared activity.",
+              "scenario": "A state conceals pre-pause or smuggled AI chips and does not cooperate with the census, leaving the chips outside the ledger."
+            },
+            {
+              "run": 4,
+              "level": 3,
+              "passages": [
+                "P13",
+                "P15",
+                "P16",
+                "P19",
+                "P20",
+                "P21",
+                "P22",
+                "P24"
+              ],
+              "justification": "Declared transfers and the large stock of documented chips can be audited and located (P13, P15), but when a state hides chips it already held or smuggled ones, the result shows up only as gaps in the census or a negotiated estimate, and the other parties cannot force it to cooperate (P16, P19, P20, P21, P22, P24).",
+              "scenario": "A state hides pre-ledger or smuggled AI chips, does not declare them and refuses to cooperate with the census."
+            },
+            {
+              "run": 5,
+              "level": 3,
+              "passages": [
+                "P13",
+                "P15",
+                "P16",
+                "P18",
+                "P19",
+                "P22"
+              ],
+              "justification": "Audited transfer records and a census can locate most declared chips (P13, P15), but if a state conceals pre-pause or smuggled chips and will not cooperate, the other party sees at most gaps in the census and cannot force disclosure (P16, P18, P19, P22).",
+              "scenario": "A state conceals pre-pause or smuggled AI chips from the census and the ledger and refuses to cooperate in locating them."
+            }
+          ]
+        },
+        "regulatory-burden": {
+          "level": 4,
+          "confidence": "high",
+          "flagged": false,
+          "flag": "",
+          "runs": [
+            {
+              "run": 1,
+              "level": 4,
+              "passages": [
+                "P25",
+                "P26",
+                "P28",
+                "P34",
+                "P29"
+              ],
+              "justification": "The registry is kept by an international technical oversight body that gives national regulators shared visibility (P25), with audits by inspectors from that body or from national regulators who cross-check fab, customs and purchase records (P26), plus regular register submissions (P34) and capacity support (P28): national bodies plus a shared international function.",
+              "scenario": null
+            },
+            {
+              "run": 2,
+              "level": 4,
+              "passages": [
+                "P25",
+                "P26",
+                "P28",
+                "P29",
+                "P35"
+              ],
+              "justification": "The registry is run by an international technical oversight body modelled on the Nuclear Suppliers Group or Wassenaar, which shares visibility with national regulators, and inspectors from that body or from national regulators carry out regular and surprise audits of records (P25, P26, P29). That matches national bodies plus a shared international function rather than a standing inspectorate for the ledger itself."
+            },
+            {
+              "run": 3,
+              "level": 4,
+              "passages": [
+                "P13",
+                "P25",
+                "P26",
+                "P28",
+                "P29"
+              ],
+              "justification": "Firms report chip transfers to a registry run by an international technical oversight body modelled on the Nuclear Suppliers Group, with audits by national or internationally appointed inspectors and international technical support (P13, P25, P26, P28, P29), which matches national bodies plus a shared international function; the standing inspection cadre in P30 is described for the treaty as a whole, not the ledger alone."
+            },
+            {
+              "run": 4,
+              "level": 4,
+              "passages": [
+                "P25",
+                "P26",
+                "P29",
+                "P34",
+                "P35",
+                "P31"
+              ],
+              "justification": "National regulators collect records from fabs, sellers and owners, while an international technical body keeps the shared registry, sets procedures and runs or appoints auditors who cross-check entries (P25, P26, P29, P34, P31); the passages that point to a standing inspectorate (P30) describe the wider treaty rather than the ledger alone."
+            },
+            {
+              "run": 5,
+              "level": 4,
+              "passages": [
+                "P25",
+                "P26",
+                "P28",
+                "P29"
+              ],
+              "justification": "The registry is kept by an international technical oversight body that gives shared visibility to national regulators, modelled on the Nuclear Suppliers Group or Wassenaar Arrangement, with regular and surprise audits by inspectors from that body or national regulators (P25, P26), and needs international support to build capacity (P28, P29)."
+            }
+          ]
+        },
+        "robustness-and-flexibility": {
+          "level": 4,
+          "confidence": "high",
+          "flagged": false,
+          "flag": "",
+          "runs": [
+            {
+              "run": 1,
+              "level": 4,
+              "passages": [
+                "P38",
+                "P42",
+                "P46",
+                "P37",
+                "P40"
+              ],
+              "justification": "The threshold erodes as algorithms improve (P37) and existing chip stock limits coverage (P40), but the CTB is tasked with revising the definition (P38), the ledger can survive about sixfold to tenfold or more efficiency gains depending on cooperation (P42), and the bound tightens over time (P46).",
+              "scenario": null
+            },
+            {
+              "run": 2,
+              "level": 4,
+              "passages": [
+                "P37",
+                "P38",
+                "P45",
+                "P46",
+                "P48"
+              ],
+              "justification": "Algorithmic progress steadily lowers the chip threshold that matters (P37, P45), but the agreement tasks the CTB with revising the threshold as needed (P38), and the bound on hidden chips tightens over time (P46), so the ledger has a built-in way to be revised."
+            },
+            {
+              "run": 3,
+              "level": 4,
+              "passages": [
+                "P37",
+                "P38",
+                "P42",
+                "P46",
+                "P39",
+                "P43"
+              ],
+              "justification": "The ledger's chip threshold erodes as algorithms improve (P37), but the oversight body is tasked with revising the definition (P38) and the low-cooperation scenario survives the first tenfold gain in training efficiency (P42), while the bound on hidden compute tightens over time (P46); it still weakens as thresholds shrink and covert supply chains grow (P39, P43)."
+            },
+            {
+              "run": 4,
+              "level": 4,
+              "passages": [
+                "P37",
+                "P38",
+                "P42",
+                "P46",
+                "P39"
+              ],
+              "justification": "Algorithmic progress makes a fixed threshold go stale (P37), but the agreement tasks the CTB with revising the definition (P38), and the ledger is estimated to survive about one order of magnitude of efficiency gains in the low-cooperation scenario (P42), although lower thresholds are harder to enforce (P39)."
+            },
+            {
+              "run": 5,
+              "level": 4,
+              "passages": [
+                "P37",
+                "P38",
+                "P39",
+                "P42",
+                "P46"
+              ],
+              "justification": "Algorithmic progress steadily lowers the chip count that matters (P37, P39), but the agreement gives the CTB a built-in power to revise the threshold (P38), and the low-cooperation scenario survives about a tenfold efficiency gain (P42)."
+            }
+          ]
+        },
+        "invasiveness-for-labs": {
+          "level": 3,
+          "confidence": "high",
+          "flagged": false,
+          "flag": "",
+          "runs": [
+            {
+              "run": 1,
+              "level": 3,
+              "passages": [
+                "P49",
+                "P51",
+                "P53",
+                "P56",
+                "P57"
+              ],
+              "justification": "Labs disclose chip counts and sites, not models, data or workloads (P49), and these are checked by auditors and inspectors through on-site inspections, routine audits and surprise visits to declared facilities (P51, P53, P56, P57), with no readable sensitive assets that would push the level up.",
+              "scenario": null
+            },
+            {
+              "run": 2,
+              "level": 3,
+              "passages": [
+                "P49",
+                "P51",
+                "P53",
+                "P56",
+                "P57"
+              ],
+              "justification": "Auditors and inspectors visit companies and facilities to verify purchase records and chip counts, with routine audits and surprise inspections (P51, P53, P56, P57), but only chip counts and sites are disclosed, not models, data or workloads (P49), so no upward adjustment applies."
+            },
+            {
+              "run": 3,
+              "level": 3,
+              "passages": [
+                "P49",
+                "P51",
+                "P53",
+                "P56",
+                "P57"
+              ],
+              "justification": "The ledger discloses chip counts and sites rather than models, data or workloads (P49), and these records are checked by auditors and inspectors through on-site inspections and routine or surprise audits of facilities hosting the chips (P51, P53, P56, P57), which is on-site inspection of declared facilities at intervals with no adjustment for sensitive assets."
+            },
+            {
+              "run": 4,
+              "level": 3,
+              "passages": [
+                "P49",
+                "P51",
+                "P53",
+                "P56",
+                "P57"
+              ],
+              "justification": "The ledger reveals chip counts and sites but not models, data or workloads (P49), and it is checked by auditors and inspectors visiting declared facilities, with routine audits and some surprise inspections (P51, P53, P56, P57); neither adjustment applies, because no readable sensitive asset is disclosed and no privacy-preserving technique is described."
+            },
+            {
+              "run": 5,
+              "level": 3,
+              "passages": [
+                "P49",
+                "P51",
+                "P53",
+                "P56",
+                "P57"
+              ],
+              "justification": "Inspectors and auditors visit facilities to check records and count chips, with routine audits and some surprise inspections (P51, P53, P56, P57), and what is disclosed is chip counts and sites, not models, data or workloads (P49), so no upward adjustment applies."
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

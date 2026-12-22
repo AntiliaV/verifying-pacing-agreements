@@ -1,0 +1,502 @@
+{
+  "proposal": "We Must Pace the Frontier",
+  "text_kind": "essay",
+  "text_kind_why": "Two signed essays setting out a three-step plan and principles for legislation in prose, not treaty or legal text.",
+  "obligations": [
+    {
+      "id": "O1",
+      "text": "Every frontier AI company must give a team of embedded third-party evaluators (from government or licensed by government) ongoing, roughly employee-like access, so they can verify adherence to safety practices and commitments, assess whether risk controls are adequate, and report incidents.",
+      "quotes": [
+        {
+          "quote_words": 36,
+          "file": "Dario Amodei — We Must Pace the Frontier, Part 2 (November 2026).pdf",
+          "page": 1
+        },
+        {
+          "quote_words": 49,
+          "file": "Dario Amodei — We Must Pace the Frontier.pdf",
+          "page": 1
+        }
+      ],
+      "verification_named": "embedded evaluators themselves are the check; they may publish key findings without editorial control",
+      "verification_quotes": [
+        {
+          "quote_words": 27,
+          "file": "Dario Amodei — We Must Pace the Frontier.pdf",
+          "page": 1
+        },
+        {
+          "quote_words": 29,
+          "file": "Dario Amodei — We Must Pace the Frontier.pdf",
+          "page": 1
+        }
+      ],
+      "site_rule": "none",
+      "status": "",
+      "phase": "",
+      "coverage": "",
+      "why_weight": "",
+      "status_quote": {
+        "quote_words": 0,
+        "file": "",
+        "page": 0
+      },
+      "also_fits": "",
+      "why": "Not itself a limit on pace: it is the verification mechanism that makes pacing commitments checkable.",
+      "suggested_rule": ""
+    },
+    {
+      "id": "O2",
+      "text": "Frontier AI companies must complete risk assessments (including alignment, monitoring and security risks) each time they start training or internal deployment of a new frontier model, publicly disclose serious incidents attributed to that model, and share key sensitive information with independent evaluators and/or regulators.",
+      "quotes": [
+        {
+          "quote_words": 37,
+          "file": "Dario Amodei — We Must Pace the Frontier, Part 2 (November 2026).pdf",
+          "page": 1
+        }
+      ],
+      "verification_named": "key sensitive information shared with independent evaluators and/or regulators",
+      "verification_quotes": [
+        {
+          "quote_words": 27,
+          "file": "Dario Amodei — We Must Pace the Frontier, Part 2 (November 2026).pdf",
+          "page": 1
+        }
+      ],
+      "site_rule": "none",
+      "status": "",
+      "phase": "",
+      "coverage": "",
+      "why_weight": "",
+      "status_quote": {
+        "quote_words": 0,
+        "file": "",
+        "page": 0
+      },
+      "also_fits": "",
+      "why": "Not itself a limit on pace: a duty to assess and report that makes training and deployment decisions checkable.",
+      "suggested_rule": ""
+    },
+    {
+      "id": "O3",
+      "text": "Frontier AI models must undergo rigorous, mandatory testing by government agencies and/or licensed third parties for biology, cybersecurity, loss-of-control and other national security risks, and the government may block commercial releases and internal frontier training or deployments that present an unacceptable risk, under a well-defined administrative process.",
+      "quotes": [
+        {
+          "quote_words": 26,
+          "file": "Dario Amodei — We Must Pace the Frontier, Part 2 (November 2026).pdf",
+          "page": 1
+        },
+        {
+          "quote_words": 42,
+          "file": "Dario Amodei — We Must Pace the Frontier, Part 2 (November 2026).pdf",
+          "page": 1
+        }
+      ],
+      "verification_named": "mandatory testing by government agencies or licensed third parties",
+      "verification_quotes": [
+        {
+          "quote_words": 19,
+          "file": "Dario Amodei — We Must Pace the Frontier, Part 2 (November 2026).pdf",
+          "page": 1
+        }
+      ],
+      "site_rule": "Release gating",
+      "status": "adopted",
+      "phase": "start",
+      "coverage": "all",
+      "why_weight": "One of the five central elements the legislation should have; applies from enactment to every frontier model; testing every case and blocking failures is adopted, not conditional.",
+      "status_quote": {
+        "quote_words": 0,
+        "file": "",
+        "page": 0
+      },
+      "also_fits": "Approved training",
+      "why": "",
+      "suggested_rule": ""
+    },
+    {
+      "id": "O4",
+      "text": "Frontier AI companies must protect model weights and algorithmic secrets against theft, and this protection must be red-teamed as part of mandatory testing and auditing.",
+      "quotes": [
+        {
+          "quote_words": 32,
+          "file": "Dario Amodei — We Must Pace the Frontier, Part 2 (November 2026).pdf",
+          "page": 1
+        },
+        {
+          "quote_words": 11,
+          "file": "Dario Amodei — We Must Pace the Frontier.pdf",
+          "page": 1
+        }
+      ],
+      "verification_named": "red teaming (strong adversarial testing) of weight and secret protection",
+      "verification_quotes": [
+        {
+          "quote_words": 32,
+          "file": "Dario Amodei — We Must Pace the Frontier, Part 2 (November 2026).pdf",
+          "page": 1
+        }
+      ],
+      "site_rule": "none",
+      "status": "",
+      "phase": "",
+      "coverage": "",
+      "why_weight": "",
+      "status_quote": {
+        "quote_words": 0,
+        "file": "",
+        "page": 0
+      },
+      "also_fits": "",
+      "why": "Not itself a limit on pace: a control on unauthorised transfer of weights that keeps the lead needed for pacing.",
+      "suggested_rule": ""
+    },
+    {
+      "id": "O5",
+      "text": "A frontier AI model with significantly greater capabilities may not be used to enhance the capabilities of future frontier AI models during a waiting period of perhaps 60 to 90 days initially, which a qualified agency may increase substantially (with narrow exceptions for alignment, security and safety testing).",
+      "quotes": [
+        {
+          "quote_words": 58,
+          "file": "Dario Amodei — We Must Pace the Frontier, Part 2 (November 2026).pdf",
+          "page": 1
+        },
+        {
+          "quote_words": 25,
+          "file": "Dario Amodei — We Must Pace the Frontier, Part 2 (November 2026).pdf",
+          "page": 1
+        }
+      ],
+      "verification_named": "none named",
+      "verification_quotes": [],
+      "site_rule": "Limits on AI improving AI",
+      "status": "adopted",
+      "phase": "start",
+      "coverage": "all",
+      "why_weight": "Listed as one of the five central elements of proposed legislation; applies to every frontier model that significantly advances capabilities.",
+      "status_quote": {
+        "quote_words": 0,
+        "file": "",
+        "page": 0
+      },
+      "also_fits": "",
+      "why": "",
+      "suggested_rule": ""
+    },
+    {
+      "id": "O6",
+      "text": "A qualified agency (such as CAISSI) sets capability thresholds with matching safety and security requirements (e.g. if a model can escape most sandboxing, alignment certifications are required), and blocks the training or deployment of models that reach a threshold without meeting the requirements.",
+      "quotes": [
+        {
+          "quote_words": 35,
+          "file": "Dario Amodei — We Must Pace the Frontier, Part 2 (November 2026).pdf",
+          "page": 1
+        },
+        {
+          "quote_words": 50,
+          "file": "Dario Amodei — We Must Pace the Frontier.pdf",
+          "page": 1
+        }
+      ],
+      "verification_named": "certifications through evaluations, interpretability analyses and audits of training environments, as an extension of the testing and auditing process",
+      "verification_quotes": [
+        {
+          "quote_words": 45,
+          "file": "Dario Amodei — We Must Pace the Frontier, Part 2 (November 2026).pdf",
+          "page": 1
+        },
+        {
+          "quote_words": 50,
+          "file": "Dario Amodei — We Must Pace the Frontier.pdf",
+          "page": 1
+        }
+      ],
+      "site_rule": "Approved training",
+      "status": "adopted",
+      "phase": "start",
+      "coverage": "all",
+      "why_weight": "The author's preferred pacing method (b) within the five legislative elements; applies to every frontier model above the capability thresholds.",
+      "status_quote": {
+        "quote_words": 0,
+        "file": "",
+        "page": 0
+      },
+      "also_fits": "Release gating",
+      "why": "",
+      "suggested_rule": ""
+    },
+    {
+      "id": "O7",
+      "text": "Legislation could limit the amount of compute that can be used for AI capabilities R&D (training compute being one of the ingredients of frontier models to limit).",
+      "quotes": [
+        {
+          "quote_words": 40,
+          "file": "Dario Amodei — We Must Pace the Frontier, Part 2 (November 2026).pdf",
+          "page": 1
+        },
+        {
+          "quote_words": 32,
+          "file": "Dario Amodei — We Must Pace the Frontier.pdf",
+          "page": 1
+        }
+      ],
+      "verification_named": "none named",
+      "verification_quotes": [],
+      "site_rule": "Compute cap",
+      "status": "option",
+      "phase": "start",
+      "coverage": "all",
+      "why_weight": "Set beside method (b), which the author prefers; he only remains open to it; would apply across the industry.",
+      "status_quote": {
+        "quote_words": 36,
+        "file": "Dario Amodei — We Must Pace the Frontier, Part 2 (November 2026).pdf",
+        "page": 1
+      },
+      "also_fits": "",
+      "why": "",
+      "suggested_rule": ""
+    },
+    {
+      "id": "O8",
+      "text": "Pacing could limit the nature of training runs of frontier models.",
+      "quotes": [
+        {
+          "quote_words": 32,
+          "file": "Dario Amodei — We Must Pace the Frontier.pdf",
+          "page": 1
+        }
+      ],
+      "verification_named": "none named (to be discussed with embedded evaluators)",
+      "verification_quotes": [],
+      "site_rule": "Approved training",
+      "status": "option",
+      "phase": "later",
+      "coverage": "all",
+      "why_weight": "Only to be considered, with doubts about gameability; part of pacing within democracies, which becomes viable once embedded evaluators reach a critical mass.",
+      "status_quote": {
+        "quote_words": 27,
+        "file": "Dario Amodei — We Must Pace the Frontier.pdf",
+        "page": 1
+      },
+      "also_fits": "",
+      "why": "",
+      "suggested_rule": ""
+    },
+    {
+      "id": "O9",
+      "text": "Frontier AI companies in democratic countries coordinate to set common safety standards and limits on the rate of unchecked AI progress, with the US government mediating or issuing a narrow antitrust waiver for these safety discussions.",
+      "quotes": [
+        {
+          "quote_words": 23,
+          "file": "Dario Amodei — We Must Pace the Frontier.pdf",
+          "page": 1
+        },
+        {
+          "quote_words": 37,
+          "file": "Dario Amodei — We Must Pace the Frontier.pdf",
+          "page": 1
+        }
+      ],
+      "verification_named": "verifiability provided by permanent embedded evaluators",
+      "verification_quotes": [
+        {
+          "quote_words": 35,
+          "file": "Dario Amodei — We Must Pace the Frontier.pdf",
+          "page": 1
+        }
+      ],
+      "site_rule": "none",
+      "status": "",
+      "phase": "",
+      "coverage": "",
+      "why_weight": "",
+      "status_quote": {
+        "quote_words": 0,
+        "file": "",
+        "page": 0
+      },
+      "also_fits": "",
+      "why": "A limit on pace that fits none of the rules: an unspecified industry-agreed limit on the rate of progress, whose form is left to the coordination.",
+      "suggested_rule": "Industry-agreed rate limit"
+    },
+    {
+      "id": "O10",
+      "text": "The US must not sell powerful AI chips or semiconductor manufacturing equipment to China, and must crack down on chip smuggling and on Chinese remote access to data centres.",
+      "quotes": [
+        {
+          "quote_words": 27,
+          "file": "Dario Amodei — We Must Pace the Frontier.pdf",
+          "page": 1
+        },
+        {
+          "quote_words": 55,
+          "file": "Dario Amodei — We Must Pace the Frontier, Part 2 (November 2026).pdf",
+          "page": 1
+        }
+      ],
+      "verification_named": "none named",
+      "verification_quotes": [],
+      "site_rule": "none",
+      "status": "",
+      "phase": "",
+      "coverage": "",
+      "why_weight": "",
+      "status_quote": {
+        "quote_words": 0,
+        "file": "",
+        "page": 0
+      },
+      "also_fits": "",
+      "why": "Not itself a limit on the pace of the actors it binds: a control on transfers to China that keeps the lead needed for pacing.",
+      "suggested_rule": ""
+    },
+    {
+      "id": "O11",
+      "text": "Unauthorized distillation of frontier models by companies in authoritarian countries must be cracked down on.",
+      "quotes": [
+        {
+          "quote_words": 10,
+          "file": "Dario Amodei — We Must Pace the Frontier.pdf",
+          "page": 1
+        }
+      ],
+      "verification_named": "none named",
+      "verification_quotes": [],
+      "site_rule": "none",
+      "status": "",
+      "phase": "",
+      "coverage": "",
+      "why_weight": "",
+      "status_quote": {
+        "quote_words": 0,
+        "file": "",
+        "page": 0
+      },
+      "also_fits": "",
+      "why": "Not itself a limit on pace of the bound actors: a control on unauthorised transfer of model capabilities to rivals.",
+      "suggested_rule": ""
+    },
+    {
+      "id": "O12",
+      "text": "Under a possible global agreement, the US and China would each test their models before release for acute risks in cybersecurity, biology and alignment, possibly through a global standards body.",
+      "quotes": [
+        {
+          "quote_words": 24,
+          "file": "Dario Amodei — We Must Pace the Frontier.pdf",
+          "page": 1
+        },
+        {
+          "quote_words": 12,
+          "file": "Dario Amodei — We Must Pace the Frontier.pdf",
+          "page": 1
+        }
+      ],
+      "verification_named": "testing through a global standards body; the text notes verifying that no secret untested models exist would be the difficulty",
+      "verification_quotes": [
+        {
+          "quote_words": 46,
+          "file": "Dario Amodei — We Must Pace the Frontier.pdf",
+          "page": 1
+        }
+      ],
+      "site_rule": "Release gating",
+      "status": "option",
+      "phase": "later",
+      "coverage": "all",
+      "why_weight": "One of several possible levels of agreement listed without choosing one; global coordination is the third step and harder to achieve.",
+      "status_quote": {
+        "quote_words": 35,
+        "file": "Dario Amodei — We Must Pace the Frontier.pdf",
+        "page": 1
+      },
+      "also_fits": "",
+      "why": "",
+      "suggested_rule": ""
+    },
+    {
+      "id": "O13",
+      "text": "Under a possible global agreement, states would set a 'speed limit' on the rate of recursive self-improvement, the process of models building future models.",
+      "quotes": [
+        {
+          "quote_words": 14,
+          "file": "Dario Amodei — We Must Pace the Frontier.pdf",
+          "page": 1
+        },
+        {
+          "quote_words": 13,
+          "file": "Dario Amodei — We Must Pace the Frontier.pdf",
+          "page": 1
+        }
+      ],
+      "verification_named": "none named",
+      "verification_quotes": [],
+      "site_rule": "Limits on AI improving AI",
+      "status": "option",
+      "phase": "later",
+      "coverage": "all",
+      "why_weight": "A possible level of global agreement, judged just on the edge of possible; part of the third, global step.",
+      "status_quote": {
+        "quote_words": 16,
+        "file": "Dario Amodei — We Must Pace the Frontier.pdf",
+        "page": 1
+      },
+      "also_fits": "",
+      "why": "",
+      "suggested_rule": ""
+    },
+    {
+      "id": "O14",
+      "text": "Under a possible global agreement, participating governments would agree to a full pacing or even a 'pause', substantially limiting the overall rate of AI development.",
+      "quotes": [
+        {
+          "quote_words": 22,
+          "file": "Dario Amodei — We Must Pace the Frontier.pdf",
+          "page": 1
+        }
+      ],
+      "verification_named": "monitoring, with a very high level of confidence in verification needed",
+      "verification_quotes": [
+        {
+          "quote_words": 57,
+          "file": "Dario Amodei — We Must Pace the Frontier.pdf",
+          "page": 1
+        }
+      ],
+      "site_rule": "Training pause",
+      "status": "option",
+      "phase": "later",
+      "coverage": "all",
+      "why_weight": "Floated but judged unlikely soon; the most difficult level of global agreement, a later step.",
+      "status_quote": {
+        "quote_words": 57,
+        "file": "Dario Amodei — We Must Pace the Frontier.pdf",
+        "page": 1
+      },
+      "also_fits": "Compute cap",
+      "why": "",
+      "suggested_rule": ""
+    }
+  ],
+  "classifications": {
+    "physical_compute": {
+      "value": "Kept unconditionally",
+      "quote_words": 33,
+      "file": "Dario Amodei — We Must Pace the Frontier.pdf",
+      "page": 1,
+      "why": "No register, monitoring or limit on the chips of bound companies is adopted; export controls concern sales to China and a compute limit is only an option. Closest value; the texts do not address chips held by bound actors directly."
+    },
+    "software_progress": {
+      "value": "Restricted",
+      "quote_words": 58,
+      "file": "Dario Amodei — We Must Pace the Frontier, Part 2 (November 2026).pdf",
+      "page": 1,
+      "why": "The proposed legislation restricts using frontier models to improve AI."
+    },
+    "who_it_binds": {
+      "value": "National law",
+      "quote_words": 13,
+      "file": "Dario Amodei — We Must Pace the Frontier, Part 2 (November 2026).pdf",
+      "page": 1,
+      "why": "Main vehicle is US (and other national) legislation binding frontier companies; global agreements are only possible later levels and Anthropic's own commitment is a first step."
+    }
+  }
+}

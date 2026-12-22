@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Check the scores</title>
+<style>
+  :root { --ink:#1b3039; --muted:#586a70; --line:#d9dfdc; --soft:#edf1ed; --paper:#fff; --bg:#f7f8f5; --green:#2c5c4a; --pale:#e6eee5; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+  header { position:sticky; top:0; z-index:2; background:var(--paper); border-bottom:1px solid var(--line); padding:.8rem 1.2rem; display:flex; flex-wrap:wrap; gap:.6rem 1.2rem; align-items:center; }
+  header h1 { font-size:1rem; margin:0; }
+  .meta { color:var(--muted); font-size:.8rem; }
+  .grow { flex:1; }
+  button, select { font:inherit; }
+  .btn { border:1px solid var(--green); background:var(--paper); color:var(--green); border-radius:5px; padding:.45rem .8rem; font-weight:600; cursor:pointer; }
+  .btn.primary { background:var(--green); color:#fff; }
+  .btn:disabled { opacity:.45; cursor:default; }
+  main { max-width:60rem; margin:0 auto; padding:1.2rem; }
+  .intro { background:var(--paper); border:1px solid var(--line); border-radius:8px; padding:1rem 1.2rem; margin-bottom:1.2rem; font-size:.9rem; }
+  .intro ol { margin:.4rem 0 0; padding-left:1.2rem; }
+  .card { background:var(--paper); border:1px solid var(--line); border-radius:8px; padding:1rem 1.2rem; margin-bottom:1rem; }
+  .card.done { border-left:5px solid var(--green); }
+  .card.changed { border-left:5px solid #1b3039; }
+  .card h2 { font-size:1rem; margin:0 0 .2rem; }
+  .tags { display:flex; flex-wrap:wrap; gap:.4rem; margin:.4rem 0 .8rem; }
+  .tag { font-size:.72rem; border:1px solid var(--line); border-radius:4px; padding:.1rem .45rem; }
+  .tag.high { background:var(--green); color:#fff; border-color:var(--green); }
+  .tag.medium { background:var(--pale); }
+  .tag.low, .tag.flag { border-style:dashed; border-color:var(--ink); }
+  .cols { display:grid; grid-template-columns: 1fr 1fr; gap:1.2rem; }
+  @media (max-width: 800px) { .cols { grid-template-columns: 1fr; } }
+  h3 { font-size:.78rem; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin:.9rem 0 .4rem; }
+  .level { display:grid; grid-template-columns:auto 1fr; gap:.5rem; align-items:start; padding:.4rem .5rem; border:1px solid transparent; border-radius:5px; cursor:pointer; }
+  .level:hover { background:var(--soft); }
+  .level.model { border-color:var(--green); background:var(--pale); }
+  .level small { color:var(--muted); }
+  .run { border-top:1px solid var(--soft); padding:.4rem 0; font-size:.85rem; }
+  .run b { display:inline-block; min-width:5.5rem; }
+  .passage { border-left:3px solid var(--line); padding:.1rem 0 .1rem .7rem; margin:.5rem 0; font-size:.85rem; }
+  .passage cite { display:block; color:var(--muted); font-style:normal; font-size:.76rem; }
+  .passage .pid { font-weight:700; }
+  textarea { width:100%; min-height:3.2rem; font:inherit; padding:.5rem; border:1px solid var(--line); border-radius:5px; }
+  .need { color:#1b3039; font-weight:600; font-size:.8rem; }
+  .row { display:flex; flex-wrap:wrap; gap:.6rem; align-items:center; margin-top:.6rem; }
+  .state { font-size:.82rem; color:var(--muted); }
+  .demo { background:#1b3039; color:#fff; text-align:center; padding:.35rem; font-size:.8rem; }
+</style>
+</head>
+<body>
+<div id="demo" class="demo" hidden>Demonstration data: the mechanism, passages and scores below are invented to show how the page works.</div>
+<header>
+  <h1>Check the scores</h1>
+  <span class="meta" id="meta"></span>
+  <span class="grow"></span>
+  <label class="meta">Show <select id="filter"></select></label>
+  <span class="meta" id="progress"></span>
+  <button class="btn primary" id="save">Download my check</button>
+</header>
+<main>
+  <div class="intro">
+    Each card is one score: one mechanism on one criterion. The model's score is the median of its runs.
+    <ol>
+      <li>Read the passages, then the scale.</li>
+      <li>Click the level the passages support. Clicking the model's level means you agree.</li>
+      <li>If you choose another level, say why in a sentence. A reason is optional when you agree.</li>
+      <li>When every card is done, click "Download my check" and keep the file with the round.</li>
+    </ol>
+    Your choices are kept in this browser while you work, so you can close the page and come back.
+  </div>
+  <div id="cards"></div>
+</main>
+<script>
+var ROUND = /*ROUND_DATA*/null;
+(function () {
+  "use strict";
+  if (!ROUND) { document.getElementById("cards").textContent = "This is the empty template. A round's page is made from it by scoring.py."; return; }
+  var KEY = "pacing-score-check:" + ROUND.id;
+  var state = {};
+  try { state = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { state = {}; }
+  function keep() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* the download is the record */ } }
+  function el(tag, attrs, kids) {
+    var n = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) { if (k === "class") { n.className = attrs[k]; } else if (k.slice(0, 2) === "on") { n.addEventListener(k.slice(2), attrs[k]); } else if (attrs[k] !== null && attrs[k] !== false) { n.setAttribute(k, attrs[k]); } });
+    [].concat(kids || []).forEach(function (c) { if (c !== null && c !== undefined) { n.appendChild(typeof c === "string" ? document.createTextNode(c) : c); } });
+    return n;
+  }
+  if (ROUND.demo) { document.getElementById("demo").hidden = false; }
+  document.getElementById("meta").textContent = "Round " + ROUND.id + " · " + ROUND.model + " · " + ROUND.runs + " runs per mechanism";
+  var criteria = {}; ROUND.scales.criteria.forEach(function (c) { criteria[c.id] = c; });
+  var items = [];
+  ROUND.mechanisms.forEach(function (m) {
+    ROUND.scales.criteria.forEach(function (c) {
+      var s = m.scores[c.id];
+      if (s) { items.push({ key: m.id + "|" + c.id, mech: m, crit: c, score: s }); }
+    });
+  });
+  items.sort(function (a, b) { return (b.score.flagged ? 1 : 0) - (a.score.flagged ? 1 : 0); });
+  var filter = document.getElementById("filter");
+  [["all", "every score"], ["todo", "scores still to check"], ["flagged", "flagged scores"]].concat(ROUND.mechanisms.map(function (m) { return [m.id, m.name]; }))
+    .forEach(function (o) { filter.appendChild(el("option", { value: o[0] }, o[1])); });
+  filter.addEventListener("change", draw);
+
+  function done(it) { var d = state[it.key]; return d && d.level !== undefined && (d.level === it.score.level || (d.reason || "").trim().length > 0); }
+  function progress() {
+    var n = items.filter(done).length, changed = items.filter(function (it) { return done(it) && state[it.key].level !== it.score.level; }).length;
+    document.getElementById("progress").textContent = n + " of " + items.length + " checked, " + changed + " changed";
+  }
+  function card(it) {
+    var d = state[it.key] || {}, s = it.score, c = it.crit;
+    var passages = it.mech.passages.filter(function (p) { return p.criterion === c.id; });
+    var changed = d.level !== undefined && d.level !== s.level;
+    var box = el("section", { class: "card" + (done(it) ? (changed ? " changed" : " done") : "") });
+    box.appendChild(el("h2", null, it.mech.name + ": " + c.name));
+    box.appendChild(el("div", { class: "tags" }, [
+      el("span", { class: "tag" }, "Model: " + (s.level === null ? "cannot score" : "level " + s.level)),
+      el("span", { class: "tag " + s.confidence }, "Confidence: " + s.confidence),
+      s.flagged ? el("span", { class: "tag flag" }, "Flagged: " + s.flag) : null
+    ]));
+    var left = el("div"), right = el("div");
+    left.appendChild(el("h3", null, "Passages for this criterion"));
+    if (!passages.length) { left.appendChild(el("p", { class: "meta" }, "The evidence sheet has no passage for this criterion.")); }
+    passages.forEach(function (p) { left.appendChild(el("div", { class: "passage" }, [el("span", { class: "pid" }, p.id + " "), "\u201c" + p.quote + "\u201d", el("cite", null, p.file + (p.where ? ", " + p.where : ""))])); });
+    left.appendChild(el("h3", null, "The runs"));
+    s.runs.forEach(function (r) {
+      left.appendChild(el("div", { class: "run" }, [el("b", null, "Run " + r.run + ": " + (r.level === null ? "\u2014" : r.level)), r.justification || "", r.scenario ? " Scenario: " + r.scenario : "",
+        r.passages && r.passages.length ? el("span", { class: "meta" }, " [" + r.passages.join(", ") + "]") : null]));
+    });
+    right.appendChild(el("h3", null, "The scale" + (c.reverse ? " (5 = heaviest)" : " (5 = best)")));
+    c.levels.forEach(function (text, i) {
+      var lvl = i + 1;
+      var radio = el("input", { type: "radio", name: it.key, value: String(lvl) });
+      radio.checked = d.level === lvl;
+      radio.addEventListener("change", function () { state[it.key] = { level: lvl, reason: (state[it.key] || {}).reason || "" }; keep(); draw(); });
+      right.appendChild(el("label", { class: "level" + (s.level === lvl ? " model" : "") }, [radio, el("span", null, [el("b", null, String(lvl) + " "), text, s.level === lvl ? el("small", null, " (the model's score)") : null])]));
+    });
+    var area = el("textarea", { placeholder: changed ? "Why this level and not the model's?" : "Reason (optional when you agree)" });
+    area.value = d.reason || "";
+    area.addEventListener("input", function () { state[it.key] = { level: (state[it.key] || {}).level, reason: area.value }; keep(); progress(); });
+    area.addEventListener("change", draw);
+    right.appendChild(el("h3", null, "Your check"));
+    right.appendChild(area);
+    right.appendChild(el("div", { class: "row" }, [
+      el("span", { class: "state" }, d.level === undefined ? "Not checked yet." : changed ? "Changed from " + (s.level === null ? "cannot score" : s.level) + " to " + d.level + "." : "Agreed with the model."),
+      changed && !(d.reason || "").trim() ? el("span", { class: "need" }, "Add a reason to finish this card.") : null,
+      d.level !== undefined ? el("button", { class: "btn", onclick: function () { delete state[it.key]; keep(); draw(); } }, "Clear") : null
+    ]));
+    box.appendChild(el("div", { class: "cols" }, [left, right]));
+    return box;
+  }
+  function draw() {
+    var f = filter.value, host = document.getElementById("cards"), y = window.scrollY;
+    host.textContent = "";
+    items.filter(function (it) { return f === "all" || (f === "todo" && !done(it)) || (f === "flagged" && it.score.flagged) || it.mech.id === f; })
+      .forEach(function (it) { host.appendChild(card(it)); });
+    if (!host.firstChild) { host.appendChild(el("p", { class: "meta" }, "Nothing to show for this choice.")); }
+    progress(); window.scrollTo(0, y);
+  }
+  document.getElementById("save").addEventListener("click", function () {
+    var left = items.filter(function (it) { return !done(it); }).length;
+    if (left && !window.confirm(left + " score" + (left === 1 ? " is" : "s are") + " not checked yet. Download anyway?")) { return; }
+    var out = { round: ROUND.id, model: ROUND.model, saved: new Date().toISOString(), demo: !!ROUND.demo,
+      decisions: items.map(function (it) {
+        var d = state[it.key] || {};
+        return { mechanism: it.mech.id, criterion: it.crit.id, model_level: it.score.level, confidence: it.score.confidence,
+          checked: done(it), human_level: d.level === undefined ? null : d.level, changed: d.level !== undefined && d.level !== it.score.level, reason: (d.reason || "").trim() };
+      }) };
+    out.summary = { scores: items.length, checked: out.decisions.filter(function (x) { return x.checked; }).length, changed: out.decisions.filter(function (x) { return x.checked && x.changed; }).length };
+    var a = el("a", { href: URL.createObjectURL(new Blob([JSON.stringify(out, null, 2)], { type: "application/json" })), download: "Human check (" + ROUND.id + ").json" });
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  });
+  draw();
+})();
+</script>
+</body>
+</html>

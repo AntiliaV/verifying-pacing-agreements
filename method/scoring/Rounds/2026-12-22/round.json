@@ -1,0 +1,6 @@
+{
+  "id": "2026-12-22",
+  "model": "claude-opus-5-6",
+  "runs": 5,
+  "model_note": "As reported by every run of this round. The method names Claude Opus 5.5 (claude-opus-5-5), which the runs of 19 and 20 December reported; the model's own report was not confirmed any other way."
+}

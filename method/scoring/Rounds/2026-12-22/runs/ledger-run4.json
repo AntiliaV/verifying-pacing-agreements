@@ -1,0 +1,63 @@
+{
+  "mechanism": "ledger",
+  "run": 4,
+  "model": "claude-opus-5-6",
+  "scores": {
+    "targeting": {
+      "level": 4,
+      "passages": [
+        "P1",
+        "P2",
+        "P6",
+        "P7",
+        "P9"
+      ],
+      "justification": "AI chips are a small, easily distinguished subset of all chips (under 1% of high-end chips in 2022), so other industries are hardly affected, but the ledger cannot separate harmful from beneficial uses of those same AI chips, so spillover falls on work that closely resembles the activity the rule aims at."
+    },
+    "verifiability-and-enforceability": {
+      "level": 3,
+      "passages": [
+        "P15",
+        "P16",
+        "P17",
+        "P21",
+        "P22",
+        "P44"
+      ],
+      "justification": "Declared chips and large diversions show up through supply-chain records and gaps in the census, but the evidence on concealed stock is only circumstantial, a state cannot be forced to search for or register its pre-pause chips, and auditors could not rule out about 1% of world compute being hidden.",
+      "scenario": "A state conceals pre-existing or smuggled AI chips on its own territory and does not declare them to the ledger."
+    },
+    "regulatory-burden": {
+      "level": 4,
+      "passages": [
+        "P24",
+        "P25",
+        "P29",
+        "P31",
+        "P32"
+      ],
+      "justification": "The ledger needs a registry kept by an international body, regular register updates from the parties, and audits by international or national inspectors that can be limited to spot checks of samples, which is a shared international function on top of national bodies rather than a standing inspectorate or new hardware standard."
+    },
+    "robustness-and-flexibility": {
+      "level": 3,
+      "passages": [
+        "P35",
+        "P36",
+        "P37",
+        "P40",
+        "P41"
+      ],
+      "justification": "The ledger loses value gradually as training becomes more efficient (roughly six-fold gains are survivable in the weakest concealment scenario, and more with a better census), but its chip threshold must be actively lowered and the census completed to keep up, and tracking gets harder as the threshold shrinks."
+    },
+    "invasiveness-for-labs": {
+      "level": 2,
+      "passages": [
+        "P46",
+        "P47",
+        "P53",
+        "P54"
+      ],
+      "justification": "The ledger draws mainly on sales, tax and inventory records, many held by chip makers and distributors, and shows chip counts and sites rather than models, data or workloads, so neither adjustment for sensitive assets or privacy-preserving techniques applies."
+    }
+  }
+}

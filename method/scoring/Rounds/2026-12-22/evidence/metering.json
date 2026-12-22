@@ -1,0 +1,421 @@
+{
+  "mechanism": "metering",
+  "name": "Cloud workload metering",
+  "prepared": "2026-12-22",
+  "model": "as reported by the run: claude-opus-5-6",
+  "passages": [
+    {
+      "id": "P1",
+      "criterion": "targeting",
+      "quote_words": 44,
+      "file": "Website text.md",
+      "where": "Cloud workload metering, Under ideal conditions"
+    },
+    {
+      "id": "P2",
+      "criterion": "targeting",
+      "quote_words": 30,
+      "file": "Website text.md",
+      "where": "Cloud workload metering, Under ideal conditions"
+    },
+    {
+      "id": "P3",
+      "criterion": "targeting",
+      "quote_words": 79,
+      "file": "2403.08501v2.pdf",
+      "where": "p. 9"
+    },
+    {
+      "id": "P4",
+      "criterion": "targeting",
+      "quote_words": 19,
+      "file": "2403.08501v2.pdf",
+      "where": "p. 16"
+    },
+    {
+      "id": "P5",
+      "criterion": "targeting",
+      "quote_words": 41,
+      "file": "2403.08501v2.pdf",
+      "where": "p. 23"
+    },
+    {
+      "id": "P6",
+      "criterion": "targeting",
+      "quote_words": 24,
+      "file": "2403.08501v2.pdf",
+      "where": "p. 25"
+    },
+    {
+      "id": "P7",
+      "criterion": "targeting",
+      "quote_words": 31,
+      "file": "2403.08501v2.pdf",
+      "where": "p. 39"
+    },
+    {
+      "id": "P8",
+      "criterion": "targeting",
+      "quote_words": 33,
+      "file": "2402.08797v1.pdf",
+      "where": "p. 63"
+    },
+    {
+      "id": "P9",
+      "criterion": "targeting",
+      "quote_words": 70,
+      "file": "2402.08797v1.pdf",
+      "where": "p. 68"
+    },
+    {
+      "id": "P10",
+      "criterion": "targeting",
+      "quote_words": 46,
+      "file": "2402.08797v1.pdf",
+      "where": "p. 40"
+    },
+    {
+      "id": "P11",
+      "criterion": "targeting",
+      "quote_words": 44,
+      "file": "Building the Pause button.pdf",
+      "where": "p. 17"
+    },
+    {
+      "id": "P12",
+      "criterion": "targeting",
+      "quote_words": 22,
+      "file": "Issue Brief: Measuring Training Compute - Frontier Model Forum.pdf",
+      "where": "p. 1"
+    },
+    {
+      "id": "P13",
+      "criterion": "verifiability-and-enforceability",
+      "quote_words": 19,
+      "file": "Website text.md",
+      "where": "Cloud workload metering, Under ideal conditions"
+    },
+    {
+      "id": "P14",
+      "criterion": "verifiability-and-enforceability",
+      "quote_words": 53,
+      "file": "Website text.md",
+      "where": "Cloud workload metering, Under ideal conditions"
+    },
+    {
+      "id": "P15",
+      "criterion": "verifiability-and-enforceability",
+      "quote_words": 26,
+      "file": "2403.08501v2.pdf",
+      "where": "p. 9"
+    },
+    {
+      "id": "P16",
+      "criterion": "verifiability-and-enforceability",
+      "quote_words": 44,
+      "file": "2403.08501v2.pdf",
+      "where": "p. 25"
+    },
+    {
+      "id": "P17",
+      "criterion": "verifiability-and-enforceability",
+      "quote_words": 45,
+      "file": "2403.08501v2.pdf",
+      "where": "p. 38"
+    },
+    {
+      "id": "P18",
+      "criterion": "verifiability-and-enforceability",
+      "quote_words": 58,
+      "file": "2403.08501v2.pdf",
+      "where": "p. 33"
+    },
+    {
+      "id": "P19",
+      "criterion": "verifiability-and-enforceability",
+      "quote_words": 52,
+      "file": "2403.08501v2.pdf",
+      "where": "p. 39"
+    },
+    {
+      "id": "P20",
+      "criterion": "verifiability-and-enforceability",
+      "quote_words": 45,
+      "file": "Scher & Thiergart 2024 — Mechanisms to verify international agreements about AI development.pdf",
+      "where": "p. 83"
+    },
+    {
+      "id": "P21",
+      "criterion": "verifiability-and-enforceability",
+      "quote_words": 39,
+      "file": "Building the Pause button.pdf",
+      "where": "p. 18"
+    },
+    {
+      "id": "P22",
+      "criterion": "verifiability-and-enforceability",
+      "quote_words": 40,
+      "file": "MIRI agreement.pdf",
+      "where": "p. 31"
+    },
+    {
+      "id": "P23",
+      "criterion": "verifiability-and-enforceability",
+      "quote_words": 19,
+      "file": "Hardwired Pause.pdf",
+      "where": "p. 51"
+    },
+    {
+      "id": "P24",
+      "criterion": "verifiability-and-enforceability",
+      "quote_words": 31,
+      "file": "Pacing The Frontier: An Agenda.webarchive",
+      "where": "§4.5"
+    },
+    {
+      "id": "P25",
+      "criterion": "regulatory-burden",
+      "quote_words": 16,
+      "file": "Website text.md",
+      "where": "Cloud workload metering, Introduction"
+    },
+    {
+      "id": "P26",
+      "criterion": "regulatory-burden",
+      "quote_words": 46,
+      "file": "Website text.md",
+      "where": "Cloud workload metering, Regulatory burden"
+    },
+    {
+      "id": "P27",
+      "criterion": "regulatory-burden",
+      "quote_words": 23,
+      "file": "Website text.md",
+      "where": "Cloud workload metering, Regulatory burden"
+    },
+    {
+      "id": "P28",
+      "criterion": "regulatory-burden",
+      "quote_words": 43,
+      "file": "2403.08501v2.pdf",
+      "where": "p. 14"
+    },
+    {
+      "id": "P29",
+      "criterion": "regulatory-burden",
+      "quote_words": 53,
+      "file": "2403.08501v2.pdf",
+      "where": "p. 11"
+    },
+    {
+      "id": "P30",
+      "criterion": "regulatory-burden",
+      "quote_words": 59,
+      "file": "2403.08501v2.pdf",
+      "where": "p. 28"
+    },
+    {
+      "id": "P31",
+      "criterion": "regulatory-burden",
+      "quote_words": 42,
+      "file": "2403.08501v2.pdf",
+      "where": "p. 34"
+    },
+    {
+      "id": "P32",
+      "criterion": "regulatory-burden",
+      "quote_words": 29,
+      "file": "2403.08501v2.pdf",
+      "where": "p. 34"
+    },
+    {
+      "id": "P33",
+      "criterion": "regulatory-burden",
+      "quote_words": 66,
+      "file": "2403.08501v2.pdf",
+      "where": "p. 36"
+    },
+    {
+      "id": "P34",
+      "criterion": "regulatory-burden",
+      "quote_words": 66,
+      "file": "Building the Pause button.pdf",
+      "where": "p. 18"
+    },
+    {
+      "id": "P35",
+      "criterion": "regulatory-burden",
+      "quote_words": 28,
+      "file": "Building the Pause button.pdf",
+      "where": "p. 18"
+    },
+    {
+      "id": "P36",
+      "criterion": "regulatory-burden",
+      "quote_words": 16,
+      "file": "Issue Brief: Measuring Training Compute - Frontier Model Forum.pdf",
+      "where": "p. 1"
+    },
+    {
+      "id": "P37",
+      "criterion": "robustness-and-flexibility",
+      "quote_words": 28,
+      "file": "Website text.md",
+      "where": "Cloud workload metering, Failure scenarios"
+    },
+    {
+      "id": "P38",
+      "criterion": "robustness-and-flexibility",
+      "quote_words": 18,
+      "file": "Website text.md",
+      "where": "Cloud workload metering, Failure scenarios"
+    },
+    {
+      "id": "P39",
+      "criterion": "robustness-and-flexibility",
+      "quote_words": 26,
+      "file": "Website text.md",
+      "where": "Cloud workload metering, Failure scenarios"
+    },
+    {
+      "id": "P40",
+      "criterion": "robustness-and-flexibility",
+      "quote_words": 40,
+      "file": "2403.08501v2.pdf",
+      "where": "p. 33"
+    },
+    {
+      "id": "P41",
+      "criterion": "robustness-and-flexibility",
+      "quote_words": 40,
+      "file": "2403.08501v2.pdf",
+      "where": "p. 37"
+    },
+    {
+      "id": "P42",
+      "criterion": "robustness-and-flexibility",
+      "quote_words": 30,
+      "file": "2403.08501v2.pdf",
+      "where": "p. 38"
+    },
+    {
+      "id": "P43",
+      "criterion": "robustness-and-flexibility",
+      "quote_words": 28,
+      "file": "2403.08501v2.pdf",
+      "where": "p. 36"
+    },
+    {
+      "id": "P44",
+      "criterion": "robustness-and-flexibility",
+      "quote_words": 48,
+      "file": "2403.08501v2.pdf",
+      "where": "p. 40"
+    },
+    {
+      "id": "P45",
+      "criterion": "robustness-and-flexibility",
+      "quote_words": 38,
+      "file": "2402.08797v1.pdf",
+      "where": "p. 60"
+    },
+    {
+      "id": "P46",
+      "criterion": "robustness-and-flexibility",
+      "quote_words": 74,
+      "file": "2402.08797v1.pdf",
+      "where": "p. 71"
+    },
+    {
+      "id": "P47",
+      "criterion": "robustness-and-flexibility",
+      "quote_words": 32,
+      "file": "Pacing The Frontier: An Agenda.webarchive",
+      "where": "§5.1"
+    },
+    {
+      "id": "P48",
+      "criterion": "robustness-and-flexibility",
+      "quote_words": 47,
+      "file": "Verification Plan - AI 2040 Plan A.pdf",
+      "where": "p. 1"
+    },
+    {
+      "id": "P49",
+      "criterion": "invasiveness-for-labs",
+      "quote_words": 16,
+      "file": "Website text.md",
+      "where": "Cloud workload metering, Introduction"
+    },
+    {
+      "id": "P50",
+      "criterion": "invasiveness-for-labs",
+      "quote_words": 12,
+      "file": "Website text.md",
+      "where": "Cloud workload metering, Failure scenarios"
+    },
+    {
+      "id": "P51",
+      "criterion": "invasiveness-for-labs",
+      "quote_words": 29,
+      "file": "2403.08501v2.pdf",
+      "where": "p. 15"
+    },
+    {
+      "id": "P52",
+      "criterion": "invasiveness-for-labs",
+      "quote_words": 35,
+      "file": "2403.08501v2.pdf",
+      "where": "p. 16"
+    },
+    {
+      "id": "P53",
+      "criterion": "invasiveness-for-labs",
+      "quote_words": 51,
+      "file": "2403.08501v2.pdf",
+      "where": "p. 17"
+    },
+    {
+      "id": "P54",
+      "criterion": "invasiveness-for-labs",
+      "quote_words": 32,
+      "file": "2403.08501v2.pdf",
+      "where": "p. 33"
+    },
+    {
+      "id": "P55",
+      "criterion": "invasiveness-for-labs",
+      "quote_words": 52,
+      "file": "2403.08501v2.pdf",
+      "where": "p. 39"
+    },
+    {
+      "id": "P56",
+      "criterion": "invasiveness-for-labs",
+      "quote_words": 51,
+      "file": "2402.08797v1.pdf",
+      "where": "p. 40"
+    },
+    {
+      "id": "P57",
+      "criterion": "invasiveness-for-labs",
+      "quote_words": 43,
+      "file": "2402.08797v1.pdf",
+      "where": "p. 62"
+    },
+    {
+      "id": "P58",
+      "criterion": "invasiveness-for-labs",
+      "quote_words": 64,
+      "file": "2402.08797v1.pdf",
+      "where": "p. 70"
+    },
+    {
+      "id": "P59",
+      "criterion": "invasiveness-for-labs",
+      "quote_words": 32,
+      "file": "MIRI agreement.pdf",
+      "where": "p. 32"
+    }
+  ]
+}

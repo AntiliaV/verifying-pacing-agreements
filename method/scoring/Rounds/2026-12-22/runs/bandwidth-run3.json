@@ -1,0 +1,62 @@
+{
+  "mechanism": "bandwidth",
+  "run": 3,
+  "model": "claude-opus-5-6",
+  "scores": {
+    "targeting": {
+      "level": 3,
+      "passages": [
+        "P1",
+        "P2",
+        "P8",
+        "P9",
+        "P10"
+      ],
+      "justification": "The cap spares most existing AI services, but it also reaches work that does not closely resemble large-scale training, such as scientific computing, very large models split across servers and possibly image, audio or video generation, so there is some spillover onto beneficial work."
+    },
+    "verifiability-and-enforceability": {
+      "level": 2,
+      "passages": [
+        "P15",
+        "P16",
+        "P18"
+      ],
+      "justification": "In the software-only version the operator controls the whole measurement and reporting pipeline and can fake it, so a violation shows up only if the violator's own reports reveal it.",
+      "scenario": "Software-only versions are faked by the operator, who controls the reporting software (with sampling only every 15 seconds also leaving room for bursts in between)."
+    },
+    "regulatory-burden": {
+      "level": 3,
+      "passages": [
+        "P25",
+        "P26",
+        "P30",
+        "P32",
+        "P33"
+      ],
+      "justification": "The cap is cheap to install, but regulators need specialist staff to audit network layouts and cabling, inspect sites at random and monitor the networking supply chain, which fits a new body plus periodic audits; new hardware standards arise only for the variant built into chips, and the passages do not make a shared international function a general requirement."
+    },
+    "robustness-and-flexibility": {
+      "level": 3,
+      "passages": [
+        "P37",
+        "P38",
+        "P41",
+        "P44",
+        "P46",
+        "P47"
+      ],
+      "justification": "Distributed training advances erode a fixed cap over time, but the limit can be changed relatively easily and could stay useful if it is actively revised; lifting it is easy but returns training capacity at once."
+    },
+    "invasiveness-for-labs": {
+      "level": 3,
+      "passages": [
+        "P32",
+        "P49",
+        "P51",
+        "P55",
+        "P57"
+      ],
+      "justification": "Checking the cap requires physical access to data centres through random or occasional inspections, supported by cameras, while regulators see traffic volumes and equipment rather than weights, code or data, so the level for on-site inspection applies without an upward adjustment."
+    }
+  }
+}

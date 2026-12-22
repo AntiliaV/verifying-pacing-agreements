@@ -1,0 +1,63 @@
+{
+  "mechanism": "ledger",
+  "run": 1,
+  "model": "claude-opus-5-6",
+  "scores": {
+    "targeting": {
+      "level": 4,
+      "passages": [
+        "P1",
+        "P2",
+        "P5",
+        "P6",
+        "P9"
+      ],
+      "justification": "Data-center AI chips are a small, distinct subset of all chips, so other industries and hobbyists are hardly affected, but the ledger covers every AI chip whatever its use, so the spillover falls on civilian and commercial AI computing that uses the same hardware."
+    },
+    "verifiability-and-enforceability": {
+      "level": 3,
+      "passages": [
+        "P15",
+        "P17",
+        "P20",
+        "P21",
+        "P22",
+        "P44"
+      ],
+      "justification": "Declared chips can be traced through sales and supply-chain records, but a state that hides its own existing stock would show up mainly as gaps in the count or circumstantial evidence, the other state could not force it to register the chips, and auditors could not rule out hidden stock.",
+      "scenario": "A state requisitions or diverts chips made before the agreement, keeps them out of the census and conceals them on its own territory."
+    },
+    "regulatory-burden": {
+      "level": 4,
+      "passages": [
+        "P24",
+        "P25",
+        "P27",
+        "P31",
+        "P32"
+      ],
+      "justification": "Manufacturers and states report to a registry kept by an international technical body, with national regulators or international inspectors auditing and spot-checking records, which goes beyond a new body with periodic audits but does not clearly require a standing international inspectorate."
+    },
+    "robustness-and-flexibility": {
+      "level": 4,
+      "passages": [
+        "P35",
+        "P36",
+        "P37",
+        "P40",
+        "P41"
+      ],
+      "justification": "Falling compute needs erode what the ledger can verify, but the threshold can be revised by a body tasked with doing so, and a census with even low cooperation is estimated to last through the first tenfold gain in training efficiency; the passages say little about how it would be lifted."
+    },
+    "invasiveness-for-labs": {
+      "level": 2,
+      "passages": [
+        "P46",
+        "P49",
+        "P53",
+        "P54"
+      ],
+      "justification": "The ledger shows chip counts and sites rather than models, data or workloads, and draws largely on records held outside the lab, such as manufacturers' and distributors' sales records, so neither adjustment for sensitive disclosure or privacy-preserving techniques applies."
+    }
+  }
+}

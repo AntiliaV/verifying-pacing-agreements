@@ -1,0 +1,60 @@
+{
+  "mechanism": "bandwidth",
+  "run": 4,
+  "model": "claude-opus-5-6",
+  "scores": {
+    "targeting": {
+      "level": 3,
+      "passages": [
+        "P1",
+        "P2",
+        "P8",
+        "P9",
+        "P10"
+      ],
+      "justification": "The cap spares most existing AI services, but it also reaches very large models split across servers, some scientific computing and possibly image, audio or video generation, so the spillover is not confined to work that closely resembles large-scale training."
+    },
+    "verifiability-and-enforceability": {
+      "level": 2,
+      "passages": [
+        "P15",
+        "P16",
+        "P18"
+      ],
+      "justification": "In software-only versions the operator controls the whole measurement and reporting pipeline and can fake the result or run bursts between samples, so a violation shows up only through the violator's own reports.",
+      "scenario": "The operator fakes the readings of a software-only version, because it controls the reporting software."
+    },
+    "regulatory-burden": {
+      "level": 3,
+      "passages": [
+        "P25",
+        "P26",
+        "P32",
+        "P33"
+      ],
+      "justification": "Regulators must audit facilities, inspect sites at random and employ staff who understand data-centre networks, which fits a new body with periodic audits; new hardware standards arise only for caps built into chips, and the passages do not make a shared international function a requirement."
+    },
+    "robustness-and-flexibility": {
+      "level": 3,
+      "passages": [
+        "P37",
+        "P38",
+        "P41",
+        "P44",
+        "P46"
+      ],
+      "justification": "Training methods that synchronise rarely erode a fixed cap, but the limits can be changed relatively easily and could still be useful if revised as methods change, so the mechanism depends on active revision."
+    },
+    "invasiveness-for-labs": {
+      "level": 4,
+      "passages": [
+        "P49",
+        "P52",
+        "P55",
+        "P56",
+        "P58"
+      ],
+      "justification": "Checking relies on security cameras in data centres and a monitoring agent exporting traffic metrics as well as random inspections, which amounts to continuous observation; no adjustment applies, because models, code and data stay hidden but regulators still see traffic volumes rather than only an answer on compliance."
+    }
+  }
+}

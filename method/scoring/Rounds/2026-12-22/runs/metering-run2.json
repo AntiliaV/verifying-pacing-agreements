@@ -1,0 +1,59 @@
+{
+  "mechanism": "metering",
+  "run": 2,
+  "model": "claude-opus-5-6",
+  "scores": {
+    "targeting": {
+      "level": 3,
+      "passages": [
+        "P1",
+        "P2",
+        "P5",
+        "P9"
+      ],
+      "justification": "A high compute threshold leaves out the vast majority of workloads and customers (P5, P9), but above it metering covers every cloud customer, bites hardest on smaller labs and academics rather than leading labs with their own data centres (P1), and cannot reliably tell training from other work (P2), so there is some spillover that is not confined to closely similar work."
+    },
+    "verifiability-and-enforceability": {
+      "level": 2,
+      "passages": [
+        "P13",
+        "P19",
+        "P38",
+        "P47"
+      ],
+      "justification": "In the easiest failure scenario, a leading lab trains in its own data centres, which fall outside metering unless on-site reporting is added (P13, P38), and any provider report then comes from what is essentially the developer itself, with an incentive to collude (P19), so detection rests on the violator's own reports.",
+      "scenario": "Leading labs move frontier training to their own data centres, where provider and developer are the same company."
+    },
+    "regulatory-burden": {
+      "level": 4,
+      "passages": [
+        "P26",
+        "P27",
+        "P31",
+        "P33",
+        "P35"
+      ],
+      "justification": "Providers reuse existing billing and customer records, but national regulators must set counting rules, audit and spot-check (P26, P31, P35), and reconciling reports across countries needs an international body such as one modelled on the Financial Action Task Force (P27, P33), which matches national bodies plus a shared international function rather than a standing inspectorate."
+    },
+    "robustness-and-flexibility": {
+      "level": 3,
+      "passages": [
+        "P37",
+        "P40",
+        "P41",
+        "P44"
+      ],
+      "justification": "Thresholds and counting rules are easy to update and metering can be lifted without leaving anything behind, but its coverage erodes as training moves off the cloud (P37), and thresholds and classification techniques must be constantly re-evaluated as algorithms and hardware change (P40, P41, P44)."
+    },
+    "invasiveness-for-labs": {
+      "level": 2,
+      "passages": [
+        "P28",
+        "P49",
+        "P56",
+        "P58"
+      ],
+      "justification": "The information comes from usage records that another firm, the compute provider, already holds (P28, P49), such as chip hours and chip types (P58); it is commercially and strategically sensitive (P56), but the passages do not show weights, code or training data being disclosed in readable form, so no upward adjustment applies."
+    }
+  }
+}

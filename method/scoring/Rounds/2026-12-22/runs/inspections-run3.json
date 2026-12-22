@@ -1,0 +1,59 @@
+{
+  "mechanism": "inspections",
+  "run": 3,
+  "model": "claude-opus-5-6",
+  "scores": {
+    "targeting": {
+      "level": 3,
+      "passages": [
+        "P1",
+        "P3",
+        "P7",
+        "P8"
+      ],
+      "justification": "Inspection checks hardware rather than what it is used for, so beneficial data centres are inspected too and chips may have to be temporarily deactivated and removed, but inspections do not stop chips from being used and monitored centres can keep serving models, which makes the spillover real but limited."
+    },
+    "verifiability-and-enforceability": {
+      "level": 3,
+      "passages": [
+        "P11",
+        "P12",
+        "P14",
+        "P20"
+      ],
+      "justification": "Inspection can directly prove diversion at sites inspectors can enter, but it says nothing about sites nobody declared, and it can only confirm or disprove suspicions about such sites that other methods have raised.",
+      "scenario": "A state keeps chips at an undeclared site, which inspections of declared facilities do not reveal."
+    },
+    "regulatory-burden": {
+      "level": 5,
+      "passages": [
+        "P23",
+        "P24",
+        "P29"
+      ],
+      "justification": "Periodic visits to declared sites are only a moderate effort, but an agreement between states that others can rely on also needs short-notice inspections of suspected sites, which the passages say require a standing international body or a large standing unit of inspectors."
+    },
+    "robustness-and-flexibility": {
+      "level": 4,
+      "passages": [
+        "P35",
+        "P37",
+        "P38",
+        "P39",
+        "P40"
+      ],
+      "justification": "Methods, frequency and scope are easy to adjust, treaty drafts include procedures for updating them, and visits can stop at once, but access can be withdrawn overnight, restarting is hard and distributed training across small clusters would complicate the checks, which keeps it below the top level."
+    },
+    "invasiveness-for-labs": {
+      "level": 3,
+      "passages": [
+        "P45",
+        "P46",
+        "P48",
+        "P50",
+        "P54"
+      ],
+      "justification": "Inspectors enter data centres to count and authenticate chips and may see layouts, security arrangements and customers, which is on-site inspection; seals and cameras are described as an addition requiring more access, and no passage says that weights, code or training data are disclosed in readable form, so no adjustment applies."
+    }
+  }
+}

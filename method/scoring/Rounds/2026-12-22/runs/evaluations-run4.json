@@ -1,0 +1,59 @@
+{
+  "mechanism": "evaluations",
+  "run": 4,
+  "model": "claude-opus-5-6",
+  "scores": {
+    "targeting": {
+      "level": 4,
+      "passages": [
+        "P1",
+        "P2",
+        "P3",
+        "P6"
+      ],
+      "justification": "Evaluations restrict only models that show dangerous capabilities and measure capability itself (P1, P2), but a model that passes a dangerous-capability test is not necessarily dangerous and false positives occur (P3, P6), so the spillover falls on models that closely resemble the dangerous ones."
+    },
+    "verifiability-and-enforceability": {
+      "level": 2,
+      "passages": [
+        "P13",
+        "P14",
+        "P15",
+        "P17"
+      ],
+      "justification": "Evaluations act only on models that labs submit, so a model that is never submitted goes unseen unless the lab itself declares it or a compute-tracking mechanism catches it (P13, P15), and even for submitted models current evaluations rely almost entirely on trust in the developer (P14, P17).",
+      "scenario": "The lab keeps training, or uses a model internally, without submitting it for evaluation."
+    },
+    "regulatory-burden": {
+      "level": 4,
+      "passages": [
+        "P25",
+        "P28",
+        "P29",
+        "P31"
+      ],
+      "justification": "Each government needs accredited evaluators such as a national AI safety institute, and states must also agree on evaluation standards, recognise each other's results and possibly share regional institutes (P25, P28, P29, P31), which matches national bodies plus a shared international function rather than a standing inspectorate."
+    },
+    "robustness-and-flexibility": {
+      "level": 4,
+      "passages": [
+        "P2",
+        "P37",
+        "P38",
+        "P44"
+      ],
+      "justification": "Because evaluations measure capability, they still catch gains that need less computing power (P2, P38), and tests and methods can be updated and the gate lifted model by model (P37, P44), although weakening confidence as models become more capable (P37) keeps this below level 5."
+    },
+    "invasiveness-for-labs": {
+      "level": 3,
+      "passages": [
+        "P49",
+        "P53",
+        "P54",
+        "P55",
+        "P56"
+      ],
+      "justification": "An assessor gets controlled access to a specific model version at intervals during development, possibly through inspectors in a trusted data centre (P49, P54, P55), which fits level 3; no adjustment is made because access can reach the weights at most (P53) but secure set-ups can keep the model with the developer (P56)."
+    }
+  }
+}

@@ -1,0 +1,733 @@
+{
+  "proposal": "Hardwired Pause",
+  "text_kind": "report or study",
+  "text_kind_why": "A working-group feasibility study that sets out one example implementation in phases in order to assess it, rather than an agreement text or a stand-alone plan.",
+  "obligations": [
+    {
+      "id": "O1",
+      "text": "Participating states must prohibit, on any hardware, the training (and use) of new beyond-threshold models, meaning models above a treaty compute ceiling C_T (illustratively 2 x 10^24 FLOPs, three orders of magnitude below the frozen frontier of about 2 x 10^27 FLOPs) or a parameter ceiling N_T (illustratively 13B parameters).",
+      "quotes": [
+        {
+          "quote_words": 13,
+          "file": "Hardwired Pause.pdf",
+          "page": 56
+        },
+        {
+          "quote_words": 33,
+          "file": "Hardwired Pause.pdf",
+          "page": 33
+        },
+        {
+          "quote_words": 47,
+          "file": "Hardwired Pause.pdf",
+          "page": 103
+        }
+      ],
+      "verification_named": "Hardware accounting: per-state ledgers showing no state holds enough training capacity for evasion or breakout, with enforcement at deployment for small violations",
+      "verification_quotes": [
+        {
+          "quote_words": 45,
+          "file": "Hardwired Pause.pdf",
+          "page": 43
+        }
+      ],
+      "site_rule": "Training pause",
+      "status": "adopted",
+      "phase": "start",
+      "coverage": "all",
+      "why_weight": "One of the core mandates operative from Phase 1 in all participating states; the governed training-capable chips may not train at all (they are restricted to licensed inference), so sub-threshold training continues only on hardware outside coverage.",
+      "status_quote": {
+        "quote_words": 0,
+        "file": "",
+        "page": 0
+      },
+      "also_fits": "Compute cap",
+      "why": "",
+      "suggested_rule": ""
+    },
+    {
+      "id": "O2",
+      "text": "Existing accelerator hardware may be used only for licensed inference on whitelisted models or for designated exceptional uses (sovereign fleets, scientific preserves, sealed strategic reserves).",
+      "quotes": [
+        {
+          "quote_words": 28,
+          "file": "Hardwired Pause.pdf",
+          "page": 56
+        },
+        {
+          "quote_words": 48,
+          "file": "Hardwired Pause.pdf",
+          "page": 33
+        }
+      ],
+      "verification_named": "Inference-only API through an internationally operated router to isolated clusters, random recomputation of sampled traffic, per-cluster traffic and power reporting reconciled to power-station and provider records, plus inspections",
+      "verification_quotes": [
+        {
+          "quote_words": 30,
+          "file": "Hardwired Pause.pdf",
+          "page": 51
+        },
+        {
+          "quote_words": 19,
+          "file": "Hardwired Pause.pdf",
+          "page": 51
+        }
+      ],
+      "site_rule": "Training pause",
+      "status": "adopted",
+      "phase": "start",
+      "coverage": "all",
+      "why_weight": "Listed among the three negative mandates operative in all participating states during Phase 1; chips are kept to running approved models.",
+      "status_quote": {
+        "quote_words": 0,
+        "file": "",
+        "page": 0
+      },
+      "also_fits": "",
+      "why": "",
+      "suggested_rule": ""
+    },
+    {
+      "id": "O3",
+      "text": "Manufacturers must stop producing training-capable AI accelerators (anything not on the whitelist of inference-only hardware) from Phase 1, while production of inference-only chips, consumer cards below a treaty performance bound and CPUs continues.",
+      "quotes": [
+        {
+          "quote_words": 19,
+          "file": "Hardwired Pause.pdf",
+          "page": 56
+        },
+        {
+          "quote_words": 18,
+          "file": "Hardwired Pause.pdf",
+          "page": 15
+        }
+      ],
+      "verification_named": "At declared fabs, reconciling wafers in, logged wafer prints and chips out, and randomly sampling outgoing chips for inspection; mass-balance accounting of consumables",
+      "verification_quotes": [
+        {
+          "quote_words": 54,
+          "file": "Hardwired Pause.pdf",
+          "page": 54
+        }
+      ],
+      "site_rule": "Chip production cap",
+      "status": "adopted",
+      "phase": "start",
+      "coverage": "all",
+      "why_weight": "A core mandate (a halt in production) required from Phase 1 for all manufacturers in participating states.",
+      "status_quote": {
+        "quote_words": 0,
+        "file": "",
+        "page": 0
+      },
+      "also_fits": "",
+      "why": "",
+      "suggested_rule": ""
+    },
+    {
+      "id": "O4",
+      "text": "Any training-capable AI chips still produced for some purposes must have built-in technical features that facilitate governance and be deployed in ways that facilitate governance.",
+      "quotes": [
+        {
+          "quote_words": 27,
+          "file": "Hardwired Pause.pdf",
+          "page": 15
+        }
+      ],
+      "verification_named": "none named",
+      "verification_quotes": [],
+      "site_rule": "none",
+      "status": "",
+      "phase": "",
+      "coverage": "",
+      "why_weight": "",
+      "status_quote": {
+        "quote_words": 0,
+        "file": "",
+        "page": 0
+      },
+      "also_fits": "",
+      "why": "Not itself a limit on pace: a design requirement that makes chips governable.",
+      "suggested_rule": ""
+    },
+    {
+      "id": "O5",
+      "text": "States must conduct a global census of pre-pause accelerators, under which hardware owners must declare and register any accelerator they wish to keep operating, with financial penalties for late declaration and seizure of undeclared hardware.",
+      "quotes": [
+        {
+          "quote_words": 45,
+          "file": "Hardwired Pause.pdf",
+          "page": 49
+        },
+        {
+          "quote_words": 52,
+          "file": "Hardwired Pause.pdf",
+          "page": 56
+        }
+      ],
+      "verification_named": "Reconciling documentary records (sales, tax, customs, power bills, rental records) to find gaps, with bounties, buybacks and inspector visits",
+      "verification_quotes": [
+        {
+          "quote_words": 16,
+          "file": "Hardwired Pause.pdf",
+          "page": 50
+        },
+        {
+          "quote_words": 46,
+          "file": "Hardwired Pause.pdf",
+          "page": 49
+        }
+      ],
+      "site_rule": "none",
+      "status": "",
+      "phase": "",
+      "coverage": "",
+      "why_weight": "",
+      "status_quote": {
+        "quote_words": 0,
+        "file": "",
+        "page": 0
+      },
+      "also_fits": "",
+      "why": "Not itself a limit on pace: a register and duty to declare that makes the limits checkable.",
+      "suggested_rule": ""
+    },
+    {
+      "id": "O6",
+      "text": "All governed accelerators must be licensed, registered and tracked at a known data center with on-chip location attestation; transfers require re-registration, and hardware may leave governance only through verified destruction.",
+      "quotes": [
+        {
+          "quote_words": 41,
+          "file": "Hardwired Pause.pdf",
+          "page": 50
+        },
+        {
+          "quote_words": 9,
+          "file": "Hardwired Pause.pdf",
+          "page": 50
+        },
+        {
+          "quote_words": 20,
+          "file": "Hardwired Pause.pdf",
+          "page": 49
+        }
+      ],
+      "verification_named": "On-chip location attestation and routine inspections of licensed operators; chips that move or fall silent must be produced for inspection",
+      "verification_quotes": [
+        {
+          "quote_words": 22,
+          "file": "Hardwired Pause.pdf",
+          "page": 50
+        }
+      ],
+      "site_rule": "none",
+      "status": "",
+      "phase": "",
+      "coverage": "",
+      "why_weight": "",
+      "status_quote": {
+        "quote_words": 0,
+        "file": "",
+        "page": 0
+      },
+      "also_fits": "",
+      "why": "Not itself a limit on pace: registration and tracking that make the limits checkable.",
+      "suggested_rule": ""
+    },
+    {
+      "id": "O7",
+      "text": "The treaty must account for, register and track every advanced lithography machine (at least every EUV and ArF-immersion DUV machine) and related tools, with new machines registered at manufacture and attested records of each processed wafer sent to treaty authorities.",
+      "quotes": [
+        {
+          "quote_words": 39,
+          "file": "Hardwired Pause.pdf",
+          "page": 54
+        }
+      ],
+      "verification_named": "Checking registered machine counts and serial numbers against vendor delivery records; satellite imagery, environmental and power monitoring, walk-through inspections and all-source intelligence for undeclared sites",
+      "verification_quotes": [
+        {
+          "quote_words": 39,
+          "file": "Hardwired Pause.pdf",
+          "page": 54
+        },
+        {
+          "quote_words": 32,
+          "file": "Hardwired Pause.pdf",
+          "page": 54
+        }
+      ],
+      "site_rule": "none",
+      "status": "",
+      "phase": "",
+      "coverage": "",
+      "why_weight": "",
+      "status_quote": {
+        "quote_words": 0,
+        "file": "",
+        "page": 0
+      },
+      "also_fits": "",
+      "why": "Not itself a limit on pace: a register of production equipment that makes the chip production halt checkable.",
+      "suggested_rule": ""
+    },
+    {
+      "id": "O8",
+      "text": "Only models on a whitelist of existing models judged sufficiently safe, submitted before a whitelist submission deadline, may be deployed; inference on non-whitelisted beyond-threshold models is prohibited and whitelisted models can be de-whitelisted.",
+      "quotes": [
+        {
+          "quote_words": 20,
+          "file": "Hardwired Pause.pdf",
+          "page": 15
+        },
+        {
+          "quote_words": 25,
+          "file": "Hardwired Pause.pdf",
+          "page": 33
+        },
+        {
+          "quote_words": 9,
+          "file": "Hardwired Pause.pdf",
+          "page": 41
+        }
+      ],
+      "verification_named": "Cryptographic hash of submitted architecture and weights checked against deployed weights",
+      "verification_quotes": [
+        {
+          "quote_words": 46,
+          "file": "Hardwired Pause.pdf",
+          "page": 46
+        }
+      ],
+      "site_rule": "Release gating",
+      "status": "adopted",
+      "phase": "start",
+      "coverage": "all",
+      "why_weight": "Creating the whitelist is one of the things the pause requires of participating states from Phase 1, and it applies to all models deployed by anyone.",
+      "status_quote": {
+        "quote_words": 0,
+        "file": "",
+        "page": 0
+      },
+      "also_fits": "",
+      "why": "",
+      "suggested_rule": ""
+    },
+    {
+      "id": "O9",
+      "text": "Fine-tuning or other post-training that changes the weights of a whitelisted model is not permitted for deployment unless expressly approved by the governing authorities (for example knowledge-cutoff or safety updates, possibly performed by treaty authorities themselves).",
+      "quotes": [
+        {
+          "quote_words": 36,
+          "file": "Hardwired Pause.pdf",
+          "page": 45
+        },
+        {
+          "quote_words": 15,
+          "file": "Hardwired Pause.pdf",
+          "page": 45
+        }
+      ],
+      "verification_named": "none named",
+      "verification_quotes": [],
+      "site_rule": "Approved training",
+      "status": "adopted",
+      "phase": "start",
+      "coverage": "all",
+      "why_weight": "Stated as what the pause would require (no inference on altered models without approval) from the start, for all deployers.",
+      "status_quote": {
+        "quote_words": 0,
+        "file": "",
+        "page": 0
+      },
+      "also_fits": "Release gating",
+      "why": "",
+      "suggested_rule": ""
+    },
+    {
+      "id": "O10",
+      "text": "Inference-only accelerators may be licensed only with a certified, verifiable bound on their residual training capacity (residual training factor), audited to rule out GEMM laundering.",
+      "quotes": [
+        {
+          "quote_words": 29,
+          "file": "Hardwired Pause.pdf",
+          "page": 64
+        }
+      ],
+      "verification_named": "Rigorous physical audit of the hardware design certified by treaty authorities",
+      "verification_quotes": [
+        {
+          "quote_words": 28,
+          "file": "Hardwired Pause.pdf",
+          "page": 115
+        }
+      ],
+      "site_rule": "none",
+      "status": "",
+      "phase": "",
+      "coverage": "",
+      "why_weight": "",
+      "status_quote": {
+        "quote_words": 0,
+        "file": "",
+        "page": 0
+      },
+      "also_fits": "",
+      "why": "Not itself a limit on pace: a certification standard that makes the permitted inference-only chips safe to allow.",
+      "suggested_rule": ""
+    },
+    {
+      "id": "O11",
+      "text": "Treaty authorities must keep each state's covert evasion ledger and overt breakout ledger below a fraction of the fleet thresholds (illustratively 25% of 6.4M H100e and 180M H100e), mainly by limiting the number of licences for accelerator use granted to each state, with allowances that may start near 100% and shrink to 25%.",
+      "quotes": [
+        {
+          "quote_words": 30,
+          "file": "Hardwired Pause.pdf",
+          "page": 37
+        },
+        {
+          "quote_words": 42,
+          "file": "Hardwired Pause.pdf",
+          "page": 44
+        },
+        {
+          "quote_words": 48,
+          "file": "Hardwired Pause.pdf",
+          "page": 120
+        }
+      ],
+      "verification_named": "Quantitative ledger accounting of each compute source, discounted by negotiated political and technical factors, certified by treaty authorities",
+      "verification_quotes": [
+        {
+          "quote_words": 25,
+          "file": "Hardwired Pause.pdf",
+          "page": 108
+        }
+      ],
+      "site_rule": "Compute cap",
+      "status": "adopted",
+      "phase": "start",
+      "coverage": "all",
+      "why_weight": "Put forward as the treaty's verification framework (a technical pillar) applied to every state from entry into force, with a shrinking allowance; the threshold is part of the limit.",
+      "status_quote": {
+        "quote_words": 0,
+        "file": "",
+        "page": 0
+      },
+      "also_fits": "",
+      "why": "",
+      "suggested_rule": ""
+    },
+    {
+      "id": "O12",
+      "text": "Each state may hold a licensed sovereign fleet of registered, tracked training-capable accelerators for sensitive national security workloads, but its size must be bounded so the state's total training-capable compute stays below the covert evasion and overt breakout thresholds.",
+      "quotes": [
+        {
+          "quote_words": 23,
+          "file": "Hardwired Pause.pdf",
+          "page": 48
+        }
+      ],
+      "verification_named": "Negotiated case by case; possibly power monitoring, network topology inspection, telemetry workload classification, whistleblower protections",
+      "verification_quotes": [
+        {
+          "quote_words": 15,
+          "file": "Hardwired Pause.pdf",
+          "page": 52
+        }
+      ],
+      "site_rule": "Compute cap",
+      "status": "adopted",
+      "phase": "start",
+      "coverage": "part",
+      "why_weight": "The size bound is part of the proposed implementation from the outset, but applies only to the sovereign fleet, a set-apart class of chips.",
+      "status_quote": {
+        "quote_words": 0,
+        "file": "",
+        "page": 0
+      },
+      "also_fits": "",
+      "why": "",
+      "suggested_rule": ""
+    },
+    {
+      "id": "O13",
+      "text": "Training-capable hardware held as a state's strategic reserve must be kept powered off under seal in monitored facilities.",
+      "quotes": [
+        {
+          "quote_words": 36,
+          "file": "Hardwired Pause.pdf",
+          "page": 48
+        }
+      ],
+      "verification_named": "Periodic inspection and counting to check hardware remains under seal in its location",
+      "verification_quotes": [
+        {
+          "quote_words": 23,
+          "file": "Hardwired Pause.pdf",
+          "page": 52
+        }
+      ],
+      "site_rule": "Training pause",
+      "status": "adopted",
+      "phase": "start",
+      "coverage": "part",
+      "why_weight": "Offered as part of the proposed design from the start; the powered-off seal applies only to the reserve set apart from other chips.",
+      "status_quote": {
+        "quote_words": 0,
+        "file": "",
+        "page": 0
+      },
+      "also_fits": "",
+      "why": "",
+      "suggested_rule": ""
+    },
+    {
+      "id": "O14",
+      "text": "Training-capable hardware placed in internationally governed scientific preserves may run only declared, logged and replayable workloads by named, vetted participants, and models trained there for beneficial science could be granted exemptions from the thresholds.",
+      "quotes": [
+        {
+          "quote_words": 32,
+          "file": "Hardwired Pause.pdf",
+          "page": 48
+        },
+        {
+          "quote_words": 24,
+          "file": "Hardwired Pause.pdf",
+          "page": 43
+        }
+      ],
+      "verification_named": "Workload transparency: declared workloads, logged and replayable on demand by treaty authorities, public review where possible",
+      "verification_quotes": [
+        {
+          "quote_words": 23,
+          "file": "Hardwired Pause.pdf",
+          "page": 52
+        }
+      ],
+      "site_rule": "Approved training",
+      "status": "option",
+      "phase": "start",
+      "coverage": "part",
+      "why_weight": "Exempted training in preserves is raised only as a possibility, and applies only to the preserves.",
+      "status_quote": {
+        "quote_words": 24,
+        "file": "Hardwired Pause.pdf",
+        "page": 43
+      },
+      "also_fits": "",
+      "why": "",
+      "suggested_rule": ""
+    },
+    {
+      "id": "O15",
+      "text": "During Phase 2, licences to serve inference on pre-pause training-capable hardware are capped in H100e, sold at periodic auctions, and reduced on a schedule as inference-only hardware becomes available; operators must trade in the training-capable chips when licences expire.",
+      "quotes": [
+        {
+          "quote_words": 39,
+          "file": "Hardwired Pause.pdf",
+          "page": 57
+        },
+        {
+          "quote_words": 53,
+          "file": "Hardwired Pause.pdf",
+          "page": 57
+        }
+      ],
+      "verification_named": "none named",
+      "verification_quotes": [],
+      "site_rule": "none",
+      "status": "",
+      "phase": "",
+      "coverage": "",
+      "why_weight": "",
+      "status_quote": {
+        "quote_words": 0,
+        "file": "",
+        "page": 0
+      },
+      "also_fits": "",
+      "why": "A limit that fits none of the rules: it caps and draws down the stock of training-capable chips (kept from training anyway) to cut breakout capacity.",
+      "suggested_rule": "Drawdown of training-capable chip stock"
+    },
+    {
+      "id": "O16",
+      "text": "Models approaching the treaty compute or parameter ceiling (above a licensing floor N_L below N_T) could be required to be declared to treaty authorities, with graduated penalties for noncompliance.",
+      "quotes": [
+        {
+          "quote_words": 37,
+          "file": "Hardwired Pause.pdf",
+          "page": 41
+        }
+      ],
+      "verification_named": "none named",
+      "verification_quotes": [],
+      "site_rule": "none",
+      "status": "",
+      "phase": "",
+      "coverage": "",
+      "why_weight": "",
+      "status_quote": {
+        "quote_words": 0,
+        "file": "",
+        "page": 0
+      },
+      "also_fits": "",
+      "why": "Not itself a limit on pace: a duty to report models near the threshold.",
+      "suggested_rule": ""
+    },
+    {
+      "id": "O17",
+      "text": "As a design option, AI companies that submit whitelisted models could be barred from holding hardware operation or inference-provision licences and required to license their models to inference providers at regulated rates.",
+      "quotes": [
+        {
+          "quote_words": 48,
+          "file": "Hardwired Pause.pdf",
+          "page": 50
+        }
+      ],
+      "verification_named": "none named",
+      "verification_quotes": [],
+      "site_rule": "none",
+      "status": "",
+      "phase": "",
+      "coverage": "",
+      "why_weight": "",
+      "status_quote": {
+        "quote_words": 0,
+        "file": "",
+        "page": 0
+      },
+      "also_fits": "",
+      "why": "Not itself a limit on pace: a licensing restriction meant to enhance compliance.",
+      "suggested_rule": ""
+    },
+    {
+      "id": "O18",
+      "text": "Firms serving inference on MSICs could be required to buy insurance against losses from de-whitelisting as a condition of their licence, so that whitelisting decisions stay independent of firms' finances.",
+      "quotes": [
+        {
+          "quote_words": 29,
+          "file": "Hardwired Pause.pdf",
+          "page": 140
+        }
+      ],
+      "verification_named": "none named",
+      "verification_quotes": [],
+      "site_rule": "none",
+      "status": "",
+      "phase": "",
+      "coverage": "",
+      "why_weight": "",
+      "status_quote": {
+        "quote_words": 0,
+        "file": "",
+        "page": 0
+      },
+      "also_fits": "",
+      "why": "Not itself a limit on pace: supports enforcement of the model whitelist (release gating).",
+      "suggested_rule": ""
+    },
+    {
+      "id": "O19",
+      "text": "States parties might pass laws limiting the number of consumer GPUs any one actor may hold and prevent skimming from the production line.",
+      "quotes": [
+        {
+          "quote_words": 34,
+          "file": "Hardwired Pause.pdf",
+          "page": 117
+        }
+      ],
+      "verification_named": "none named",
+      "verification_quotes": [],
+      "site_rule": "Compute cap",
+      "status": "option",
+      "phase": "later",
+      "coverage": "all",
+      "why_weight": "Only something states 'might consider' against a longer-term threat; it would apply to any actor's holdings.",
+      "status_quote": {
+        "quote_words": 34,
+        "file": "Hardwired Pause.pdf",
+        "page": 117
+      },
+      "also_fits": "",
+      "why": "",
+      "suggested_rule": ""
+    },
+    {
+      "id": "O20",
+      "text": "To cut overt breakout capacity, states (notably the U.S.) could move part of their pre-pause training-capable chips offshore or into the custody of neutral states, international custody or scientific preserves, on the understanding that they could not recover them on breakout.",
+      "quotes": [
+        {
+          "quote_words": 57,
+          "file": "Hardwired Pause.pdf",
+          "page": 8
+        }
+      ],
+      "verification_named": "none named",
+      "verification_quotes": [],
+      "site_rule": "none",
+      "status": "",
+      "phase": "",
+      "coverage": "",
+      "why_weight": "",
+      "status_quote": {
+        "quote_words": 0,
+        "file": "",
+        "page": 0
+      },
+      "also_fits": "",
+      "why": "A limit on breakout capacity that fits none of the rules: it relocates training capacity out of a state's reach rather than limiting its use; raised as an option.",
+      "suggested_rule": "Offshoring of training capacity"
+    },
+    {
+      "id": "O21",
+      "text": "The U.S. and China should not pursue full indigenization of their chip supply chains, since that would let them evade the lithography census.",
+      "quotes": [
+        {
+          "quote_words": 29,
+          "file": "Hardwired Pause.pdf",
+          "page": 77
+        }
+      ],
+      "verification_named": "none named",
+      "verification_quotes": [],
+      "site_rule": "none",
+      "status": "",
+      "phase": "",
+      "coverage": "",
+      "why_weight": "",
+      "status_quote": {
+        "quote_words": 0,
+        "file": "",
+        "page": 0
+      },
+      "also_fits": "",
+      "why": "Not itself a limit on pace: it keeps the chip production halt verifiable through supply-chain chokepoints.",
+      "suggested_rule": ""
+    }
+  ],
+  "classifications": {
+    "physical_compute": {
+      "value": "Removed",
+      "quote_words": 42,
+      "file": "Hardwired Pause.pdf",
+      "page": 4,
+      "why": "In the end state most or all pre-pause training-capable chips are phased out and replaced by inference-only chips (traded in, retired or destroyed), though limited sovereign fleets, preserves and sealed reserves may remain."
+    },
+    "software_progress": {
+      "value": "Not targeted directly",
+      "quote_words": 17,
+      "file": "Hardwired Pause.pdf",
+      "page": 41,
+      "why": "The proposal limits training runs, chips and deployment (whitelist); it places no rule on algorithmic research or on using AI to improve AI, and expects scaffolding progress to continue."
+    },
+    "who_it_binds": {
+      "value": "Agreement between states",
+      "quote_words": 34,
+      "file": "Hardwired Pause.pdf",
+      "page": 32,
+      "why": "Participating states bind themselves and each other, starting with the U.S. and China, implemented through domestic law."
+    }
+  }
+}

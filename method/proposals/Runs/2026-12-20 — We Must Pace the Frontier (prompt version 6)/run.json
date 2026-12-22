@@ -1,0 +1,12 @@
+{
+  "proposal": "We Must Pace the Frontier",
+  "files": [
+    "Dario Amodei — We Must Pace the Frontier.pdf",
+    "Dario Amodei — We Must Pace the Frontier, Part 2 (November 2026).pdf"
+  ],
+  "model": "claude-opus-5-5",
+  "runs": 3,
+  "prompt_version": 6,
+  "date": "2026-12-20",
+  "block_prompt_version": 1
+}

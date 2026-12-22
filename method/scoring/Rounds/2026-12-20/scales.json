@@ -1,0 +1,69 @@
+{
+  "setting": "How does this mechanism perform as part of verifying an agreement between states to pace frontier AI development, where each state applies the mechanism on its own territory and the other parties must be able to rely on the result?",
+  "criteria": [
+    {
+      "id": "targeting",
+      "name": "Targeting",
+      "levels": [
+        "Hits mainly beneficial work",
+        "Hits beneficial work about as much as the activity the rule aims at",
+        "Some spillover onto beneficial work",
+        "Spillover limited to work that closely resembles the activity the rule aims at",
+        "Little spillover"
+      ],
+      "reverse": false
+    },
+    {
+      "id": "verifiability-and-enforceability",
+      "name": "Verifiability and enforceability",
+      "levels": [
+        "Violations mostly undetectable",
+        "Detectable only from the violator's own reports, or too late to act on",
+        "Detectable for declared or large activity; blind to undeclared activity",
+        "Detected with confidence for declared activity, in time to act; some evidence on undeclared activity",
+        "Detected quickly and with confidence; enforcement credible or automatic"
+      ],
+      "reverse": false
+    },
+    {
+      "id": "regulatory-burden",
+      "name": "Regulatory burden",
+      "levels": [
+        "Light reporting on records firms already keep",
+        "New records or reports from firms, handled by an existing body",
+        "A new body plus periodic audits",
+        "National bodies plus a shared international function (common standards, exchange of data, occasional joint checks)",
+        "A standing international inspectorate or new hardware standards"
+      ],
+      "reverse": true
+    },
+    {
+      "id": "robustness-and-flexibility",
+      "name": "Robustness and flexibility",
+      "levels": [
+        "Breaks when circumstances shift; hard to lift",
+        "Works now but rests on a fixed parameter that is already moving (for example a compute threshold), with no way to revise it",
+        "Degrades gracefully but needs active revision",
+        "Stays useful if the compute needed for a violation falls tenfold, or has a built-in way to be revised; lifting it takes some unwinding",
+        "Adapts by design; can be lifted without an overhang"
+      ],
+      "reverse": false
+    },
+    {
+      "id": "invasiveness-for-labs",
+      "name": "Invasiveness for labs",
+      "levels": [
+        "Self-report: the lab declares, and nobody checks on its premises or systems",
+        "Records held by another firm, or monitoring from outside the lab",
+        "On-site inspection of declared facilities, at intervals",
+        "Continuous observation, or mechanisms built into the lab's hardware",
+        "As 4, and another party can stop or limit the lab's chips"
+      ],
+      "reverse": true
+    }
+  ],
+  "rules": [
+    "Verifiability is scored on the easiest listed failure scenario, not on the typical case, and the justification names that scenario. (Strait & Edmunds assess a regime by its least-detectable evasion path; Baker et al. by its weakest subgoal.)",
+    "Invasiveness moves one level up if what is disclosed is among the lab's most sensitive assets in readable form (weights, code, training data), and one level down if a privacy-preserving technique limits disclosure to the answer on compliance. Levels 1 to 4 are Hatz & Lundgren's four access levels; level 5 is the project's own \"loss of control\"; the adjustment follows Hatz & Lundgren and the three factors in Harack et al."
+  ]
+}

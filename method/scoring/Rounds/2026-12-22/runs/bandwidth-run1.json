@@ -1,0 +1,62 @@
+{
+  "mechanism": "bandwidth",
+  "run": 1,
+  "model": "claude-opus-5-6",
+  "scores": {
+    "targeting": {
+      "level": 3,
+      "passages": [
+        "P1",
+        "P2",
+        "P8",
+        "P9",
+        "P10"
+      ],
+      "justification": "The cap leaves most existing AI services running, but the spillover reaches work that does not closely resemble large-scale training, namely some scientific computing, very large models split across servers and possibly image, audio or video generation."
+    },
+    "verifiability-and-enforceability": {
+      "level": 2,
+      "passages": [
+        "P15",
+        "P16",
+        "P18"
+      ],
+      "justification": "In the easiest listed failure scenario the operator controls the whole measurement and reporting pipeline, so a violation shows up only in the violator's own reports; physical inspection and cameras (P20, P23) would do better but do not remove this scenario for software-only versions.",
+      "scenario": "Software-only versions of the cap are faked by the operator, who controls the reporting software (with bursts between traffic samples as a further gap)."
+    },
+    "regulatory-burden": {
+      "level": 3,
+      "passages": [
+        "P25",
+        "P26",
+        "P31",
+        "P32",
+        "P33"
+      ],
+      "justification": "Regulators must audit network maps and cabling, inspect sites at random and employ staff who understand data-centre networks, which fits a new body plus periodic audits; new hardware standards arise only if caps are built into chips, and the passages do not establish a shared international function as a general requirement."
+    },
+    "robustness-and-flexibility": {
+      "level": 3,
+      "passages": [
+        "P37",
+        "P38",
+        "P41",
+        "P44",
+        "P46",
+        "P47"
+      ],
+      "justification": "The limit can be changed relatively easily and may stay useful for now, but it must be actively revised as distributed training needs less bandwidth, and lifting it returns training capacity at once."
+    },
+    "invasiveness-for-labs": {
+      "level": 3,
+      "passages": [
+        "P49",
+        "P51",
+        "P55",
+        "P56",
+        "P57"
+      ],
+      "justification": "Verification needs physical access through random or occasional inspections; the accompanying cameras and traffic monitoring point towards continuous observation (level 4), but they reveal traffic volumes and equipment state rather than weights, code or data, which supports staying at level 3."
+    }
+  }
+}

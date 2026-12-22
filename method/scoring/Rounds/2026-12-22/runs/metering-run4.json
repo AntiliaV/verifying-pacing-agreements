@@ -1,0 +1,61 @@
+{
+  "mechanism": "metering",
+  "run": 4,
+  "model": "claude-opus-5-6",
+  "scores": {
+    "targeting": {
+      "level": 3,
+      "passages": [
+        "P1",
+        "P2",
+        "P3",
+        "P5",
+        "P6",
+        "P9"
+      ],
+      "justification": "A compute threshold filters out the vast majority of cloud workloads and small users (P3, P5, P9), but metering still bites hardest on smaller labs and academics who depend on the cloud (P1), and billing records cannot reliably tell training from other large-scale work (P2, P6), so some beneficial work is caught."
+    },
+    "verifiability-and-enforceability": {
+      "level": 2,
+      "passages": [
+        "P13",
+        "P19",
+        "P38",
+        "P47"
+      ],
+      "justification": "Once a leading lab trains in its own data centres, the work falls outside metering unless on-site reporting is added (P13), and any report then comes from a provider that is the same company as the developer and may collude with it (P19, P38), so detection rests on the violator's own reports.",
+      "scenario": "Leading labs move frontier training to their own data centres, where provider and developer are the same company (P38)."
+    },
+    "regulatory-burden": {
+      "level": 4,
+      "passages": [
+        "P26",
+        "P27",
+        "P33"
+      ],
+      "justification": "National regulators set common counting rules, receive providers' reports and audit them (P26), while reconciling reports across countries requires an international body modelled on the Financial Action Task Force to share information and align approaches (P27, P33), which matches national bodies plus a shared international function rather than a standing inspectorate."
+    },
+    "robustness-and-flexibility": {
+      "level": 3,
+      "passages": [
+        "P37",
+        "P38",
+        "P40",
+        "P41",
+        "P44"
+      ],
+      "justification": "Thresholds and counting rules are easy to update and metering can be lifted without leaving anything behind (P37), but the threshold and classification techniques must be constantly re-evaluated as algorithms and hardware change (P40, P41), and coverage erodes as frontier training moves off the cloud (P37, P38, P44)."
+    },
+    "invasiveness-for-labs": {
+      "level": 2,
+      "passages": [
+        "P28",
+        "P49",
+        "P57",
+        "P58",
+        "P59"
+      ],
+      "justification": "The information comes from usage and billing records that the cloud provider, another firm, already holds (P28, P49, P58, P59); it can be commercially sensitive (P57), but the passages do not show weights, code or training data being disclosed, nor a privacy-preserving technique limiting disclosure to a compliance answer, so neither adjustment applies."
+    }
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "mechanism": "ledger",
+  "run": 2,
+  "model": "claude-opus-5-5",
+  "scores": {
+    "targeting": {
+      "level": 4,
+      "passages": [
+        "P1",
+        "P3",
+        "P8",
+        "P12",
+        "P7"
+      ],
+      "justification": "AI chips are easily told apart from other chips, so other industries are hardly affected and low-powered consumer production stays unrestricted (P1, P3, P8, P12), but the ledger covers every AI chip, so it also reaches beneficial AI work that runs on the same hardware as the targeted activity (P7)."
+    },
+    "verifiability-and-enforceability": {
+      "level": 3,
+      "passages": [
+        "P14",
+        "P15",
+        "P16",
+        "P20",
+        "P21",
+        "P22",
+        "P19"
+      ],
+      "justification": "Declared transfers and the large stock of documented chips can be audited and mostly located (P14, P15, P21), but smuggled chips are hard to trace and a state that undermines its own census leaves gaps that the other parties can only estimate, not detect (P16, P19, P20, P22).",
+      "scenario": "A state hides undeclared chips (smuggled chips or pre-existing stock withheld from the census) by not cooperating with or undermining its own domestic census."
+    },
+    "regulatory-burden": {
+      "level": 4,
+      "passages": [
+        "P25",
+        "P26",
+        "P28",
+        "P29",
+        "P35"
+      ],
+      "justification": "The registry is run by an international technical oversight body modelled on the Nuclear Suppliers Group or Wassenaar, which shares visibility with national regulators, and inspectors from that body or from national regulators carry out regular and surprise audits of records (P25, P26, P29). That matches national bodies plus a shared international function rather than a standing inspectorate for the ledger itself."
+    },
+    "robustness-and-flexibility": {
+      "level": 4,
+      "passages": [
+        "P37",
+        "P38",
+        "P45",
+        "P46",
+        "P48"
+      ],
+      "justification": "Algorithmic progress steadily lowers the chip threshold that matters (P37, P45), but the agreement tasks the CTB with revising the threshold as needed (P38), and the bound on hidden chips tightens over time (P46), so the ledger has a built-in way to be revised."
+    },
+    "invasiveness-for-labs": {
+      "level": 3,
+      "passages": [
+        "P49",
+        "P51",
+        "P53",
+        "P56",
+        "P57"
+      ],
+      "justification": "Auditors and inspectors visit companies and facilities to verify purchase records and chip counts, with routine audits and surprise inspections (P51, P53, P56, P57), but only chip counts and sites are disclosed, not models, data or workloads (P49), so no upward adjustment applies."
+    }
+  }
+}

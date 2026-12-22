@@ -1,0 +1,59 @@
+{
+  "mechanism": "metering",
+  "run": 3,
+  "model": "claude-opus-5-6",
+  "scores": {
+    "targeting": {
+      "level": 3,
+      "passages": [
+        "P1",
+        "P2",
+        "P4",
+        "P5",
+        "P9"
+      ],
+      "justification": "A high compute threshold filters out most customers and workloads (P4, P5, P9), but above it metering bites hardest on smaller labs and academics who depend on the cloud, and billing records do not show what the computing was for (P1, P2), so some beneficial work is still caught."
+    },
+    "verifiability-and-enforceability": {
+      "level": 2,
+      "passages": [
+        "P13",
+        "P19",
+        "P38",
+        "P47"
+      ],
+      "justification": "When a leading lab trains in its own data centre, the work falls outside metering unless on-site reporting is added, and provider and developer are then the same company (P13, P19, P38), so detection rests on the violator's own reports even though limits can be enforced for ordinary cloud customers.",
+      "scenario": "Leading labs move frontier training to their own data centres, where provider and developer are the same company."
+    },
+    "regulatory-burden": {
+      "level": 4,
+      "passages": [
+        "P26",
+        "P27",
+        "P33",
+        "P35"
+      ],
+      "justification": "National regulators set common counting rules, receive reports and audit providers' records (P26, P35), and reconciling reports across countries requires an international body, for example one modelled on the Financial Action Task Force (P27, P33), while nothing in the passages calls for a standing inspectorate or new hardware."
+    },
+    "robustness-and-flexibility": {
+      "level": 3,
+      "passages": [
+        "P37",
+        "P40",
+        "P41",
+        "P44"
+      ],
+      "justification": "Thresholds are easy to update and metering can be lifted without leaving anything behind, but coverage erodes as training moves off the cloud (P37), and thresholds and classification techniques must be constantly re-evaluated as algorithms and hardware change (P40, P41, P44)."
+    },
+    "invasiveness-for-labs": {
+      "level": 2,
+      "passages": [
+        "P28",
+        "P49",
+        "P57",
+        "P58"
+      ],
+      "justification": "The information comes from records that compute providers already hold, such as chip hours and chip types, rather than from access to the lab itself (P28, P49, P58); it can be commercially sensitive (P57), but the passages do not describe disclosure of weights, code or training data, so no adjustment applies."
+    }
+  }
+}

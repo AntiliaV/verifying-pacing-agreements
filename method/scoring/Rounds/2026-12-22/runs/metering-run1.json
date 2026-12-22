@@ -1,0 +1,58 @@
+{
+  "mechanism": "metering",
+  "run": 1,
+  "model": "claude-opus-5-6",
+  "scores": {
+    "targeting": {
+      "level": 3,
+      "passages": [
+        "P1",
+        "P2",
+        "P3",
+        "P5",
+        "P9"
+      ],
+      "justification": "A high compute threshold filters out the vast majority of workloads and individual users, but metering still spills over onto other work because it bites hardest on smaller labs and academics who depend on the cloud and because billing records do not show what the computing power was used for."
+    },
+    "verifiability-and-enforceability": {
+      "level": 2,
+      "passages": [
+        "P13",
+        "P19",
+        "P38"
+      ],
+      "justification": "When a leading lab trains in its own data centre the run falls outside metering unless on-site reporting is added, and provider and developer are then the same entity, so detection rests on the violator's own reports even though a limit can be enforced for customers of independent cloud providers.",
+      "scenario": "Leading labs move frontier training to their own data centres, where provider and developer are the same company."
+    },
+    "regulatory-burden": {
+      "level": 4,
+      "passages": [
+        "P26",
+        "P27",
+        "P31",
+        "P33"
+      ],
+      "justification": "National regulators must set common counting rules, receive reports and audit providers, and reconciling reports across countries requires an international body on the model of the Financial Action Task Force, which matches national bodies plus a shared international function rather than a standing inspectorate."
+    },
+    "robustness-and-flexibility": {
+      "level": 3,
+      "passages": [
+        "P37",
+        "P40",
+        "P41",
+        "P44"
+      ],
+      "justification": "Thresholds and counting rules are easy to update and metering can be lifted without leaving anything behind, but coverage erodes as training moves off the cloud and thresholds and classification techniques must be constantly re-evaluated to keep up with algorithms and hardware."
+    },
+    "invasiveness-for-labs": {
+      "level": 2,
+      "passages": [
+        "P49",
+        "P50",
+        "P56",
+        "P58"
+      ],
+      "justification": "The information comes from numbers cloud providers already hold, such as chip hours and chip types, rather than from inside the lab; it is commercially and strategically sensitive but does not include weights, code or training data in readable form, so no adjustment applies."
+    }
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "mechanism": "evaluations",
+  "run": 2,
+  "model": "claude-opus-5-6",
+  "scores": {
+    "targeting": {
+      "level": 4,
+      "passages": [
+        "P1",
+        "P3",
+        "P6"
+      ],
+      "justification": "Evaluations restrict only models found to have dangerous capabilities (P1), but a model that passes a dangerous-capability test is not necessarily dangerous (P6) and test quality drives false positives (P3), so some spillover remains on models that closely resemble the dangerous ones."
+    },
+    "verifiability-and-enforceability": {
+      "level": 2,
+      "passages": [
+        "P13",
+        "P15",
+        "P17"
+      ],
+      "justification": "In this scenario evaluations see only the models that labs themselves submit (P13), catching an unsubmitted model requires other mechanisms that track computing power (P15), and external evaluations rely almost entirely on trust in the developer (P17), so detection depends on what the violator chooses to report.",
+      "scenario": "A lab keeps training a model, or uses it internally, without submitting it for evaluation."
+    },
+    "regulatory-burden": {
+      "level": 4,
+      "passages": [
+        "P25",
+        "P28",
+        "P31"
+      ],
+      "justification": "Governments need accredited national evaluators with scarce experts and secure facilities (P25), and must also agree evaluation standards and recognise each other's evaluators and results (P25, P28, P31), which is national bodies plus a shared international function rather than a standing inspectorate."
+    },
+    "robustness-and-flexibility": {
+      "level": 4,
+      "passages": [
+        "P37",
+        "P38",
+        "P43",
+        "P44"
+      ],
+      "justification": "Because evaluations measure capability, they still catch gains that need less computing power (P38), and tests can be updated and the gate lifted model by model (P37, P44), but confidence in the results weakens as models become more capable (P37, P43), which rules out the top level."
+    },
+    "invasiveness-for-labs": {
+      "level": 3,
+      "passages": [
+        "P49",
+        "P53",
+        "P54",
+        "P56"
+      ],
+      "justification": "Assessors get controlled access to a specific model version before a decision (P49), at approved intervals during development (P54), which is closest to periodic inspection; the upward adjustment for access that can extend to weights (P53) is offset by the downward one for secure set-ups in which the model stays with the developer (P56)."
+    }
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "mechanism": "ledger",
+  "run": 3,
+  "model": "claude-opus-5-5",
+  "scores": {
+    "targeting": {
+      "level": 4,
+      "passages": [
+        "P1",
+        "P3",
+        "P8",
+        "P10",
+        "P12"
+      ],
+      "justification": "AI chips are easily told apart from other chips, so other industries and consumers are hardly affected (P1, P3, P8, P12), but the ledger still covers all AI chips, which also power a wide range of civilian and commercial AI uses (P10), so spillover is limited to work that closely resembles the activity aimed at.",
+      "scenario": null
+    },
+    "verifiability-and-enforceability": {
+      "level": 3,
+      "passages": [
+        "P14",
+        "P16",
+        "P18",
+        "P19",
+        "P20",
+        "P21",
+        "P22"
+      ],
+      "justification": "Declared production and transfers can be audited, and undeclared stock shows only as census gaps and negotiated bounds (P19, P21); if a state conceals pre-pause or smuggled chips and refuses to cooperate with the census, the other party cannot force it to locate them (P16, P18, P20, P22), so the ledger is effectively blind to undeclared activity.",
+      "scenario": "A state conceals pre-pause or smuggled AI chips and does not cooperate with the census, leaving the chips outside the ledger."
+    },
+    "regulatory-burden": {
+      "level": 4,
+      "passages": [
+        "P13",
+        "P25",
+        "P26",
+        "P28",
+        "P29"
+      ],
+      "justification": "Firms report chip transfers to a registry run by an international technical oversight body modelled on the Nuclear Suppliers Group, with audits by national or internationally appointed inspectors and international technical support (P13, P25, P26, P28, P29), which matches national bodies plus a shared international function; the standing inspection cadre in P30 is described for the treaty as a whole, not the ledger alone."
+    },
+    "robustness-and-flexibility": {
+      "level": 4,
+      "passages": [
+        "P37",
+        "P38",
+        "P42",
+        "P46",
+        "P39",
+        "P43"
+      ],
+      "justification": "The ledger's chip threshold erodes as algorithms improve (P37), but the oversight body is tasked with revising the definition (P38) and the low-cooperation scenario survives the first tenfold gain in training efficiency (P42), while the bound on hidden compute tightens over time (P46); it still weakens as thresholds shrink and covert supply chains grow (P39, P43)."
+    },
+    "invasiveness-for-labs": {
+      "level": 3,
+      "passages": [
+        "P49",
+        "P51",
+        "P53",
+        "P56",
+        "P57"
+      ],
+      "justification": "The ledger discloses chip counts and sites rather than models, data or workloads (P49), and these records are checked by auditors and inspectors through on-site inspections and routine or surprise audits of facilities hosting the chips (P51, P53, P56, P57), which is on-site inspection of declared facilities at intervals with no adjustment for sensitive assets."
+    }
+  }
+}

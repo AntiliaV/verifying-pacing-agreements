@@ -1,0 +1,112 @@
+{
+  "proposal": "AI 2040: Plan A",
+  "model": "claude-opus-5-5",
+  "runs": 3,
+  "passages": [
+    {
+      "run": "run-1.json",
+      "found": 57,
+      "total": 57
+    },
+    {
+      "run": "run-2.json",
+      "found": 57,
+      "total": 57
+    },
+    {
+      "run": "run-3.json",
+      "found": 54,
+      "total": 54
+    }
+  ],
+  "rules": {
+    "Compute cap": 3,
+    "Training pause": 3,
+    "Approved training": 3,
+    "Release gating": 3,
+    "Limits on AI improving AI": 3,
+    "Chip production cap": 3,
+    "Price-based measures": 0
+  },
+  "main": {
+    "Compute cap": 0,
+    "Training pause": 3,
+    "Approved training": 0,
+    "Release gating": 0,
+    "Limits on AI improving AI": 0,
+    "Chip production cap": 0,
+    "Price-based measures": 0
+  },
+  "main_any_phase": {
+    "Compute cap": 3,
+    "Training pause": 3,
+    "Approved training": 3,
+    "Release gating": 3,
+    "Limits on AI improving AI": 3,
+    "Chip production cap": 3,
+    "Price-based measures": 0
+  },
+  "option": {
+    "Compute cap": 3,
+    "Training pause": 2,
+    "Approved training": 0,
+    "Release gating": 0,
+    "Limits on AI improving AI": 0,
+    "Chip production cap": 0,
+    "Price-based measures": 0
+  },
+  "proposed": {
+    "main": [
+      "Training pause"
+    ],
+    "also": [
+      "Compute cap",
+      "Approved training",
+      "Release gating",
+      "Limits on AI improving AI",
+      "Chip production cap"
+    ]
+  },
+  "text_kind": [
+    "plan in phases",
+    "plan in phases",
+    "plan in phases"
+  ],
+  "classifications": {
+    "physical_compute": [
+      "Kept with restrictions",
+      "Kept with restrictions",
+      "Kept with restrictions"
+    ],
+    "software_progress": [
+      "Restricted",
+      "Restricted",
+      "Restricted"
+    ],
+    "who_it_binds": [
+      "Agreement between states",
+      "Agreement between states",
+      "Agreement between states"
+    ]
+  },
+  "on_site": true,
+  "site_rules": [
+    "Training pause"
+  ],
+  "site_also": [
+    "Compute cap",
+    "Approved training",
+    "Release gating",
+    "Limits on AI improving AI",
+    "Chip production cap"
+  ],
+  "site_classifications": {
+    "physical_compute": "Kept with restrictions",
+    "software_progress": "Restricted",
+    "who_it_binds": "Agreement between states"
+  },
+  "flags": [
+    "Compute cap: raised as an option in 3 of 3 runs, and found as a rule in 3",
+    "Training pause: raised as an option in 2 of 3 runs, and found as a rule in 3"
+  ]
+}

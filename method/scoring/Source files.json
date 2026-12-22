@@ -1,0 +1,81 @@
+{
+  "_note": "For each mechanism: its name as on the site and the source files, held under '0. Inputs', that its evidence sheet is prepared from. These are the sources that the mechanism's page cites and that are held as files; a collaborator's briefs on the mechanisms are left out. The mechanism's own page in Website text.md is always added, without its tables.",
+  "ledger": {
+    "name": "Chip production ledger",
+    "files": [
+      "Pacing The Frontier: An Agenda.webarchive",
+      "MIRI agreement.pdf",
+      "Dario Amodei — We Must Pace the Frontier.pdf",
+      "AI-2040.pdf",
+      "Verification Plan - AI 2040 Plan A.pdf",
+      "Building the Pause button.pdf",
+      "Hardwired Pause.pdf",
+      "2402.08797v1.pdf",
+      "CNAS-Report-Tech-Secure-Chips-Jan-24-finalb.pdf"
+    ]
+  },
+  "inspections": {
+    "name": "Physical chip inspection",
+    "files": [
+      "Pacing The Frontier: An Agenda.webarchive",
+      "MIRI agreement.pdf",
+      "Dario Amodei — We Must Pace the Frontier.pdf",
+      "AI-2040.pdf",
+      "Verification Plan - AI 2040 Plan A.pdf",
+      "Building the Pause button.pdf",
+      "Hardwired Pause.pdf",
+      "Scher & Thiergart 2024 — Mechanisms to verify international agreements about AI development.pdf",
+      "2402.08797v1.pdf",
+      "CNAS-Report-Tech-Secure-Chips-Jan-24-finalb.pdf",
+      "CSET-Tracking-AI-Chips.pdf"
+    ]
+  },
+  "evaluations": {
+    "name": "Independent capability evaluation",
+    "files": [
+      "Pacing The Frontier: An Agenda.webarchive",
+      "MIRI agreement.pdf",
+      "Dario Amodei — We Must Pace the Frontier.pdf",
+      "AI-2040.pdf",
+      "Verification Plan - AI 2040 Plan A.pdf",
+      "Building the Pause button.pdf",
+      "Hardwired Pause.pdf",
+      "2503.18956v1.pdf",
+      "2310.20563v2.pdf",
+      "Scher & Thiergart 2024 — Mechanisms to verify international agreements about AI development.pdf"
+    ]
+  },
+  "bandwidth": {
+    "name": "Interconnect bandwidth cap",
+    "files": [
+      "Pacing The Frontier: An Agenda.webarchive",
+      "MIRI agreement.pdf",
+      "Dario Amodei — We Must Pace the Frontier.pdf",
+      "AI-2040.pdf",
+      "Verification Plan - AI 2040 Plan A.pdf",
+      "Building the Pause button.pdf",
+      "Hardwired Pause.pdf",
+      "De-risking Interconnect Limits for AI Verification | MIRI TGT.pdf",
+      "Scher & Thiergart 2024 — Mechanisms to verify international agreements about AI development.pdf"
+    ]
+  },
+  "metering": {
+    "name": "Cloud workload metering",
+    "files": [
+      "Pacing The Frontier: An Agenda.webarchive",
+      "MIRI agreement.pdf",
+      "Dario Amodei — We Must Pace the Frontier.pdf",
+      "AI-2040.pdf",
+      "Verification Plan - AI 2040 Plan A.pdf",
+      "Building the Pause button.pdf",
+      "Hardwired Pause.pdf",
+      "2403.08501v2.pdf",
+      "Issue Brief: Measuring Training Compute - Frontier Model Forum.pdf",
+      "2402.08797v1.pdf",
+      "Scher & Thiergart 2024 — Mechanisms to verify international agreements about AI development.pdf"
+    ],
+    "not_held": [
+      "US Bureau of Industry and Security (November 2026), interim final rule on remote access to advanced semiconductors"
+    ]
+  }
+}

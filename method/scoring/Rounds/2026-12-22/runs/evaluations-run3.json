@@ -1,0 +1,60 @@
+{
+  "mechanism": "evaluations",
+  "run": 3,
+  "model": "claude-opus-5-6",
+  "scores": {
+    "targeting": {
+      "level": 4,
+      "passages": [
+        "P1",
+        "P2",
+        "P5",
+        "P6"
+      ],
+      "justification": "Evaluations restrict only models that show dangerous capabilities and measure capability directly (P1, P2), but a model that passes a dangerous-capability test is not necessarily dangerous (P5, P6), so the remaining spillover falls on models that closely resemble the dangerous ones."
+    },
+    "verifiability-and-enforceability": {
+      "level": 2,
+      "passages": [
+        "P13",
+        "P15",
+        "P17"
+      ],
+      "justification": "Evaluations see only the models that labs submit (P13), catching an unsubmitted model requires other mechanisms that track computing power (P15), and external evaluations currently rest almost entirely on trust in the developer (P17), so on this scenario detection depends on the violator's own submission.",
+      "scenario": "A lab keeps training a model, or uses it internally, without submitting it for evaluation."
+    },
+    "regulatory-burden": {
+      "level": 4,
+      "passages": [
+        "P25",
+        "P28",
+        "P30",
+        "P31"
+      ],
+      "justification": "Governments need accredited national evaluators with scarce experts and secure facilities (P25), and must also agree on evaluation standards, recognise each other's results and share information, with joint testing as a precedent (P28, P30, P31), which matches national bodies plus a shared international function rather than a standing inspectorate."
+    },
+    "robustness-and-flexibility": {
+      "level": 3,
+      "passages": [
+        "P2",
+        "P37",
+        "P39",
+        "P43",
+        "P44"
+      ],
+      "justification": "Tests can be updated quickly, the gate can be lifted model by model and capability gains are caught whatever their source (P2, P37, P44), but test questions leak, labs train to the thresholds and confidence weakens as models become more capable (P37, P39, P43), so the mechanism holds up only with active revision."
+    },
+    "invasiveness-for-labs": {
+      "level": 3,
+      "passages": [
+        "P49",
+        "P52",
+        "P53",
+        "P54",
+        "P55",
+        "P56"
+      ],
+      "justification": "An assessor gets controlled access to a specific model version before a decision, at intervals and possibly through inspectors in a secure data centre (P49, P54, P55), which is closest to periodic inspection; no adjustment is made because access ranges from black-box to weights (P52, P53) and secure set-ups that keep the model with the developer are an option rather than a given (P56)."
+    }
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "mechanism": "inspections",
+  "run": 1,
+  "model": "claude-opus-5-6",
+  "scores": {
+    "targeting": {
+      "level": 3,
+      "passages": [
+        "P1",
+        "P3",
+        "P5",
+        "P7",
+        "P8"
+      ],
+      "justification": "Inspections check hardware rather than what it is used for, so they fall on any site with AI chips and can require chips to be temporarily deactivated and removed (P1, P5, P7), but they do not stop chips from being used and disruption to everyday AI use can be kept small (P3, P8), which amounts to some spillover."
+    },
+    "verifiability-and-enforceability": {
+      "level": 3,
+      "passages": [
+        "P11",
+        "P12",
+        "P14",
+        "P15",
+        "P18",
+        "P20"
+      ],
+      "justification": "Inspections can detect diversion of declared chips with high probability (P14, P15), but they say nothing about sites nobody declared (P11), a state can leave a hidden stockpile out of its declaration (P18), and suspected sites must first be identified by other methods and can be refused to inspectors (P12, P20).",
+      "scenario": "A state keeps chips at an undeclared site and does not declare them, so no inspector visits."
+    },
+    "regulatory-burden": {
+      "level": 5,
+      "passages": [
+        "P23",
+        "P24",
+        "P29"
+      ],
+      "justification": "Periodic visits to declared sites alone are a moderate effort, but the short-notice inspections and continuous monitoring that other states would need to rely on the result require a standing international body comparable to nuclear safeguards (P24), with a trained, vetted inspectorate (P23) and a potentially large standing unit of inspectors (P29)."
+    },
+    "robustness-and-flexibility": {
+      "level": 4,
+      "passages": [
+        "P35",
+        "P37",
+        "P38",
+        "P40"
+      ],
+      "justification": "Methods, frequency and scope are easy to adjust and an agreement can build in a procedure for updating them (P35, P37, P38), and visits can stop at once, but restarting after a breakdown is hard (P35) and distributed training across small clusters complicates the checks (P40), so it falls short of adapting by design."
+    },
+    "invasiveness-for-labs": {
+      "level": 3,
+      "passages": [
+        "P45",
+        "P47",
+        "P48",
+        "P50",
+        "P54"
+      ],
+      "justification": "Inspectors visit data centres to count and authenticate chips, sometimes removing them from racks (P48, P54), which is on-site inspection of declared facilities; they may see layouts, security arrangements and customers (P45, P50), but no passage says they read weights, code or training data, so no adjustment applies."
+    }
+  }
+}

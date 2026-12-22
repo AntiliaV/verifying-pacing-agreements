@@ -1,0 +1,11 @@
+{
+  "proposal": "AI 2040: Plan A",
+  "files": [
+    "AI-2040.pdf",
+    "Verification Plan - AI 2040 Plan A.pdf"
+  ],
+  "model": "claude-opus-5-5",
+  "runs": 3,
+  "prompt_version": 6,
+  "date": "2026-12-20"
+}

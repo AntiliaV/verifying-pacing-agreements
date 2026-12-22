@@ -1,0 +1,3840 @@
+{
+  "id": "2026-12-22",
+  "model": "claude-opus-5-6",
+  "runs": 5,
+  "model_note": "As reported by every run of this round. The method names Claude Opus 5.5 (claude-opus-5-5), which the runs of 19 and 20 December reported; the model's own report was not confirmed any other way.",
+  "scales": {
+    "setting": "How does this mechanism perform as part of verifying an agreement between states to pace frontier AI development, where each state applies the mechanism on its own territory and the other parties must be able to rely on the result?",
+    "criteria": [
+      {
+        "id": "targeting",
+        "name": "Targeting",
+        "levels": [
+          "Hits mainly beneficial work",
+          "Hits beneficial work about as much as the activity the rule aims at",
+          "Some spillover onto beneficial work",
+          "Spillover limited to work that closely resembles the activity the rule aims at",
+          "Little spillover"
+        ],
+        "reverse": false
+      },
+      {
+        "id": "verifiability-and-enforceability",
+        "name": "Verifiability and enforceability",
+        "levels": [
+          "Violations mostly undetectable",
+          "Detectable only from the violator's own reports, or too late to act on",
+          "Detectable for declared or large activity; blind to undeclared activity",
+          "Detected with confidence for declared activity, in time to act; some evidence on undeclared activity",
+          "Detected quickly and with confidence; enforcement credible or automatic"
+        ],
+        "reverse": false
+      },
+      {
+        "id": "regulatory-burden",
+        "name": "Regulatory burden",
+        "levels": [
+          "Light reporting on records firms already keep",
+          "New records or reports from firms, handled by an existing body",
+          "A new body plus periodic audits",
+          "National bodies plus a shared international function (common standards, exchange of data, occasional joint checks)",
+          "A standing international inspectorate or new hardware standards"
+        ],
+        "reverse": true
+      },
+      {
+        "id": "robustness-and-flexibility",
+        "name": "Robustness and flexibility",
+        "levels": [
+          "Breaks when circumstances shift; hard to lift",
+          "Works now but rests on a fixed parameter that is already moving (for example a compute threshold), with no way to revise it",
+          "Degrades gracefully but needs active revision",
+          "Stays useful if the compute needed for a violation falls tenfold, or has a built-in way to be revised; lifting it takes some unwinding",
+          "Adapts by design; can be lifted without an overhang"
+        ],
+        "reverse": false
+      },
+      {
+        "id": "invasiveness-for-labs",
+        "name": "Invasiveness for labs",
+        "levels": [
+          "Self-report: the lab declares, and nobody checks on its premises or systems",
+          "Records held by another firm, or monitoring from outside the lab",
+          "On-site inspection of declared facilities, at intervals",
+          "Continuous observation, or mechanisms built into the lab's hardware",
+          "As 4, and another party can stop or limit the lab's chips"
+        ],
+        "reverse": true
+      }
+    ],
+    "rules": [
+      "Verifiability is scored on the easiest listed failure scenario, not on the typical case, and the justification names that scenario. (Strait & Edmunds assess a regime by its least-detectable evasion path; Baker et al. by its weakest subgoal.)",
+      "Invasiveness moves one level up if what is disclosed is among the lab's most sensitive assets in readable form (weights, code, training data), and one level down if a privacy-preserving technique limits disclosure to the answer on compliance. Levels 1 to 4 are Hatz & Lundgren's four access levels; level 5 is the project's own \"loss of control\"; the adjustment follows Hatz & Lundgren and the three factors in Harack et al."
+    ]
+  },
+  "mechanisms": [
+    {
+      "id": "bandwidth",
+      "name": "Interconnect bandwidth cap",
+      "passages": [
+        {
+          "id": "P1",
+          "criterion": "targeting",
+          "quote_words": 27,
+          "file": "Website text.md",
+          "where": "Under ideal conditions, how does this contribute to pacing?"
+        },
+        {
+          "id": "P2",
+          "criterion": "targeting",
+          "quote_words": 26,
+          "file": "Website text.md",
+          "where": "Introduction"
+        },
+        {
+          "id": "P3",
+          "criterion": "targeting",
+          "quote_words": 27,
+          "file": "De-risking Interconnect Limits for AI Verification | MIRI TGT.pdf",
+          "where": "p. 1"
+        },
+        {
+          "id": "P4",
+          "criterion": "targeting",
+          "quote_words": 33,
+          "file": "De-risking Interconnect Limits for AI Verification | MIRI TGT.pdf",
+          "where": "p. 1"
+        },
+        {
+          "id": "P5",
+          "criterion": "targeting",
+          "quote_words": 16,
+          "file": "De-risking Interconnect Limits for AI Verification | MIRI TGT.pdf",
+          "where": "p. 2"
+        },
+        {
+          "id": "P6",
+          "criterion": "targeting",
+          "quote_words": 34,
+          "file": "De-risking Interconnect Limits for AI Verification | MIRI TGT.pdf",
+          "where": "p. 1"
+        },
+        {
+          "id": "P7",
+          "criterion": "targeting",
+          "quote_words": 28,
+          "file": "De-risking Interconnect Limits for AI Verification | MIRI TGT.pdf",
+          "where": "p. 2"
+        },
+        {
+          "id": "P8",
+          "criterion": "targeting",
+          "quote_words": 45,
+          "file": "Scher & Thiergart 2024 — Mechanisms to verify international agreements about AI development.pdf",
+          "where": "p. 27"
+        },
+        {
+          "id": "P9",
+          "criterion": "targeting",
+          "quote_words": 22,
+          "file": "Scher & Thiergart 2024 — Mechanisms to verify international agreements about AI development.pdf",
+          "where": "p. 131"
+        },
+        {
+          "id": "P10",
+          "criterion": "targeting",
+          "quote_words": 32,
+          "file": "Scher & Thiergart 2024 — Mechanisms to verify international agreements about AI development.pdf",
+          "where": "p. 132"
+        },
+        {
+          "id": "P11",
+          "criterion": "targeting",
+          "quote_words": 41,
+          "file": "MIRI agreement.pdf",
+          "where": "p. 33"
+        },
+        {
+          "id": "P12",
+          "criterion": "targeting",
+          "quote_words": 36,
+          "file": "Verification Plan - AI 2040 Plan A.pdf",
+          "where": "p. 1, footnote 4"
+        },
+        {
+          "id": "P13",
+          "criterion": "verifiability-and-enforceability",
+          "quote_words": 17,
+          "file": "Website text.md",
+          "where": "Under ideal conditions, how does this contribute to pacing?"
+        },
+        {
+          "id": "P14",
+          "criterion": "verifiability-and-enforceability",
+          "quote_words": 27,
+          "file": "Website text.md",
+          "where": "Failure scenarios"
+        },
+        {
+          "id": "P15",
+          "criterion": "verifiability-and-enforceability",
+          "quote_words": 29,
+          "file": "Website text.md",
+          "where": "Failure scenarios"
+        },
+        {
+          "id": "P16",
+          "criterion": "verifiability-and-enforceability",
+          "quote_words": 25,
+          "file": "De-risking Interconnect Limits for AI Verification | MIRI TGT.pdf",
+          "where": "p. 1"
+        },
+        {
+          "id": "P17",
+          "criterion": "verifiability-and-enforceability",
+          "quote_words": 51,
+          "file": "De-risking Interconnect Limits for AI Verification | MIRI TGT.pdf",
+          "where": "p. 1"
+        },
+        {
+          "id": "P18",
+          "criterion": "verifiability-and-enforceability",
+          "quote_words": 45,
+          "file": "De-risking Interconnect Limits for AI Verification | MIRI TGT.pdf",
+          "where": "p. 2"
+        },
+        {
+          "id": "P19",
+          "criterion": "verifiability-and-enforceability",
+          "quote_words": 27,
+          "file": "De-risking Interconnect Limits for AI Verification | MIRI TGT.pdf",
+          "where": "p. 1"
+        },
+        {
+          "id": "P20",
+          "criterion": "verifiability-and-enforceability",
+          "quote_words": 45,
+          "file": "Scher & Thiergart 2024 — Mechanisms to verify international agreements about AI development.pdf",
+          "where": "p. 130"
+        },
+        {
+          "id": "P21",
+          "criterion": "verifiability-and-enforceability",
+          "quote_words": 44,
+          "file": "Scher & Thiergart 2024 — Mechanisms to verify international agreements about AI development.pdf",
+          "where": "p. 30"
+        },
+        {
+          "id": "P22",
+          "criterion": "verifiability-and-enforceability",
+          "quote_words": 39,
+          "file": "Scher & Thiergart 2024 — Mechanisms to verify international agreements about AI development.pdf",
+          "where": "p. 31"
+        },
+        {
+          "id": "P23",
+          "criterion": "verifiability-and-enforceability",
+          "quote_words": 46,
+          "file": "Scher & Thiergart 2024 — Mechanisms to verify international agreements about AI development.pdf",
+          "where": "p. 120"
+        },
+        {
+          "id": "P24",
+          "criterion": "verifiability-and-enforceability",
+          "quote_words": 44,
+          "file": "Building the Pause button.pdf",
+          "where": "p. 13"
+        },
+        {
+          "id": "P25",
+          "criterion": "regulatory-burden",
+          "quote_words": 30,
+          "file": "Website text.md",
+          "where": "Regulatory burden"
+        },
+        {
+          "id": "P26",
+          "criterion": "regulatory-burden",
+          "quote_words": 29,
+          "file": "Website text.md",
+          "where": "Regulatory burden"
+        },
+        {
+          "id": "P27",
+          "criterion": "regulatory-burden",
+          "quote_words": 49,
+          "file": "De-risking Interconnect Limits for AI Verification | MIRI TGT.pdf",
+          "where": "p. 1"
+        },
+        {
+          "id": "P28",
+          "criterion": "regulatory-burden",
+          "quote_words": 25,
+          "file": "De-risking Interconnect Limits for AI Verification | MIRI TGT.pdf",
+          "where": "p. 1"
+        },
+        {
+          "id": "P29",
+          "criterion": "regulatory-burden",
+          "quote_words": 64,
+          "file": "Building the Pause button.pdf",
+          "where": "p. 12"
+        },
+        {
+          "id": "P30",
+          "criterion": "regulatory-burden",
+          "quote_words": 21,
+          "file": "Building the Pause button.pdf",
+          "where": "p. 12"
+        },
+        {
+          "id": "P31",
+          "criterion": "regulatory-burden",
+          "quote_words": 49,
+          "file": "Building the Pause button.pdf",
+          "where": "p. 13"
+        },
+        {
+          "id": "P32",
+          "criterion": "regulatory-burden",
+          "quote_words": 47,
+          "file": "Scher & Thiergart 2024 — Mechanisms to verify international agreements about AI development.pdf",
+          "where": "p. 121"
+        },
+        {
+          "id": "P33",
+          "criterion": "regulatory-burden",
+          "quote_words": 27,
+          "file": "Scher & Thiergart 2024 — Mechanisms to verify international agreements about AI development.pdf",
+          "where": "p. 131"
+        },
+        {
+          "id": "P34",
+          "criterion": "regulatory-burden",
+          "quote_words": 34,
+          "file": "Scher & Thiergart 2024 — Mechanisms to verify international agreements about AI development.pdf",
+          "where": "p. 130"
+        },
+        {
+          "id": "P35",
+          "criterion": "regulatory-burden",
+          "quote_words": 24,
+          "file": "MIRI agreement.pdf",
+          "where": "p. 54"
+        },
+        {
+          "id": "P36",
+          "criterion": "regulatory-burden",
+          "quote_words": 30,
+          "file": "Hardwired Pause.pdf",
+          "where": "p. 51"
+        },
+        {
+          "id": "P37",
+          "criterion": "robustness-and-flexibility",
+          "quote_words": 27,
+          "file": "Website text.md",
+          "where": "Failure scenarios"
+        },
+        {
+          "id": "P38",
+          "criterion": "robustness-and-flexibility",
+          "quote_words": 29,
+          "file": "Website text.md",
+          "where": "Failure scenarios"
+        },
+        {
+          "id": "P39",
+          "criterion": "robustness-and-flexibility",
+          "quote_words": 33,
+          "file": "Building the Pause button.pdf",
+          "where": "p. 13"
+        },
+        {
+          "id": "P40",
+          "criterion": "robustness-and-flexibility",
+          "quote_words": 52,
+          "file": "Building the Pause button.pdf",
+          "where": "p. 13"
+        },
+        {
+          "id": "P41",
+          "criterion": "robustness-and-flexibility",
+          "quote_words": 44,
+          "file": "Scher & Thiergart 2024 — Mechanisms to verify international agreements about AI development.pdf",
+          "where": "p. 123"
+        },
+        {
+          "id": "P42",
+          "criterion": "robustness-and-flexibility",
+          "quote_words": 51,
+          "file": "Scher & Thiergart 2024 — Mechanisms to verify international agreements about AI development.pdf",
+          "where": "p. 123"
+        },
+        {
+          "id": "P43",
+          "criterion": "robustness-and-flexibility",
+          "quote_words": 66,
+          "file": "Scher & Thiergart 2024 — Mechanisms to verify international agreements about AI development.pdf",
+          "where": "p. 123"
+        },
+        {
+          "id": "P44",
+          "criterion": "robustness-and-flexibility",
+          "quote_words": 38,
+          "file": "Scher & Thiergart 2024 — Mechanisms to verify international agreements about AI development.pdf",
+          "where": "p. 130"
+        },
+        {
+          "id": "P45",
+          "criterion": "robustness-and-flexibility",
+          "quote_words": 51,
+          "file": "Scher & Thiergart 2024 — Mechanisms to verify international agreements about AI development.pdf",
+          "where": "p. 131"
+        },
+        {
+          "id": "P46",
+          "criterion": "robustness-and-flexibility",
+          "quote_words": 41,
+          "file": "Scher & Thiergart 2024 — Mechanisms to verify international agreements about AI development.pdf",
+          "where": "p. 131"
+        },
+        {
+          "id": "P47",
+          "criterion": "robustness-and-flexibility",
+          "quote_words": 21,
+          "file": "De-risking Interconnect Limits for AI Verification | MIRI TGT.pdf",
+          "where": "p. 1"
+        },
+        {
+          "id": "P48",
+          "criterion": "robustness-and-flexibility",
+          "quote_words": 55,
+          "file": "De-risking Interconnect Limits for AI Verification | MIRI TGT.pdf",
+          "where": "p. 1"
+        },
+        {
+          "id": "P49",
+          "criterion": "invasiveness-for-labs",
+          "quote_words": 17,
+          "file": "Website text.md",
+          "where": "Under ideal conditions, how does this contribute to pacing?"
+        },
+        {
+          "id": "P50",
+          "criterion": "invasiveness-for-labs",
+          "quote_words": 41,
+          "file": "De-risking Interconnect Limits for AI Verification | MIRI TGT.pdf",
+          "where": "p. 1"
+        },
+        {
+          "id": "P51",
+          "criterion": "invasiveness-for-labs",
+          "quote_words": 24,
+          "file": "De-risking Interconnect Limits for AI Verification | MIRI TGT.pdf",
+          "where": "p. 1"
+        },
+        {
+          "id": "P52",
+          "criterion": "invasiveness-for-labs",
+          "quote_words": 14,
+          "file": "De-risking Interconnect Limits for AI Verification | MIRI TGT.pdf",
+          "where": "p. 1"
+        },
+        {
+          "id": "P53",
+          "criterion": "invasiveness-for-labs",
+          "quote_words": 11,
+          "file": "De-risking Interconnect Limits for AI Verification | MIRI TGT.pdf",
+          "where": "p. 1"
+        },
+        {
+          "id": "P54",
+          "criterion": "invasiveness-for-labs",
+          "quote_words": 28,
+          "file": "Scher & Thiergart 2024 — Mechanisms to verify international agreements about AI development.pdf",
+          "where": "p. 5"
+        },
+        {
+          "id": "P55",
+          "criterion": "invasiveness-for-labs",
+          "quote_words": 41,
+          "file": "Scher & Thiergart 2024 — Mechanisms to verify international agreements about AI development.pdf",
+          "where": "p. 121"
+        },
+        {
+          "id": "P56",
+          "criterion": "invasiveness-for-labs",
+          "quote_words": 47,
+          "file": "Scher & Thiergart 2024 — Mechanisms to verify international agreements about AI development.pdf",
+          "where": "p. 121"
+        },
+        {
+          "id": "P57",
+          "criterion": "invasiveness-for-labs",
+          "quote_words": 26,
+          "file": "Scher & Thiergart 2024 — Mechanisms to verify international agreements about AI development.pdf",
+          "where": "p. 120"
+        },
+        {
+          "id": "P58",
+          "criterion": "invasiveness-for-labs",
+          "quote_words": 49,
+          "file": "Building the Pause button.pdf",
+          "where": "p. 13"
+        },
+        {
+          "id": "P59",
+          "criterion": "invasiveness-for-labs",
+          "quote_words": 26,
+          "file": "MIRI agreement.pdf",
+          "where": "p. 32"
+        },
+        {
+          "id": "P60",
+          "criterion": "invasiveness-for-labs",
+          "quote_words": 30,
+          "file": "Hardwired Pause.pdf",
+          "where": "p. 51"
+        }
+      ],
+      "scores": {
+        "targeting": {
+          "level": 3,
+          "confidence": "high",
+          "flagged": false,
+          "flag": "",
+          "runs": [
+            {
+              "run": 1,
+              "level": 3,
+              "passages": [
+                "P1",
+                "P2",
+                "P8",
+                "P9",
+                "P10"
+              ],
+              "justification": "The cap leaves most existing AI services running, but the spillover reaches work that does not closely resemble large-scale training, namely some scientific computing, very large models split across servers and possibly image, audio or video generation."
+            },
+            {
+              "run": 2,
+              "level": 3,
+              "passages": [
+                "P1",
+                "P2",
+                "P8",
+                "P9",
+                "P10"
+              ],
+              "justification": "The cap spares most existing AI services, but it also reaches permitted work that does not closely resemble large-scale training, namely scientific computing, very large models split across servers and possibly image, audio or video generation, so there is some spillover onto beneficial work."
+            },
+            {
+              "run": 3,
+              "level": 3,
+              "passages": [
+                "P1",
+                "P2",
+                "P8",
+                "P9",
+                "P10"
+              ],
+              "justification": "The cap spares most existing AI services, but it also reaches work that does not closely resemble large-scale training, such as scientific computing, very large models split across servers and possibly image, audio or video generation, so there is some spillover onto beneficial work."
+            },
+            {
+              "run": 4,
+              "level": 3,
+              "passages": [
+                "P1",
+                "P2",
+                "P8",
+                "P9",
+                "P10"
+              ],
+              "justification": "The cap spares most existing AI services, but it also reaches very large models split across servers, some scientific computing and possibly image, audio or video generation, so the spillover is not confined to work that closely resembles large-scale training."
+            },
+            {
+              "run": 5,
+              "level": 3,
+              "passages": [
+                "P1",
+                "P2",
+                "P4",
+                "P8",
+                "P9",
+                "P10"
+              ],
+              "justification": "The cap spares most existing AI services, but it can also hit work that does not closely resemble large-scale training, namely some scientific computing, very large models split across servers and, if limits are strict, image and video generation."
+            }
+          ]
+        },
+        "verifiability-and-enforceability": {
+          "level": 2,
+          "confidence": "high",
+          "flagged": false,
+          "flag": "",
+          "runs": [
+            {
+              "run": 1,
+              "level": 2,
+              "passages": [
+                "P15",
+                "P16",
+                "P18"
+              ],
+              "justification": "In the easiest listed failure scenario the operator controls the whole measurement and reporting pipeline, so a violation shows up only in the violator's own reports; physical inspection and cameras (P20, P23) would do better but do not remove this scenario for software-only versions.",
+              "scenario": "Software-only versions of the cap are faked by the operator, who controls the reporting software (with bursts between traffic samples as a further gap)."
+            },
+            {
+              "run": 2,
+              "level": 2,
+              "passages": [
+                "P15",
+                "P16",
+                "P18"
+              ],
+              "justification": "In the easiest listed failure scenario the operator controls the whole measurement and reporting pipeline and can fake it, so a violation would show up only in the violator's own reports; physical inspection would do better, but the rule of use scores the easiest scenario.",
+              "scenario": "Software-only versions of the cap are faked by the operator, who controls the reporting software (P15)."
+            },
+            {
+              "run": 3,
+              "level": 2,
+              "passages": [
+                "P15",
+                "P16",
+                "P18"
+              ],
+              "justification": "In the software-only version the operator controls the whole measurement and reporting pipeline and can fake it, so a violation shows up only if the violator's own reports reveal it.",
+              "scenario": "Software-only versions are faked by the operator, who controls the reporting software (with sampling only every 15 seconds also leaving room for bursts in between)."
+            },
+            {
+              "run": 4,
+              "level": 2,
+              "passages": [
+                "P15",
+                "P16",
+                "P18"
+              ],
+              "justification": "In software-only versions the operator controls the whole measurement and reporting pipeline and can fake the result or run bursts between samples, so a violation shows up only through the violator's own reports.",
+              "scenario": "The operator fakes the readings of a software-only version, because it controls the reporting software."
+            },
+            {
+              "run": 5,
+              "level": 2,
+              "passages": [
+                "P15",
+                "P16",
+                "P18",
+                "P13"
+              ],
+              "justification": "In the easiest failure scenario the operator controls the whole measurement and reporting pipeline, so a violation shows up only in the violator's own reports; physical checks would do better, but the rule of use scores the easiest evasion.",
+              "scenario": "The operator fakes the readings of a software-only version, whose reporting software it controls (P15)."
+            }
+          ]
+        },
+        "regulatory-burden": {
+          "level": 3,
+          "confidence": "high",
+          "flagged": false,
+          "flag": "",
+          "runs": [
+            {
+              "run": 1,
+              "level": 3,
+              "passages": [
+                "P25",
+                "P26",
+                "P31",
+                "P32",
+                "P33"
+              ],
+              "justification": "Regulators must audit network maps and cabling, inspect sites at random and employ staff who understand data-centre networks, which fits a new body plus periodic audits; new hardware standards arise only if caps are built into chips, and the passages do not establish a shared international function as a general requirement."
+            },
+            {
+              "run": 2,
+              "level": 3,
+              "passages": [
+                "P25",
+                "P26",
+                "P32",
+                "P33"
+              ],
+              "justification": "Regulators must audit facilities, inspect sites at random and employ staff who understand data-centre networks, which matches a new body plus periodic audits; new hardware standards arise only if caps are built into chips, and the passages do not establish that a shared international function is required."
+            },
+            {
+              "run": 3,
+              "level": 3,
+              "passages": [
+                "P25",
+                "P26",
+                "P30",
+                "P32",
+                "P33"
+              ],
+              "justification": "The cap is cheap to install, but regulators need specialist staff to audit network layouts and cabling, inspect sites at random and monitor the networking supply chain, which fits a new body plus periodic audits; new hardware standards arise only for the variant built into chips, and the passages do not make a shared international function a general requirement."
+            },
+            {
+              "run": 4,
+              "level": 3,
+              "passages": [
+                "P25",
+                "P26",
+                "P32",
+                "P33"
+              ],
+              "justification": "Regulators must audit facilities, inspect sites at random and employ staff who understand data-centre networks, which fits a new body with periodic audits; new hardware standards arise only for caps built into chips, and the passages do not make a shared international function a requirement."
+            },
+            {
+              "run": 5,
+              "level": 3,
+              "passages": [
+                "P25",
+                "P26",
+                "P30",
+                "P31",
+                "P32",
+                "P33"
+              ],
+              "justification": "Regulators must audit facilities, inspect sites at random and employ staff who understand data-centre networks, which goes beyond handling reports, while new hardware standards arise only if caps are built into chips and no passage makes a shared international function a requirement of the cap itself."
+            }
+          ]
+        },
+        "robustness-and-flexibility": {
+          "level": 3,
+          "confidence": "high",
+          "flagged": false,
+          "flag": "",
+          "runs": [
+            {
+              "run": 1,
+              "level": 3,
+              "passages": [
+                "P37",
+                "P38",
+                "P41",
+                "P44",
+                "P46",
+                "P47"
+              ],
+              "justification": "The limit can be changed relatively easily and may stay useful for now, but it must be actively revised as distributed training needs less bandwidth, and lifting it returns training capacity at once."
+            },
+            {
+              "run": 2,
+              "level": 3,
+              "passages": [
+                "P37",
+                "P38",
+                "P41",
+                "P44",
+                "P46"
+              ],
+              "justification": "New training methods that synchronise rarely erode a fixed cap, but the limits can be changed relatively easily by switching networking equipment, so the mechanism stays useful only if it is actively revised."
+            },
+            {
+              "run": 3,
+              "level": 3,
+              "passages": [
+                "P37",
+                "P38",
+                "P41",
+                "P44",
+                "P46",
+                "P47"
+              ],
+              "justification": "Distributed training advances erode a fixed cap over time, but the limit can be changed relatively easily and could stay useful if it is actively revised; lifting it is easy but returns training capacity at once."
+            },
+            {
+              "run": 4,
+              "level": 3,
+              "passages": [
+                "P37",
+                "P38",
+                "P41",
+                "P44",
+                "P46"
+              ],
+              "justification": "Training methods that synchronise rarely erode a fixed cap, but the limits can be changed relatively easily and could still be useful if revised as methods change, so the mechanism depends on active revision."
+            },
+            {
+              "run": 5,
+              "level": 3,
+              "passages": [
+                "P37",
+                "P38",
+                "P41",
+                "P44",
+                "P46",
+                "P47"
+              ],
+              "justification": "The limits can be changed relatively easily and may stay useful, but they must be actively revised as training methods need less bandwidth, and lifting the cap returns training capacity at once."
+            }
+          ]
+        },
+        "invasiveness-for-labs": {
+          "level": 3,
+          "confidence": "medium",
+          "flagged": false,
+          "flag": "",
+          "runs": [
+            {
+              "run": 1,
+              "level": 3,
+              "passages": [
+                "P49",
+                "P51",
+                "P55",
+                "P56",
+                "P57"
+              ],
+              "justification": "Verification needs physical access through random or occasional inspections; the accompanying cameras and traffic monitoring point towards continuous observation (level 4), but they reveal traffic volumes and equipment state rather than weights, code or data, which supports staying at level 3."
+            },
+            {
+              "run": 2,
+              "level": 4,
+              "passages": [
+                "P52",
+                "P55",
+                "P56",
+                "P58",
+                "P49",
+                "P51"
+              ],
+              "justification": "Verification combines on-site inspections with security cameras and active monitoring of traffic inside the data centre, which is continuous observation; no upward adjustment applies because weights, code and data stay unseen, and no downward one because traffic volumes are disclosed rather than only an answer on compliance."
+            },
+            {
+              "run": 3,
+              "level": 3,
+              "passages": [
+                "P32",
+                "P49",
+                "P51",
+                "P55",
+                "P57"
+              ],
+              "justification": "Checking the cap requires physical access to data centres through random or occasional inspections, supported by cameras, while regulators see traffic volumes and equipment rather than weights, code or data, so the level for on-site inspection applies without an upward adjustment."
+            },
+            {
+              "run": 4,
+              "level": 4,
+              "passages": [
+                "P49",
+                "P52",
+                "P55",
+                "P56",
+                "P58"
+              ],
+              "justification": "Checking relies on security cameras in data centres and a monitoring agent exporting traffic metrics as well as random inspections, which amounts to continuous observation; no adjustment applies, because models, code and data stay hidden but regulators still see traffic volumes rather than only an answer on compliance."
+            },
+            {
+              "run": 5,
+              "level": 3,
+              "passages": [
+                "P49",
+                "P51",
+                "P55",
+                "P56",
+                "P57",
+                "P58"
+              ],
+              "justification": "Verification needs physical access to data centres through random or occasional inspections, supplemented by security cameras that point towards level 4, but what is disclosed is limited to traffic volumes and network equipment rather than models, code or data, which keeps it at level 3."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "evaluations",
+      "name": "Independent capability evaluation",
+      "passages": [
+        {
+          "id": "P1",
+          "criterion": "targeting",
+          "quote_words": 13,
+          "file": "Website text.md",
+          "where": "Independent capability evaluation, Under ideal conditions"
+        },
+        {
+          "id": "P2",
+          "criterion": "targeting",
+          "quote_words": 50,
+          "file": "Website text.md",
+          "where": "Independent capability evaluation, Under ideal conditions"
+        },
+        {
+          "id": "P3",
+          "criterion": "targeting",
+          "quote_words": 28,
+          "file": "Pacing The Frontier: An Agenda.webarchive",
+          "where": "5.7 Case B: Restricting access to dangerous biological capabilities"
+        },
+        {
+          "id": "P4",
+          "criterion": "targeting",
+          "quote_words": 56,
+          "file": "Pacing The Frontier: An Agenda.webarchive",
+          "where": "3.5 Case B: Restricting access to dangerous biological capabilities"
+        },
+        {
+          "id": "P5",
+          "criterion": "targeting",
+          "quote_words": 38,
+          "file": "Pacing The Frontier: An Agenda.webarchive",
+          "where": "4.1. Before pacing"
+        },
+        {
+          "id": "P6",
+          "criterion": "targeting",
+          "quote_words": 54,
+          "file": "2503.18956v1.pdf",
+          "where": "p. 11"
+        },
+        {
+          "id": "P7",
+          "criterion": "targeting",
+          "quote_words": 49,
+          "file": "Scher & Thiergart 2024 — Mechanisms to verify international agreements about AI development.pdf",
+          "where": "p. 39"
+        },
+        {
+          "id": "P8",
+          "criterion": "targeting",
+          "quote_words": 76,
+          "file": "Dario Amodei — We Must Pace the Frontier.pdf",
+          "where": "p. 1"
+        },
+        {
+          "id": "P9",
+          "criterion": "targeting",
+          "quote_words": 35,
+          "file": "Dario Amodei — We Must Pace the Frontier.pdf",
+          "where": "p. 1"
+        },
+        {
+          "id": "P10",
+          "criterion": "targeting",
+          "quote_words": 45,
+          "file": "MIRI agreement.pdf",
+          "where": "p. 24"
+        },
+        {
+          "id": "P11",
+          "criterion": "targeting",
+          "quote_words": 49,
+          "file": "MIRI agreement.pdf",
+          "where": "p. 45"
+        },
+        {
+          "id": "P12",
+          "criterion": "targeting",
+          "quote_words": 22,
+          "file": "2310.20563v2.pdf",
+          "where": "p. 5"
+        },
+        {
+          "id": "P13",
+          "criterion": "verifiability-and-enforceability",
+          "quote_words": 34,
+          "file": "Website text.md",
+          "where": "Independent capability evaluation, Under ideal conditions"
+        },
+        {
+          "id": "P14",
+          "criterion": "verifiability-and-enforceability",
+          "quote_words": 50,
+          "file": "Website text.md",
+          "where": "Independent capability evaluation, Failure scenarios"
+        },
+        {
+          "id": "P15",
+          "criterion": "verifiability-and-enforceability",
+          "quote_words": 20,
+          "file": "Website text.md",
+          "where": "Independent capability evaluation, Failure scenarios"
+        },
+        {
+          "id": "P16",
+          "criterion": "verifiability-and-enforceability",
+          "quote_words": 33,
+          "file": "Pacing The Frontier: An Agenda.webarchive",
+          "where": "4.1. Before pacing"
+        },
+        {
+          "id": "P17",
+          "criterion": "verifiability-and-enforceability",
+          "quote_words": 36,
+          "file": "Scher & Thiergart 2024 — Mechanisms to verify international agreements about AI development.pdf",
+          "where": "p. 41"
+        },
+        {
+          "id": "P18",
+          "criterion": "verifiability-and-enforceability",
+          "quote_words": 61,
+          "file": "Scher & Thiergart 2024 — Mechanisms to verify international agreements about AI development.pdf",
+          "where": "p. 41"
+        },
+        {
+          "id": "P19",
+          "criterion": "verifiability-and-enforceability",
+          "quote_words": 64,
+          "file": "2503.18956v1.pdf",
+          "where": "p. 10"
+        },
+        {
+          "id": "P20",
+          "criterion": "verifiability-and-enforceability",
+          "quote_words": 68,
+          "file": "Dario Amodei — We Must Pace the Frontier.pdf",
+          "where": "p. 1"
+        },
+        {
+          "id": "P21",
+          "criterion": "verifiability-and-enforceability",
+          "quote_words": 58,
+          "file": "2310.20563v2.pdf",
+          "where": "p. 6"
+        },
+        {
+          "id": "P22",
+          "criterion": "verifiability-and-enforceability",
+          "quote_words": 39,
+          "file": "MIRI agreement.pdf",
+          "where": "p. 23"
+        },
+        {
+          "id": "P23",
+          "criterion": "verifiability-and-enforceability",
+          "quote_words": 49,
+          "file": "Verification Plan - AI 2040 Plan A.pdf",
+          "where": "p. 2"
+        },
+        {
+          "id": "P24",
+          "criterion": "verifiability-and-enforceability",
+          "quote_words": 23,
+          "file": "Hardwired Pause.pdf",
+          "where": "p. 145"
+        },
+        {
+          "id": "P25",
+          "criterion": "regulatory-burden",
+          "quote_words": 51,
+          "file": "Website text.md",
+          "where": "Independent capability evaluation, Regulatory burden"
+        },
+        {
+          "id": "P26",
+          "criterion": "regulatory-burden",
+          "quote_words": 20,
+          "file": "Website text.md",
+          "where": "Independent capability evaluation, Regulatory burden"
+        },
+        {
+          "id": "P27",
+          "criterion": "regulatory-burden",
+          "quote_words": 13,
+          "file": "Website text.md",
+          "where": "Independent capability evaluation, Under ideal conditions"
+        },
+        {
+          "id": "P28",
+          "criterion": "regulatory-burden",
+          "quote_words": 49,
+          "file": "2503.18956v1.pdf",
+          "where": "p. 20"
+        },
+        {
+          "id": "P29",
+          "criterion": "regulatory-burden",
+          "quote_words": 20,
+          "file": "2503.18956v1.pdf",
+          "where": "p. 20"
+        },
+        {
+          "id": "P30",
+          "criterion": "regulatory-burden",
+          "quote_words": 29,
+          "file": "2503.18956v1.pdf",
+          "where": "p. 24"
+        },
+        {
+          "id": "P31",
+          "criterion": "regulatory-burden",
+          "quote_words": 43,
+          "file": "Pacing The Frontier: An Agenda.webarchive",
+          "where": "3.5 Case B: Restricting access to dangerous biological capabilities"
+        },
+        {
+          "id": "P32",
+          "criterion": "regulatory-burden",
+          "quote_words": 48,
+          "file": "Pacing The Frontier: An Agenda.webarchive",
+          "where": "5.1. Covered developers"
+        },
+        {
+          "id": "P33",
+          "criterion": "regulatory-burden",
+          "quote_words": 69,
+          "file": "MIRI agreement.pdf",
+          "where": "p. 45"
+        },
+        {
+          "id": "P34",
+          "criterion": "regulatory-burden",
+          "quote_words": 47,
+          "file": "AI-2040.pdf",
+          "where": "p. 56"
+        },
+        {
+          "id": "P35",
+          "criterion": "regulatory-burden",
+          "quote_words": 39,
+          "file": "Scher & Thiergart 2024 — Mechanisms to verify international agreements about AI development.pdf",
+          "where": "p. 41"
+        },
+        {
+          "id": "P36",
+          "criterion": "regulatory-burden",
+          "quote_words": 47,
+          "file": "Dario Amodei — We Must Pace the Frontier.pdf",
+          "where": "p. 1"
+        },
+        {
+          "id": "P37",
+          "criterion": "robustness-and-flexibility",
+          "quote_words": 37,
+          "file": "Website text.md",
+          "where": "Independent capability evaluation, Failure scenarios"
+        },
+        {
+          "id": "P38",
+          "criterion": "robustness-and-flexibility",
+          "quote_words": 59,
+          "file": "Website text.md",
+          "where": "Independent capability evaluation, Under ideal conditions"
+        },
+        {
+          "id": "P39",
+          "criterion": "robustness-and-flexibility",
+          "quote_words": 26,
+          "file": "Website text.md",
+          "where": "Independent capability evaluation, Failure scenarios"
+        },
+        {
+          "id": "P40",
+          "criterion": "robustness-and-flexibility",
+          "quote_words": 10,
+          "file": "Building the Pause button.pdf",
+          "where": "p. 3"
+        },
+        {
+          "id": "P41",
+          "criterion": "robustness-and-flexibility",
+          "quote_words": 57,
+          "file": "Building the Pause button.pdf",
+          "where": "p. 4"
+        },
+        {
+          "id": "P42",
+          "criterion": "robustness-and-flexibility",
+          "quote_words": 22,
+          "file": "Building the Pause button.pdf",
+          "where": "p. 4"
+        },
+        {
+          "id": "P43",
+          "criterion": "robustness-and-flexibility",
+          "quote_words": 35,
+          "file": "Dario Amodei — We Must Pace the Frontier.pdf",
+          "where": "p. 1"
+        },
+        {
+          "id": "P44",
+          "criterion": "robustness-and-flexibility",
+          "quote_words": 37,
+          "file": "MIRI agreement.pdf",
+          "where": "p. 45"
+        },
+        {
+          "id": "P45",
+          "criterion": "robustness-and-flexibility",
+          "quote_words": 25,
+          "file": "Scher & Thiergart 2024 — Mechanisms to verify international agreements about AI development.pdf",
+          "where": "p. 42"
+        },
+        {
+          "id": "P46",
+          "criterion": "robustness-and-flexibility",
+          "quote_words": 17,
+          "file": "Scher & Thiergart 2024 — Mechanisms to verify international agreements about AI development.pdf",
+          "where": "p. 144"
+        },
+        {
+          "id": "P47",
+          "criterion": "robustness-and-flexibility",
+          "quote_words": 41,
+          "file": "Hardwired Pause.pdf",
+          "where": "p. 46"
+        },
+        {
+          "id": "P48",
+          "criterion": "robustness-and-flexibility",
+          "quote_words": 33,
+          "file": "2310.20563v2.pdf",
+          "where": "p. 6"
+        },
+        {
+          "id": "P49",
+          "criterion": "invasiveness-for-labs",
+          "quote_words": 30,
+          "file": "Website text.md",
+          "where": "Independent capability evaluation, Introduction"
+        },
+        {
+          "id": "P50",
+          "criterion": "invasiveness-for-labs",
+          "quote_words": 49,
+          "file": "Dario Amodei — We Must Pace the Frontier.pdf",
+          "where": "p. 1"
+        },
+        {
+          "id": "P51",
+          "criterion": "invasiveness-for-labs",
+          "quote_words": 55,
+          "file": "Dario Amodei — We Must Pace the Frontier.pdf",
+          "where": "p. 1"
+        },
+        {
+          "id": "P52",
+          "criterion": "invasiveness-for-labs",
+          "quote_words": 21,
+          "file": "2503.18956v1.pdf",
+          "where": "p. 20"
+        },
+        {
+          "id": "P53",
+          "criterion": "invasiveness-for-labs",
+          "quote_words": 30,
+          "file": "2503.18956v1.pdf",
+          "where": "p. 20"
+        },
+        {
+          "id": "P54",
+          "criterion": "invasiveness-for-labs",
+          "quote_words": 30,
+          "file": "2503.18956v1.pdf",
+          "where": "p. 26"
+        },
+        {
+          "id": "P55",
+          "criterion": "invasiveness-for-labs",
+          "quote_words": 66,
+          "file": "Scher & Thiergart 2024 — Mechanisms to verify international agreements about AI development.pdf",
+          "where": "p. 42"
+        },
+        {
+          "id": "P56",
+          "criterion": "invasiveness-for-labs",
+          "quote_words": 40,
+          "file": "Scher & Thiergart 2024 — Mechanisms to verify international agreements about AI development.pdf",
+          "where": "p. 100"
+        },
+        {
+          "id": "P57",
+          "criterion": "invasiveness-for-labs",
+          "quote_words": 14,
+          "file": "Pacing The Frontier: An Agenda.webarchive",
+          "where": "4.3. During pacing"
+        },
+        {
+          "id": "P58",
+          "criterion": "invasiveness-for-labs",
+          "quote_words": 31,
+          "file": "Pacing The Frontier: An Agenda.webarchive",
+          "where": "4.5 Case A: A cap on frontier training",
+          "also_about": "Cloud workload metering"
+        },
+        {
+          "id": "P59",
+          "criterion": "invasiveness-for-labs",
+          "quote_words": 40,
+          "file": "MIRI agreement.pdf",
+          "where": "p. 23"
+        },
+        {
+          "id": "P60",
+          "criterion": "invasiveness-for-labs",
+          "quote_words": 47,
+          "file": "AI-2040.pdf",
+          "where": "p. 56"
+        }
+      ],
+      "scores": {
+        "targeting": {
+          "level": 4,
+          "confidence": "high",
+          "flagged": false,
+          "flag": "",
+          "runs": [
+            {
+              "run": 1,
+              "level": 4,
+              "passages": [
+                "P1",
+                "P2",
+                "P3",
+                "P6"
+              ],
+              "justification": "Evaluations restrict only models that show dangerous capabilities (P1) and measure capability itself (P2), but a model that passes a dangerous-capability test is not necessarily dangerous (P6) and test quality drives false positives (P3), so the remaining spillover falls on models that closely resemble the dangerous ones."
+            },
+            {
+              "run": 2,
+              "level": 4,
+              "passages": [
+                "P1",
+                "P3",
+                "P6"
+              ],
+              "justification": "Evaluations restrict only models found to have dangerous capabilities (P1), but a model that passes a dangerous-capability test is not necessarily dangerous (P6) and test quality drives false positives (P3), so some spillover remains on models that closely resemble the dangerous ones."
+            },
+            {
+              "run": 3,
+              "level": 4,
+              "passages": [
+                "P1",
+                "P2",
+                "P5",
+                "P6"
+              ],
+              "justification": "Evaluations restrict only models that show dangerous capabilities and measure capability directly (P1, P2), but a model that passes a dangerous-capability test is not necessarily dangerous (P5, P6), so the remaining spillover falls on models that closely resemble the dangerous ones."
+            },
+            {
+              "run": 4,
+              "level": 4,
+              "passages": [
+                "P1",
+                "P2",
+                "P3",
+                "P6"
+              ],
+              "justification": "Evaluations restrict only models that show dangerous capabilities and measure capability itself (P1, P2), but a model that passes a dangerous-capability test is not necessarily dangerous and false positives occur (P3, P6), so the spillover falls on models that closely resemble the dangerous ones."
+            },
+            {
+              "run": 5,
+              "level": 4,
+              "passages": [
+                "P1",
+                "P2",
+                "P3",
+                "P6"
+              ],
+              "justification": "Evaluations restrict only models that show dangerous capabilities (P1, P2), but a model that passes a dangerous-capability test is not necessarily dangerous (P6) and test quality drives false positives (P3), so the remaining spillover falls on models that closely resemble the dangerous ones."
+            }
+          ]
+        },
+        "verifiability-and-enforceability": {
+          "level": 2,
+          "confidence": "high",
+          "flagged": false,
+          "flag": "",
+          "runs": [
+            {
+              "run": 1,
+              "level": 2,
+              "passages": [
+                "P13",
+                "P15",
+                "P17"
+              ],
+              "justification": "Evaluations act only on models that labs choose to submit (P13), catching an unsubmitted model requires other mechanisms that track computing power (P15), and external evaluations currently rely almost entirely on trust in the developer (P17), so detection by this mechanism alone depends on what the violator itself hands over.",
+              "scenario": "A lab keeps training, or uses a model internally, without submitting it for evaluation."
+            },
+            {
+              "run": 2,
+              "level": 2,
+              "passages": [
+                "P13",
+                "P15",
+                "P17"
+              ],
+              "justification": "In this scenario evaluations see only the models that labs themselves submit (P13), catching an unsubmitted model requires other mechanisms that track computing power (P15), and external evaluations rely almost entirely on trust in the developer (P17), so detection depends on what the violator chooses to report.",
+              "scenario": "A lab keeps training a model, or uses it internally, without submitting it for evaluation."
+            },
+            {
+              "run": 3,
+              "level": 2,
+              "passages": [
+                "P13",
+                "P15",
+                "P17"
+              ],
+              "justification": "Evaluations see only the models that labs submit (P13), catching an unsubmitted model requires other mechanisms that track computing power (P15), and external evaluations currently rest almost entirely on trust in the developer (P17), so on this scenario detection depends on the violator's own submission.",
+              "scenario": "A lab keeps training a model, or uses it internally, without submitting it for evaluation."
+            },
+            {
+              "run": 4,
+              "level": 2,
+              "passages": [
+                "P13",
+                "P14",
+                "P15",
+                "P17"
+              ],
+              "justification": "Evaluations act only on models that labs submit, so a model that is never submitted goes unseen unless the lab itself declares it or a compute-tracking mechanism catches it (P13, P15), and even for submitted models current evaluations rely almost entirely on trust in the developer (P14, P17).",
+              "scenario": "The lab keeps training, or uses a model internally, without submitting it for evaluation."
+            },
+            {
+              "run": 5,
+              "level": 2,
+              "passages": [
+                "P13",
+                "P15",
+                "P17"
+              ],
+              "justification": "Evaluations act only on models that labs submit and miss those never submitted or used only internally (P13), catching these requires other mechanisms that track computing power (P15), and external evaluations currently rest almost entirely on trust in the developer (P17), so detection depends on what the violator itself reports.",
+              "scenario": "A lab keeps training a model, or uses it internally, without ever submitting it for evaluation."
+            }
+          ]
+        },
+        "regulatory-burden": {
+          "level": 4,
+          "confidence": "high",
+          "flagged": false,
+          "flag": "",
+          "runs": [
+            {
+              "run": 1,
+              "level": 4,
+              "passages": [
+                "P25",
+                "P28",
+                "P29",
+                "P31"
+              ],
+              "justification": "Governments need accredited national evaluators with scarce experts and secure facilities (P25), and must also agree on evaluation standards and recognise each other's evaluators and results (P25, P28, P31), possibly with regional institutes (P29), which matches national bodies plus a shared international function rather than a standing inspectorate."
+            },
+            {
+              "run": 2,
+              "level": 4,
+              "passages": [
+                "P25",
+                "P28",
+                "P31"
+              ],
+              "justification": "Governments need accredited national evaluators with scarce experts and secure facilities (P25), and must also agree evaluation standards and recognise each other's evaluators and results (P25, P28, P31), which is national bodies plus a shared international function rather than a standing inspectorate."
+            },
+            {
+              "run": 3,
+              "level": 4,
+              "passages": [
+                "P25",
+                "P28",
+                "P30",
+                "P31"
+              ],
+              "justification": "Governments need accredited national evaluators with scarce experts and secure facilities (P25), and must also agree on evaluation standards, recognise each other's results and share information, with joint testing as a precedent (P28, P30, P31), which matches national bodies plus a shared international function rather than a standing inspectorate."
+            },
+            {
+              "run": 4,
+              "level": 4,
+              "passages": [
+                "P25",
+                "P28",
+                "P29",
+                "P31"
+              ],
+              "justification": "Each government needs accredited evaluators such as a national AI safety institute, and states must also agree on evaluation standards, recognise each other's results and possibly share regional institutes (P25, P28, P29, P31), which matches national bodies plus a shared international function rather than a standing inspectorate."
+            },
+            {
+              "run": 5,
+              "level": 4,
+              "passages": [
+                "P25",
+                "P28",
+                "P30",
+                "P31"
+              ],
+              "justification": "Governments need accredited national evaluators with secure facilities and must agree on evaluation standards and recognise each other's results (P25, P28, P31), with joint testing by national institutes already demonstrated (P30), which matches national bodies plus a shared international function rather than a standing inspectorate."
+            }
+          ]
+        },
+        "robustness-and-flexibility": {
+          "level": 4,
+          "confidence": "medium",
+          "flagged": false,
+          "flag": "",
+          "runs": [
+            {
+              "run": 1,
+              "level": 4,
+              "passages": [
+                "P37",
+                "P38",
+                "P43",
+                "P44"
+              ],
+              "justification": "Because evaluations catch capability gains from every route, including better algorithms (P38), they stay useful if the compute needed falls, and tests can be updated and the gate lifted model by model (P37, P44); they fall short of level 5 because confidence in the results weakens as models become more capable (P37, P43)."
+            },
+            {
+              "run": 2,
+              "level": 4,
+              "passages": [
+                "P37",
+                "P38",
+                "P43",
+                "P44"
+              ],
+              "justification": "Because evaluations measure capability, they still catch gains that need less computing power (P38), and tests can be updated and the gate lifted model by model (P37, P44), but confidence in the results weakens as models become more capable (P37, P43), which rules out the top level."
+            },
+            {
+              "run": 3,
+              "level": 3,
+              "passages": [
+                "P2",
+                "P37",
+                "P39",
+                "P43",
+                "P44"
+              ],
+              "justification": "Tests can be updated quickly, the gate can be lifted model by model and capability gains are caught whatever their source (P2, P37, P44), but test questions leak, labs train to the thresholds and confidence weakens as models become more capable (P37, P39, P43), so the mechanism holds up only with active revision."
+            },
+            {
+              "run": 4,
+              "level": 4,
+              "passages": [
+                "P2",
+                "P37",
+                "P38",
+                "P44"
+              ],
+              "justification": "Because evaluations measure capability, they still catch gains that need less computing power (P2, P38), and tests and methods can be updated and the gate lifted model by model (P37, P44), although weakening confidence as models become more capable (P37) keeps this below level 5."
+            },
+            {
+              "run": 5,
+              "level": 4,
+              "passages": [
+                "P2",
+                "P37",
+                "P38",
+                "P44"
+              ],
+              "justification": "Because evaluations measure capability rather than computing power they still catch gains from better algorithms (P2, P38), and tests can be updated quickly and the gate lifted model by model (P37, P44), but confidence in results weakens as models become more capable (P37), which rules out level 5."
+            }
+          ]
+        },
+        "invasiveness-for-labs": {
+          "level": 3,
+          "confidence": "high",
+          "flagged": false,
+          "flag": "",
+          "runs": [
+            {
+              "run": 1,
+              "level": 3,
+              "passages": [
+                "P49",
+                "P52",
+                "P53",
+                "P54",
+                "P56"
+              ],
+              "justification": "Assessors get controlled access to a specific model version before a decision (P49), with evaluations at intervals during development (P54), which is closest to periodic inspection; no adjustment is applied because access ranges from black-box (P52) to white-box including weights at most (P53), and secure set-ups can keep the model with the developer (P56)."
+            },
+            {
+              "run": 2,
+              "level": 3,
+              "passages": [
+                "P49",
+                "P53",
+                "P54",
+                "P56"
+              ],
+              "justification": "Assessors get controlled access to a specific model version before a decision (P49), at approved intervals during development (P54), which is closest to periodic inspection; the upward adjustment for access that can extend to weights (P53) is offset by the downward one for secure set-ups in which the model stays with the developer (P56)."
+            },
+            {
+              "run": 3,
+              "level": 3,
+              "passages": [
+                "P49",
+                "P52",
+                "P53",
+                "P54",
+                "P55",
+                "P56"
+              ],
+              "justification": "An assessor gets controlled access to a specific model version before a decision, at intervals and possibly through inspectors in a secure data centre (P49, P54, P55), which is closest to periodic inspection; no adjustment is made because access ranges from black-box to weights (P52, P53) and secure set-ups that keep the model with the developer are an option rather than a given (P56)."
+            },
+            {
+              "run": 4,
+              "level": 3,
+              "passages": [
+                "P49",
+                "P53",
+                "P54",
+                "P55",
+                "P56"
+              ],
+              "justification": "An assessor gets controlled access to a specific model version at intervals during development, possibly through inspectors in a trusted data centre (P49, P54, P55), which fits level 3; no adjustment is made because access can reach the weights at most (P53) but secure set-ups can keep the model with the developer (P56)."
+            },
+            {
+              "run": 5,
+              "level": 3,
+              "passages": [
+                "P49",
+                "P53",
+                "P54",
+                "P55",
+                "P56"
+              ],
+              "justification": "An assessor gets controlled access to a specific model version before a decision (P49), at intervals during development (P54) and possibly through inspectors in a trusted data center (P55), which fits periodic inspection; no net adjustment is made because access may at most extend to weights (P53) while secure set-ups can keep the model with the developer (P56)."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "inspections",
+      "name": "Physical chip inspection",
+      "passages": [
+        {
+          "id": "P1",
+          "criterion": "targeting",
+          "quote_words": 31,
+          "file": "Website text.md",
+          "where": "Under ideal conditions, how does this contribute to pacing?",
+          "also_about": "Chip production ledger"
+        },
+        {
+          "id": "P2",
+          "criterion": "targeting",
+          "quote_words": 27,
+          "file": "Website text.md",
+          "where": "Under ideal conditions, how does this contribute to pacing?",
+          "also_about": "Interconnect bandwidth cap"
+        },
+        {
+          "id": "P3",
+          "criterion": "targeting",
+          "quote_words": 18,
+          "file": "Website text.md",
+          "where": "Under ideal conditions, how does this contribute to pacing?"
+        },
+        {
+          "id": "P4",
+          "criterion": "targeting",
+          "quote_words": 31,
+          "file": "2402.08797v1.pdf",
+          "where": "p. 68"
+        },
+        {
+          "id": "P5",
+          "criterion": "targeting",
+          "quote_words": 35,
+          "file": "Scher & Thiergart 2024 — Mechanisms to verify international agreements about AI development.pdf",
+          "where": "p. 143"
+        },
+        {
+          "id": "P6",
+          "criterion": "targeting",
+          "quote_words": 43,
+          "file": "Scher & Thiergart 2024 — Mechanisms to verify international agreements about AI development.pdf",
+          "where": "p. 143"
+        },
+        {
+          "id": "P7",
+          "criterion": "targeting",
+          "quote_words": 21,
+          "file": "CSET-Tracking-AI-Chips.pdf",
+          "where": "p. 45"
+        },
+        {
+          "id": "P8",
+          "criterion": "targeting",
+          "quote_words": 34,
+          "file": "MIRI agreement.pdf",
+          "where": "p. 54"
+        },
+        {
+          "id": "P9",
+          "criterion": "targeting",
+          "quote_words": 26,
+          "file": "MIRI agreement.pdf",
+          "where": "p. 6"
+        },
+        {
+          "id": "P10",
+          "criterion": "targeting",
+          "quote_words": 52,
+          "file": "Hardwired Pause.pdf",
+          "where": "p. 141"
+        },
+        {
+          "id": "P11",
+          "criterion": "verifiability-and-enforceability",
+          "quote_words": 31,
+          "file": "Website text.md",
+          "where": "Introduction"
+        },
+        {
+          "id": "P12",
+          "criterion": "verifiability-and-enforceability",
+          "quote_words": 31,
+          "file": "Website text.md",
+          "where": "Failure scenarios"
+        },
+        {
+          "id": "P13",
+          "criterion": "verifiability-and-enforceability",
+          "quote_words": 46,
+          "file": "CSET-Tracking-AI-Chips.pdf",
+          "where": "p. 40"
+        },
+        {
+          "id": "P14",
+          "criterion": "verifiability-and-enforceability",
+          "quote_words": 45,
+          "file": "CSET-Tracking-AI-Chips.pdf",
+          "where": "p. 15"
+        },
+        {
+          "id": "P15",
+          "criterion": "verifiability-and-enforceability",
+          "quote_words": 41,
+          "file": "CSET-Tracking-AI-Chips.pdf",
+          "where": "p. 85"
+        },
+        {
+          "id": "P16",
+          "criterion": "verifiability-and-enforceability",
+          "quote_words": 34,
+          "file": "CNAS-Report-Tech-Secure-Chips-Jan-24-finalb.pdf",
+          "where": "p. 32"
+        },
+        {
+          "id": "P17",
+          "criterion": "verifiability-and-enforceability",
+          "quote_words": 54,
+          "file": "Hardwired Pause.pdf",
+          "where": "p. 78"
+        },
+        {
+          "id": "P18",
+          "criterion": "verifiability-and-enforceability",
+          "quote_words": 39,
+          "file": "AI-2040.pdf",
+          "where": "p. 45"
+        },
+        {
+          "id": "P19",
+          "criterion": "verifiability-and-enforceability",
+          "quote_words": 99,
+          "file": "Verification Plan - AI 2040 Plan A.pdf",
+          "where": "p. 1"
+        },
+        {
+          "id": "P20",
+          "criterion": "verifiability-and-enforceability",
+          "quote_words": 39,
+          "file": "MIRI agreement.pdf",
+          "where": "p. 52"
+        },
+        {
+          "id": "P21",
+          "criterion": "verifiability-and-enforceability",
+          "quote_words": 53,
+          "file": "MIRI agreement.pdf",
+          "where": "p. 40"
+        },
+        {
+          "id": "P22",
+          "criterion": "verifiability-and-enforceability",
+          "quote_words": 51,
+          "file": "Scher & Thiergart 2024 — Mechanisms to verify international agreements about AI development.pdf",
+          "where": "p. 15"
+        },
+        {
+          "id": "P23",
+          "criterion": "regulatory-burden",
+          "quote_words": 24,
+          "file": "Website text.md",
+          "where": "Regulatory burden"
+        },
+        {
+          "id": "P24",
+          "criterion": "regulatory-burden",
+          "quote_words": 47,
+          "file": "Website text.md",
+          "where": "Regulatory burden"
+        },
+        {
+          "id": "P25",
+          "criterion": "regulatory-burden",
+          "quote_words": 39,
+          "file": "Website text.md",
+          "where": "Under ideal conditions, how does this contribute to pacing?"
+        },
+        {
+          "id": "P26",
+          "criterion": "regulatory-burden",
+          "quote_words": 21,
+          "file": "CSET-Tracking-AI-Chips.pdf",
+          "where": "p. 45"
+        },
+        {
+          "id": "P27",
+          "criterion": "regulatory-burden",
+          "quote_words": 44,
+          "file": "CSET-Tracking-AI-Chips.pdf",
+          "where": "p. 15"
+        },
+        {
+          "id": "P28",
+          "criterion": "regulatory-burden",
+          "quote_words": 47,
+          "file": "CNAS-Report-Tech-Secure-Chips-Jan-24-finalb.pdf",
+          "where": "p. 32"
+        },
+        {
+          "id": "P29",
+          "criterion": "regulatory-burden",
+          "quote_words": 46,
+          "file": "Hardwired Pause.pdf",
+          "where": "p. 61"
+        },
+        {
+          "id": "P30",
+          "criterion": "regulatory-burden",
+          "quote_words": 44,
+          "file": "MIRI agreement.pdf",
+          "where": "p. 40"
+        },
+        {
+          "id": "P31",
+          "criterion": "regulatory-burden",
+          "quote_words": 52,
+          "file": "Building the Pause button.pdf",
+          "where": "p. 17",
+          "also_about": "Chip production ledger"
+        },
+        {
+          "id": "P32",
+          "criterion": "regulatory-burden",
+          "quote_words": 42,
+          "file": "Verification Plan - AI 2040 Plan A.pdf",
+          "where": "p. 1",
+          "also_about": "Chip production ledger"
+        },
+        {
+          "id": "P33",
+          "criterion": "regulatory-burden",
+          "quote_words": 27,
+          "file": "Scher & Thiergart 2024 — Mechanisms to verify international agreements about AI development.pdf",
+          "where": "p. 131",
+          "also_about": "Interconnect bandwidth cap"
+        },
+        {
+          "id": "P34",
+          "criterion": "regulatory-burden",
+          "quote_words": 17,
+          "file": "Scher & Thiergart 2024 — Mechanisms to verify international agreements about AI development.pdf",
+          "where": "p. 143"
+        },
+        {
+          "id": "P35",
+          "criterion": "robustness-and-flexibility",
+          "quote_words": 38,
+          "file": "Website text.md",
+          "where": "Failure scenarios"
+        },
+        {
+          "id": "P36",
+          "criterion": "robustness-and-flexibility",
+          "quote_words": 15,
+          "file": "Website text.md",
+          "where": "Introduction"
+        },
+        {
+          "id": "P37",
+          "criterion": "robustness-and-flexibility",
+          "quote_words": 28,
+          "file": "MIRI agreement.pdf",
+          "where": "p. 40"
+        },
+        {
+          "id": "P38",
+          "criterion": "robustness-and-flexibility",
+          "quote_words": 22,
+          "file": "MIRI agreement.pdf",
+          "where": "p. 31"
+        },
+        {
+          "id": "P39",
+          "criterion": "robustness-and-flexibility",
+          "quote_words": 30,
+          "file": "AI-2040.pdf",
+          "where": "p. 66"
+        },
+        {
+          "id": "P40",
+          "criterion": "robustness-and-flexibility",
+          "quote_words": 50,
+          "file": "Scher & Thiergart 2024 — Mechanisms to verify international agreements about AI development.pdf",
+          "where": "p. 25"
+        },
+        {
+          "id": "P41",
+          "criterion": "robustness-and-flexibility",
+          "quote_words": 41,
+          "file": "Scher & Thiergart 2024 — Mechanisms to verify international agreements about AI development.pdf",
+          "where": "p. 15",
+          "also_about": "Chip production ledger"
+        },
+        {
+          "id": "P42",
+          "criterion": "robustness-and-flexibility",
+          "quote_words": 20,
+          "file": "CSET-Tracking-AI-Chips.pdf",
+          "where": "p. 2"
+        },
+        {
+          "id": "P43",
+          "criterion": "robustness-and-flexibility",
+          "quote_words": 61,
+          "file": "Hardwired Pause.pdf",
+          "where": "p. 44"
+        },
+        {
+          "id": "P44",
+          "criterion": "robustness-and-flexibility",
+          "quote_words": 23,
+          "file": "CNAS-Report-Tech-Secure-Chips-Jan-24-finalb.pdf",
+          "where": "p. 5"
+        },
+        {
+          "id": "P45",
+          "criterion": "invasiveness-for-labs",
+          "quote_words": 17,
+          "file": "Website text.md",
+          "where": "Failure scenarios"
+        },
+        {
+          "id": "P46",
+          "criterion": "invasiveness-for-labs",
+          "quote_words": 12,
+          "file": "Website text.md",
+          "where": "Failure scenarios"
+        },
+        {
+          "id": "P47",
+          "criterion": "invasiveness-for-labs",
+          "quote_words": 7,
+          "file": "Website text.md",
+          "where": "Expected behaviours (why), AI labs"
+        },
+        {
+          "id": "P48",
+          "criterion": "invasiveness-for-labs",
+          "quote_words": 37,
+          "file": "CSET-Tracking-AI-Chips.pdf",
+          "where": "p. 10"
+        },
+        {
+          "id": "P49",
+          "criterion": "invasiveness-for-labs",
+          "quote_words": 34,
+          "file": "CSET-Tracking-AI-Chips.pdf",
+          "where": "p. 10"
+        },
+        {
+          "id": "P50",
+          "criterion": "invasiveness-for-labs",
+          "quote_words": 35,
+          "file": "2402.08797v1.pdf",
+          "where": "p. 78"
+        },
+        {
+          "id": "P51",
+          "criterion": "invasiveness-for-labs",
+          "quote_words": 19,
+          "file": "MIRI agreement.pdf",
+          "where": "p. 6"
+        },
+        {
+          "id": "P52",
+          "criterion": "invasiveness-for-labs",
+          "quote_words": 23,
+          "file": "MIRI agreement.pdf",
+          "where": "p. 32"
+        },
+        {
+          "id": "P53",
+          "criterion": "invasiveness-for-labs",
+          "quote_words": 44,
+          "file": "MIRI agreement.pdf",
+          "where": "p. 31"
+        },
+        {
+          "id": "P54",
+          "criterion": "invasiveness-for-labs",
+          "quote_words": 41,
+          "file": "Scher & Thiergart 2024 — Mechanisms to verify international agreements about AI development.pdf",
+          "where": "p. 4"
+        },
+        {
+          "id": "P55",
+          "criterion": "invasiveness-for-labs",
+          "quote_words": 37,
+          "file": "Scher & Thiergart 2024 — Mechanisms to verify international agreements about AI development.pdf",
+          "where": "p. 54"
+        },
+        {
+          "id": "P56",
+          "criterion": "invasiveness-for-labs",
+          "quote_words": 24,
+          "file": "AI-2040.pdf",
+          "where": "p. 81"
+        }
+      ],
+      "scores": {
+        "targeting": {
+          "level": 3,
+          "confidence": "high",
+          "flagged": false,
+          "flag": "",
+          "runs": [
+            {
+              "run": 1,
+              "level": 3,
+              "passages": [
+                "P1",
+                "P3",
+                "P5",
+                "P7",
+                "P8"
+              ],
+              "justification": "Inspections check hardware rather than what it is used for, so they fall on any site with AI chips and can require chips to be temporarily deactivated and removed (P1, P5, P7), but they do not stop chips from being used and disruption to everyday AI use can be kept small (P3, P8), which amounts to some spillover."
+            },
+            {
+              "run": 2,
+              "level": 3,
+              "passages": [
+                "P1",
+                "P3",
+                "P7",
+                "P8"
+              ],
+              "justification": "Inspection checks hardware rather than what it is used for, so beneficial work in inspected data centres is also touched (chips are temporarily deactivated and removed from racks), but chips are not stopped from being used and disruption to everyday use can be kept small, which amounts to some spillover."
+            },
+            {
+              "run": 3,
+              "level": 3,
+              "passages": [
+                "P1",
+                "P3",
+                "P7",
+                "P8"
+              ],
+              "justification": "Inspection checks hardware rather than what it is used for, so beneficial data centres are inspected too and chips may have to be temporarily deactivated and removed, but inspections do not stop chips from being used and monitored centres can keep serving models, which makes the spillover real but limited."
+            },
+            {
+              "run": 4,
+              "level": 3,
+              "passages": [
+                "P1",
+                "P3",
+                "P6",
+                "P7"
+              ],
+              "justification": "Inspections do not stop chips from being used and monitored data centres can keep serving models, but because they verify hardware rather than its use they also fall on facilities doing other work, and checking chips means temporarily deactivating and removing them, so there is some spillover onto beneficial work."
+            },
+            {
+              "run": 5,
+              "level": 3,
+              "passages": [
+                "P1",
+                "P3",
+                "P4",
+                "P6",
+                "P7",
+                "P8"
+              ],
+              "justification": "Inspections do not stop chips from being used and monitored data centres can keep serving models, but because they check hardware rather than its use, the temporary deactivation and removal of chips, and visits to sensitive data centres, also fall on beneficial work, which is some spillover."
+            }
+          ]
+        },
+        "verifiability-and-enforceability": {
+          "level": 3,
+          "confidence": "high",
+          "flagged": false,
+          "flag": "",
+          "runs": [
+            {
+              "run": 1,
+              "level": 3,
+              "passages": [
+                "P11",
+                "P12",
+                "P14",
+                "P15",
+                "P18",
+                "P20"
+              ],
+              "justification": "Inspections can detect diversion of declared chips with high probability (P14, P15), but they say nothing about sites nobody declared (P11), a state can leave a hidden stockpile out of its declaration (P18), and suspected sites must first be identified by other methods and can be refused to inspectors (P12, P20).",
+              "scenario": "A state keeps chips at an undeclared site and does not declare them, so no inspector visits."
+            },
+            {
+              "run": 2,
+              "level": 3,
+              "passages": [
+                "P11",
+                "P15",
+                "P19",
+                "P20",
+                "P21"
+              ],
+              "justification": "Checks can detect diversion of declared chips with high estimated probability within about six months, but an inspection says nothing about sites nobody declared, and challenge inspections only help once another method has raised a suspicion about a site.",
+              "scenario": "Chips are held and used at a site that nobody declared, so no inspector is sent there."
+            },
+            {
+              "run": 3,
+              "level": 3,
+              "passages": [
+                "P11",
+                "P12",
+                "P14",
+                "P20"
+              ],
+              "justification": "Inspection can directly prove diversion at sites inspectors can enter, but it says nothing about sites nobody declared, and it can only confirm or disprove suspicions about such sites that other methods have raised.",
+              "scenario": "A state keeps chips at an undeclared site, which inspections of declared facilities do not reveal."
+            },
+            {
+              "run": 4,
+              "level": 3,
+              "passages": [
+                "P11",
+                "P12",
+                "P13",
+                "P16",
+                "P20"
+              ],
+              "justification": "Sampling can give statistical confidence about large-scale tampering with known chips, but an inspection says nothing about sites nobody declared and can only confirm suspicions raised by other methods, so it is blind to undeclared activity by itself.",
+              "scenario": "A state keeps chips at an undeclared site that inspectors are never told about."
+            },
+            {
+              "run": 5,
+              "level": 3,
+              "passages": [
+                "P11",
+                "P12",
+                "P13",
+                "P16",
+                "P20"
+              ],
+              "justification": "Sampled inspections can give statistical confidence about large-scale tampering at known sites, but an inspection says nothing about sites nobody declared and can only confirm or disprove suspicions raised by other methods, so on its own it is blind to undeclared activity.",
+              "scenario": "Chips are held at a site that nobody declared, so no inspector visits it."
+            }
+          ]
+        },
+        "regulatory-burden": {
+          "level": 5,
+          "confidence": "high",
+          "flagged": false,
+          "flag": "",
+          "runs": [
+            {
+              "run": 1,
+              "level": 5,
+              "passages": [
+                "P23",
+                "P24",
+                "P29"
+              ],
+              "justification": "Periodic visits to declared sites alone are a moderate effort, but the short-notice inspections and continuous monitoring that other states would need to rely on the result require a standing international body comparable to nuclear safeguards (P24), with a trained, vetted inspectorate (P23) and a potentially large standing unit of inspectors (P29)."
+            },
+            {
+              "run": 2,
+              "level": 5,
+              "passages": [
+                "P23",
+                "P24",
+                "P29"
+              ],
+              "justification": "Inspection needs a trained, vetted inspectorate with access rights, and although periodic visits to declared sites are a moderate effort, short-notice inspections and continuous monitoring between states would require a standing international body comparable to nuclear safeguards."
+            },
+            {
+              "run": 3,
+              "level": 5,
+              "passages": [
+                "P23",
+                "P24",
+                "P29"
+              ],
+              "justification": "Periodic visits to declared sites are only a moderate effort, but an agreement between states that others can rely on also needs short-notice inspections of suspected sites, which the passages say require a standing international body or a large standing unit of inspectors."
+            },
+            {
+              "run": 4,
+              "level": 5,
+              "passages": [
+                "P23",
+                "P24",
+                "P29"
+              ],
+              "justification": "Periodic visits to declared sites alone would be a moderate effort, but verification between states that includes continuous monitoring and short-notice inspections of suspected sites would require a standing international body comparable to nuclear safeguards, with a potentially large standing unit of inspectors."
+            },
+            {
+              "run": 5,
+              "level": 5,
+              "passages": [
+                "P23",
+                "P24",
+                "P29"
+              ],
+              "justification": "Periodic visits to declared sites alone would be a moderate effort, but verification between states that includes continuous monitoring and short-notice inspections of suspected sites would require a standing international body comparable to nuclear safeguards, with a potentially large standing unit of inspectors."
+            }
+          ]
+        },
+        "robustness-and-flexibility": {
+          "level": 4,
+          "confidence": "high",
+          "flagged": false,
+          "flag": "",
+          "runs": [
+            {
+              "run": 1,
+              "level": 4,
+              "passages": [
+                "P35",
+                "P37",
+                "P38",
+                "P40"
+              ],
+              "justification": "Methods, frequency and scope are easy to adjust and an agreement can build in a procedure for updating them (P35, P37, P38), and visits can stop at once, but restarting after a breakdown is hard (P35) and distributed training across small clusters complicates the checks (P40), so it falls short of adapting by design."
+            },
+            {
+              "run": 2,
+              "level": 4,
+              "passages": [
+                "P35",
+                "P37",
+                "P38",
+                "P39",
+                "P40"
+              ],
+              "justification": "Methods, frequency and scope are easy to adjust, the proposed agreement has procedures for updating them, and visits can stop at once, but the mechanism falls short of the top level because access can be withdrawn in a crisis, restarting is hard and distributed training could make small clusters matter."
+            },
+            {
+              "run": 3,
+              "level": 4,
+              "passages": [
+                "P35",
+                "P37",
+                "P38",
+                "P39",
+                "P40"
+              ],
+              "justification": "Methods, frequency and scope are easy to adjust, treaty drafts include procedures for updating them, and visits can stop at once, but access can be withdrawn overnight, restarting is hard and distributed training across small clusters would complicate the checks, which keeps it below the top level."
+            },
+            {
+              "run": 4,
+              "level": 4,
+              "passages": [
+                "P35",
+                "P37",
+                "P38",
+                "P40"
+              ],
+              "justification": "Methods, frequency and scope are easy to adjust, and one proposed agreement has built-in procedures for updating verification methods and inspection limits; visits can stop at once, but access can be withdrawn in a crisis, restarting is hard, and distributed training over small clusters complicates checks, which keeps it below level 5."
+            },
+            {
+              "run": 5,
+              "level": 4,
+              "passages": [
+                "P35",
+                "P37",
+                "P38",
+                "P40"
+              ],
+              "justification": "Methods, frequency and scope are easy to adjust and the agreement text provides ways to update methods and inspection limits, while visits can stop at once but are hard to restart after a breakdown, and distributed training across small clusters keeps the mechanism from adapting by design."
+            }
+          ]
+        },
+        "invasiveness-for-labs": {
+          "level": 3,
+          "confidence": "high",
+          "flagged": false,
+          "flag": "",
+          "runs": [
+            {
+              "run": 1,
+              "level": 3,
+              "passages": [
+                "P45",
+                "P47",
+                "P48",
+                "P50",
+                "P54"
+              ],
+              "justification": "Inspectors visit data centres to count and authenticate chips, sometimes removing them from racks (P48, P54), which is on-site inspection of declared facilities; they may see layouts, security arrangements and customers (P45, P50), but no passage says they read weights, code or training data, so no adjustment applies."
+            },
+            {
+              "run": 2,
+              "level": 3,
+              "passages": [
+                "P45",
+                "P48",
+                "P50",
+                "P54"
+              ],
+              "justification": "Inspectors enter data centres to count and authenticate chips, which is on-site inspection of declared facilities; they may see layouts, security arrangements and customers, but the passages do not say that weights, code or training data are disclosed in readable form, nor that a privacy-preserving technique is applied, so no adjustment is made."
+            },
+            {
+              "run": 3,
+              "level": 3,
+              "passages": [
+                "P45",
+                "P46",
+                "P48",
+                "P50",
+                "P54"
+              ],
+              "justification": "Inspectors enter data centres to count and authenticate chips and may see layouts, security arrangements and customers, which is on-site inspection; seals and cameras are described as an addition requiring more access, and no passage says that weights, code or training data are disclosed in readable form, so no adjustment applies."
+            },
+            {
+              "run": 4,
+              "level": 3,
+              "passages": [
+                "P11",
+                "P45",
+                "P48",
+                "P54"
+              ],
+              "justification": "Inspectors physically visit data centres to count and authenticate chips at particular moments, seeing layouts, security arrangements and customers, which matches on-site inspection at intervals; the passages do not show weights, code or training data being disclosed, and cameras or seals are additions to the visits, so no adjustment is made."
+            },
+            {
+              "run": 5,
+              "level": 3,
+              "passages": [
+                "P45",
+                "P47",
+                "P48",
+                "P50",
+                "P54"
+              ],
+              "justification": "Inspectors enter data centres to count and authenticate chips and may see layouts, security arrangements and customers, which is on-site inspection at intervals; the passages do not show readable disclosure of weights, code or training data, and cameras and seals are additions that require more access, so no adjustment applies."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "ledger",
+      "name": "Chip production ledger",
+      "passages": [
+        {
+          "id": "P1",
+          "criterion": "targeting",
+          "quote_words": 49,
+          "file": "2402.08797v1.pdf",
+          "where": "p. 68"
+        },
+        {
+          "id": "P2",
+          "criterion": "targeting",
+          "quote_words": 47,
+          "file": "2402.08797v1.pdf",
+          "where": "p. 69"
+        },
+        {
+          "id": "P3",
+          "criterion": "targeting",
+          "quote_words": 89,
+          "file": "2402.08797v1.pdf",
+          "where": "p. 69"
+        },
+        {
+          "id": "P4",
+          "criterion": "targeting",
+          "quote_words": 31,
+          "file": "2402.08797v1.pdf",
+          "where": "p. 41"
+        },
+        {
+          "id": "P5",
+          "criterion": "targeting",
+          "quote_words": 28,
+          "file": "MIRI agreement.pdf",
+          "where": "p. 28"
+        },
+        {
+          "id": "P6",
+          "criterion": "targeting",
+          "quote_words": 25,
+          "file": "Building the Pause button.pdf",
+          "where": "p. 19"
+        },
+        {
+          "id": "P7",
+          "criterion": "targeting",
+          "quote_words": 31,
+          "file": "Pacing The Frontier: An Agenda.webarchive",
+          "where": "Considerations for choosing a control surface"
+        },
+        {
+          "id": "P8",
+          "criterion": "targeting",
+          "quote_words": 33,
+          "file": "Hardwired Pause.pdf",
+          "where": "p. 49"
+        },
+        {
+          "id": "P9",
+          "criterion": "targeting",
+          "quote_words": 35,
+          "file": "Website text.md",
+          "where": "Chip production ledger"
+        },
+        {
+          "id": "P10",
+          "criterion": "targeting",
+          "quote_words": 18,
+          "file": "Website text.md",
+          "where": "Chip production ledger"
+        },
+        {
+          "id": "P11",
+          "criterion": "verifiability-and-enforceability",
+          "quote_words": 40,
+          "file": "2402.08797v1.pdf",
+          "where": "p. 40"
+        },
+        {
+          "id": "P12",
+          "criterion": "verifiability-and-enforceability",
+          "quote_words": 38,
+          "file": "2402.08797v1.pdf",
+          "where": "p. 41"
+        },
+        {
+          "id": "P13",
+          "criterion": "verifiability-and-enforceability",
+          "quote_words": 49,
+          "file": "Building the Pause button.pdf",
+          "where": "p. 17"
+        },
+        {
+          "id": "P14",
+          "criterion": "verifiability-and-enforceability",
+          "quote_words": 58,
+          "file": "Verification Plan - AI 2040 Plan A.pdf",
+          "where": "p. 1"
+        },
+        {
+          "id": "P15",
+          "criterion": "verifiability-and-enforceability",
+          "quote_words": 43,
+          "file": "MIRI agreement.pdf",
+          "where": "p. 28",
+          "also_about": "Physical chip inspection"
+        },
+        {
+          "id": "P16",
+          "criterion": "verifiability-and-enforceability",
+          "quote_words": 32,
+          "file": "MIRI agreement.pdf",
+          "where": "p. 52"
+        },
+        {
+          "id": "P17",
+          "criterion": "verifiability-and-enforceability",
+          "quote_words": 34,
+          "file": "Hardwired Pause.pdf",
+          "where": "p. 78"
+        },
+        {
+          "id": "P18",
+          "criterion": "verifiability-and-enforceability",
+          "quote_words": 22,
+          "file": "Hardwired Pause.pdf",
+          "where": "p. 82"
+        },
+        {
+          "id": "P19",
+          "criterion": "verifiability-and-enforceability",
+          "quote_words": 20,
+          "file": "Hardwired Pause.pdf",
+          "where": "p. 84"
+        },
+        {
+          "id": "P20",
+          "criterion": "verifiability-and-enforceability",
+          "quote_words": 38,
+          "file": "Hardwired Pause.pdf",
+          "where": "p. 114"
+        },
+        {
+          "id": "P21",
+          "criterion": "verifiability-and-enforceability",
+          "quote_words": 16,
+          "file": "Hardwired Pause.pdf",
+          "where": "p. 50"
+        },
+        {
+          "id": "P22",
+          "criterion": "verifiability-and-enforceability",
+          "quote_words": 75,
+          "file": "AI-2040.pdf",
+          "where": "p. 47"
+        },
+        {
+          "id": "P23",
+          "criterion": "regulatory-burden",
+          "quote_words": 61,
+          "file": "2402.08797v1.pdf",
+          "where": "p. 40"
+        },
+        {
+          "id": "P24",
+          "criterion": "regulatory-burden",
+          "quote_words": 51,
+          "file": "Building the Pause button.pdf",
+          "where": "p. 17"
+        },
+        {
+          "id": "P25",
+          "criterion": "regulatory-burden",
+          "quote_words": 52,
+          "file": "Building the Pause button.pdf",
+          "where": "p. 17"
+        },
+        {
+          "id": "P26",
+          "criterion": "regulatory-burden",
+          "quote_words": 39,
+          "file": "Building the Pause button.pdf",
+          "where": "p. 19"
+        },
+        {
+          "id": "P27",
+          "criterion": "regulatory-burden",
+          "quote_words": 38,
+          "file": "Building the Pause button.pdf",
+          "where": "p. 19"
+        },
+        {
+          "id": "P28",
+          "criterion": "regulatory-burden",
+          "quote_words": 39,
+          "file": "Building the Pause button.pdf",
+          "where": "p. 28"
+        },
+        {
+          "id": "P29",
+          "criterion": "regulatory-burden",
+          "quote_words": 26,
+          "file": "Hardwired Pause.pdf",
+          "where": "p. 61"
+        },
+        {
+          "id": "P30",
+          "criterion": "regulatory-burden",
+          "quote_words": 76,
+          "file": "Hardwired Pause.pdf",
+          "where": "p. 79"
+        },
+        {
+          "id": "P31",
+          "criterion": "regulatory-burden",
+          "quote_words": 61,
+          "file": "MIRI agreement.pdf",
+          "where": "p. 26"
+        },
+        {
+          "id": "P32",
+          "criterion": "regulatory-burden",
+          "quote_words": 17,
+          "file": "MIRI agreement.pdf",
+          "where": "p. 52"
+        },
+        {
+          "id": "P33",
+          "criterion": "regulatory-burden",
+          "quote_words": 40,
+          "file": "AI-2040.pdf",
+          "where": "p. 8"
+        },
+        {
+          "id": "P34",
+          "criterion": "regulatory-burden",
+          "quote_words": 31,
+          "file": "Website text.md",
+          "where": "Chip production ledger"
+        },
+        {
+          "id": "P35",
+          "criterion": "robustness-and-flexibility",
+          "quote_words": 92,
+          "file": "MIRI agreement.pdf",
+          "where": "p. 8"
+        },
+        {
+          "id": "P36",
+          "criterion": "robustness-and-flexibility",
+          "quote_words": 40,
+          "file": "MIRI agreement.pdf",
+          "where": "p. 28"
+        },
+        {
+          "id": "P37",
+          "criterion": "robustness-and-flexibility",
+          "quote_words": 41,
+          "file": "MIRI agreement.pdf",
+          "where": "p. 28"
+        },
+        {
+          "id": "P38",
+          "criterion": "robustness-and-flexibility",
+          "quote_words": 55,
+          "file": "MIRI agreement.pdf",
+          "where": "p. 9"
+        },
+        {
+          "id": "P39",
+          "criterion": "robustness-and-flexibility",
+          "quote_words": 91,
+          "file": "Hardwired Pause.pdf",
+          "where": "p. 81"
+        },
+        {
+          "id": "P40",
+          "criterion": "robustness-and-flexibility",
+          "quote_words": 71,
+          "file": "Hardwired Pause.pdf",
+          "where": "p. 121"
+        },
+        {
+          "id": "P41",
+          "criterion": "robustness-and-flexibility",
+          "quote_words": 57,
+          "file": "Hardwired Pause.pdf",
+          "where": "p. 121"
+        },
+        {
+          "id": "P42",
+          "criterion": "robustness-and-flexibility",
+          "quote_words": 32,
+          "file": "Hardwired Pause.pdf",
+          "where": "p. 122"
+        },
+        {
+          "id": "P43",
+          "criterion": "robustness-and-flexibility",
+          "quote_words": 21,
+          "file": "Verification Plan - AI 2040 Plan A.pdf",
+          "where": "p. 1"
+        },
+        {
+          "id": "P44",
+          "criterion": "robustness-and-flexibility",
+          "quote_words": 65,
+          "file": "AI-2040.pdf",
+          "where": "p. 50"
+        },
+        {
+          "id": "P45",
+          "criterion": "robustness-and-flexibility",
+          "quote_words": 27,
+          "file": "Website text.md",
+          "where": "Chip production ledger"
+        },
+        {
+          "id": "P46",
+          "criterion": "invasiveness-for-labs",
+          "quote_words": 14,
+          "file": "Website text.md",
+          "where": "Chip production ledger"
+        },
+        {
+          "id": "P47",
+          "criterion": "invasiveness-for-labs",
+          "quote_words": 22,
+          "file": "Verification Plan - AI 2040 Plan A.pdf",
+          "where": "p. 1"
+        },
+        {
+          "id": "P48",
+          "criterion": "invasiveness-for-labs",
+          "quote_words": 47,
+          "file": "2402.08797v1.pdf",
+          "where": "p. 41"
+        },
+        {
+          "id": "P49",
+          "criterion": "invasiveness-for-labs",
+          "quote_words": 35,
+          "file": "Building the Pause button.pdf",
+          "where": "p. 18"
+        },
+        {
+          "id": "P50",
+          "criterion": "invasiveness-for-labs",
+          "quote_words": 50,
+          "file": "Building the Pause button.pdf",
+          "where": "p. 19",
+          "also_about": "Physical chip inspection"
+        },
+        {
+          "id": "P51",
+          "criterion": "invasiveness-for-labs",
+          "quote_words": 25,
+          "file": "Building the Pause button.pdf",
+          "where": "p. 19"
+        },
+        {
+          "id": "P52",
+          "criterion": "invasiveness-for-labs",
+          "quote_words": 45,
+          "file": "MIRI agreement.pdf",
+          "where": "p. 26"
+        },
+        {
+          "id": "P53",
+          "criterion": "invasiveness-for-labs",
+          "quote_words": 34,
+          "file": "MIRI agreement.pdf",
+          "where": "p. 51"
+        },
+        {
+          "id": "P54",
+          "criterion": "invasiveness-for-labs",
+          "quote_words": 45,
+          "file": "Hardwired Pause.pdf",
+          "where": "p. 49"
+        },
+        {
+          "id": "P55",
+          "criterion": "invasiveness-for-labs",
+          "quote_words": 9,
+          "file": "Hardwired Pause.pdf",
+          "where": "p. 50"
+        },
+        {
+          "id": "P56",
+          "criterion": "invasiveness-for-labs",
+          "quote_words": 40,
+          "file": "AI-2040.pdf",
+          "where": "p. 8"
+        },
+        {
+          "id": "P57",
+          "criterion": "invasiveness-for-labs",
+          "quote_words": 42,
+          "file": "Verification Plan - AI 2040 Plan A.pdf",
+          "where": "p. 1",
+          "also_about": "Physical chip inspection"
+        }
+      ],
+      "scores": {
+        "targeting": {
+          "level": 4,
+          "confidence": "high",
+          "flagged": false,
+          "flag": "",
+          "runs": [
+            {
+              "run": 1,
+              "level": 4,
+              "passages": [
+                "P1",
+                "P2",
+                "P5",
+                "P6",
+                "P9"
+              ],
+              "justification": "Data-center AI chips are a small, distinct subset of all chips, so other industries and hobbyists are hardly affected, but the ledger covers every AI chip whatever its use, so the spillover falls on civilian and commercial AI computing that uses the same hardware."
+            },
+            {
+              "run": 2,
+              "level": 4,
+              "passages": [
+                "P1",
+                "P2",
+                "P5",
+                "P7",
+                "P9",
+                "P10"
+              ],
+              "justification": "AI data-center chips are a small, distinguishable subset of all chips (under 1% of high-end chips in 2022), so other industries and hobbyists are hardly affected, but the ledger covers AI chips whatever they are used for, so its spillover falls on beneficial AI work that uses the same hardware."
+            },
+            {
+              "run": 3,
+              "level": 4,
+              "passages": [
+                "P1",
+                "P2",
+                "P5",
+                "P6",
+                "P9"
+              ],
+              "justification": "The ledger covers only data-center AI chips, under 1% of high-end chips in 2022 and easy to tell apart from others, so hobbyists and other industries are hardly touched, and the spillover falls on civilian and commercial users of the same AI chips."
+            },
+            {
+              "run": 4,
+              "level": 4,
+              "passages": [
+                "P1",
+                "P2",
+                "P6",
+                "P7",
+                "P9"
+              ],
+              "justification": "AI chips are a small, easily distinguished subset of all chips (under 1% of high-end chips in 2022), so other industries are hardly affected, but the ledger cannot separate harmful from beneficial uses of those same AI chips, so spillover falls on work that closely resembles the activity the rule aims at."
+            },
+            {
+              "run": 5,
+              "level": 4,
+              "passages": [
+                "P1",
+                "P2",
+                "P5",
+                "P7",
+                "P9"
+              ],
+              "justification": "The ledger covers only AI chips, a small and distinguishable subset of all chips that hobbyists and other industries hardly touch, so spillover falls mainly on other large-scale AI computing, which it cannot tell apart from the activity the rule aims at."
+            }
+          ]
+        },
+        "verifiability-and-enforceability": {
+          "level": 3,
+          "confidence": "high",
+          "flagged": false,
+          "flag": "",
+          "runs": [
+            {
+              "run": 1,
+              "level": 3,
+              "passages": [
+                "P15",
+                "P17",
+                "P20",
+                "P21",
+                "P22",
+                "P44"
+              ],
+              "justification": "Declared chips can be traced through sales and supply-chain records, but a state that hides its own existing stock would show up mainly as gaps in the count or circumstantial evidence, the other state could not force it to register the chips, and auditors could not rule out hidden stock.",
+              "scenario": "A state requisitions or diverts chips made before the agreement, keeps them out of the census and conceals them on its own territory."
+            },
+            {
+              "run": 2,
+              "level": 3,
+              "passages": [
+                "P14",
+                "P15",
+                "P17",
+                "P20",
+                "P21",
+                "P22",
+                "P38"
+              ],
+              "justification": "Sales and production records can account for declared and large chip flows, but a state that withholds pre-existing chips cannot be forced to register them, and the concealment would show mainly as gaps in the census or circumstantial evidence rather than as a detected violation.",
+              "scenario": "A state requisitions or conceals chips made or diverted before the agreement and does not declare them to the ledger."
+            },
+            {
+              "run": 3,
+              "level": 3,
+              "passages": [
+                "P11",
+                "P15",
+                "P17",
+                "P20",
+                "P21",
+                "P22"
+              ],
+              "justification": "Audited transfer records can reveal diversion of recorded chips, but a state that conceals pre-pause or diverted stock cannot be forced to register it, and the ledger then shows only a gap or circumstantial evidence, not where the chips are or what they do.",
+              "scenario": "A state requisitions or conceals chips made or diverted before the agreement, does not declare them to the ledger, and uses them in a secret AI project."
+            },
+            {
+              "run": 4,
+              "level": 3,
+              "passages": [
+                "P15",
+                "P16",
+                "P17",
+                "P21",
+                "P22",
+                "P44"
+              ],
+              "justification": "Declared chips and large diversions show up through supply-chain records and gaps in the census, but the evidence on concealed stock is only circumstantial, a state cannot be forced to search for or register its pre-pause chips, and auditors could not rule out about 1% of world compute being hidden.",
+              "scenario": "A state conceals pre-existing or smuggled AI chips on its own territory and does not declare them to the ledger."
+            },
+            {
+              "run": 5,
+              "level": 3,
+              "passages": [
+                "P15",
+                "P17",
+                "P20",
+                "P21",
+                "P22",
+                "P44"
+              ],
+              "justification": "Declared and large chip flows can be traced through sales records, but a state that withholds cooperation could conceal chips it already holds, which would show up mainly as gaps or circumstantial evidence rather than as a confident detection.",
+              "scenario": "A state conceals chips made or diverted before the agreement and leaves them out of the ledger for use in a covert project."
+            }
+          ]
+        },
+        "regulatory-burden": {
+          "level": 4,
+          "confidence": "high",
+          "flagged": false,
+          "flag": "",
+          "runs": [
+            {
+              "run": 1,
+              "level": 4,
+              "passages": [
+                "P24",
+                "P25",
+                "P27",
+                "P31",
+                "P32"
+              ],
+              "justification": "Manufacturers and states report to a registry kept by an international technical body, with national regulators or international inspectors auditing and spot-checking records, which goes beyond a new body with periodic audits but does not clearly require a standing international inspectorate."
+            },
+            {
+              "run": 2,
+              "level": 4,
+              "passages": [
+                "P23",
+                "P24",
+                "P25",
+                "P29",
+                "P31",
+                "P32",
+                "P34"
+              ],
+              "justification": "The ledger needs a registry kept by an international technical body, regular reports from manufacturers and states, and audits by international or national inspectors that can be limited to spot checks of sales data, which goes beyond a national body with audits but does not clearly require a standing international inspectorate."
+            },
+            {
+              "run": 3,
+              "level": 4,
+              "passages": [
+                "P24",
+                "P25",
+                "P29",
+                "P31",
+                "P32"
+              ],
+              "justification": "The ledger needs a registry kept by an international technical body, registers that states update every 90 days, and audits by national or international inspectors that can be limited to spot checks on samples, which is a shared international function on top of national bodies, not clearly a standing inspectorate."
+            },
+            {
+              "run": 4,
+              "level": 4,
+              "passages": [
+                "P24",
+                "P25",
+                "P29",
+                "P31",
+                "P32"
+              ],
+              "justification": "The ledger needs a registry kept by an international body, regular register updates from the parties, and audits by international or national inspectors that can be limited to spot checks of samples, which is a shared international function on top of national bodies rather than a standing inspectorate or new hardware standard."
+            },
+            {
+              "run": 5,
+              "level": 4,
+              "passages": [
+                "P24",
+                "P25",
+                "P29",
+                "P31",
+                "P32"
+              ],
+              "justification": "Chip makers and national parties must register and regularly report chips to a registry kept by an international body, with audits by national or international inspectors and spot checks on samples, which matches national bodies plus a shared international function rather than a standing inspectorate."
+            }
+          ]
+        },
+        "robustness-and-flexibility": {
+          "level": 3,
+          "confidence": "medium",
+          "flagged": false,
+          "flag": "",
+          "runs": [
+            {
+              "run": 1,
+              "level": 4,
+              "passages": [
+                "P35",
+                "P36",
+                "P37",
+                "P40",
+                "P41"
+              ],
+              "justification": "Falling compute needs erode what the ledger can verify, but the threshold can be revised by a body tasked with doing so, and a census with even low cooperation is estimated to last through the first tenfold gain in training efficiency; the passages say little about how it would be lifted."
+            },
+            {
+              "run": 2,
+              "level": 3,
+              "passages": [
+                "P35",
+                "P36",
+                "P37",
+                "P40",
+                "P41",
+                "P42",
+                "P45"
+              ],
+              "justification": "The covert-evasion margin is estimated to survive roughly six-fold training-efficiency gains in the weaker concealment scenario and more with better cooperation, so it erodes gradually, but the chip threshold must be actively lowered and the census completed as efficiency improves, while indigenous supply chains can grow outside the ledger."
+            },
+            {
+              "run": 3,
+              "level": 3,
+              "passages": [
+                "P35",
+                "P36",
+                "P37",
+                "P40",
+                "P41"
+              ],
+              "justification": "As training gets more efficient, smaller chip quantities matter and are harder to find, and with weak concealment detection the regime survives only about six-fold gains, so the ledger loses value gradually and needs its threshold lowered and its census completed to stay useful."
+            },
+            {
+              "run": 4,
+              "level": 3,
+              "passages": [
+                "P35",
+                "P36",
+                "P37",
+                "P40",
+                "P41"
+              ],
+              "justification": "The ledger loses value gradually as training becomes more efficient (roughly six-fold gains are survivable in the weakest concealment scenario, and more with a better census), but its chip threshold must be actively lowered and the census completed to keep up, and tracking gets harder as the threshold shrinks."
+            },
+            {
+              "run": 5,
+              "level": 3,
+              "passages": [
+                "P35",
+                "P36",
+                "P37",
+                "P40",
+                "P41"
+              ],
+              "justification": "As training becomes more efficient, smaller unrecorded chip stocks matter: the ledger could survive roughly six-fold gains in the weak-concealment-detection case and more only with better cooperation, so it degrades gradually but needs its chip threshold lowered and its census completed."
+            }
+          ]
+        },
+        "invasiveness-for-labs": {
+          "level": 2,
+          "confidence": "high",
+          "flagged": false,
+          "flag": "",
+          "runs": [
+            {
+              "run": 1,
+              "level": 2,
+              "passages": [
+                "P46",
+                "P49",
+                "P53",
+                "P54"
+              ],
+              "justification": "The ledger shows chip counts and sites rather than models, data or workloads, and draws largely on records held outside the lab, such as manufacturers' and distributors' sales records, so neither adjustment for sensitive disclosure or privacy-preserving techniques applies."
+            },
+            {
+              "run": 2,
+              "level": 2,
+              "passages": [
+                "P46",
+                "P47",
+                "P53",
+                "P54",
+                "P56"
+              ],
+              "justification": "The information comes largely from sales, tax and inventory records held by manufacturers, distributors and data-center operators, and it shows chip counts and sites rather than a lab's models, data or workloads, so no adjustment for sensitive assets applies."
+            },
+            {
+              "run": 3,
+              "level": 2,
+              "passages": [
+                "P46",
+                "P47",
+                "P53",
+                "P54"
+              ],
+              "justification": "The ledger relies mainly on sales records from chip makers and distributors, alongside owners' declarations and other outside records, and shows chip counts and sites but not models, data or workloads."
+            },
+            {
+              "run": 4,
+              "level": 2,
+              "passages": [
+                "P46",
+                "P47",
+                "P53",
+                "P54"
+              ],
+              "justification": "The ledger draws mainly on sales, tax and inventory records, many held by chip makers and distributors, and shows chip counts and sites rather than models, data or workloads, so neither adjustment for sensitive assets or privacy-preserving techniques applies."
+            },
+            {
+              "run": 5,
+              "level": 2,
+              "passages": [
+                "P46",
+                "P47",
+                "P53",
+                "P54"
+              ],
+              "justification": "The ledger shows chip counts and sites, not models, data or workloads, and draws largely on sales records from chip makers and distributors and other records compiled outside the lab's own systems."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "metering",
+      "name": "Cloud workload metering",
+      "passages": [
+        {
+          "id": "P1",
+          "criterion": "targeting",
+          "quote_words": 44,
+          "file": "Website text.md",
+          "where": "Cloud workload metering, Under ideal conditions"
+        },
+        {
+          "id": "P2",
+          "criterion": "targeting",
+          "quote_words": 30,
+          "file": "Website text.md",
+          "where": "Cloud workload metering, Under ideal conditions"
+        },
+        {
+          "id": "P3",
+          "criterion": "targeting",
+          "quote_words": 79,
+          "file": "2403.08501v2.pdf",
+          "where": "p. 9"
+        },
+        {
+          "id": "P4",
+          "criterion": "targeting",
+          "quote_words": 19,
+          "file": "2403.08501v2.pdf",
+          "where": "p. 16"
+        },
+        {
+          "id": "P5",
+          "criterion": "targeting",
+          "quote_words": 41,
+          "file": "2403.08501v2.pdf",
+          "where": "p. 23"
+        },
+        {
+          "id": "P6",
+          "criterion": "targeting",
+          "quote_words": 24,
+          "file": "2403.08501v2.pdf",
+          "where": "p. 25"
+        },
+        {
+          "id": "P7",
+          "criterion": "targeting",
+          "quote_words": 31,
+          "file": "2403.08501v2.pdf",
+          "where": "p. 39"
+        },
+        {
+          "id": "P8",
+          "criterion": "targeting",
+          "quote_words": 33,
+          "file": "2402.08797v1.pdf",
+          "where": "p. 63"
+        },
+        {
+          "id": "P9",
+          "criterion": "targeting",
+          "quote_words": 70,
+          "file": "2402.08797v1.pdf",
+          "where": "p. 68"
+        },
+        {
+          "id": "P10",
+          "criterion": "targeting",
+          "quote_words": 46,
+          "file": "2402.08797v1.pdf",
+          "where": "p. 40"
+        },
+        {
+          "id": "P11",
+          "criterion": "targeting",
+          "quote_words": 44,
+          "file": "Building the Pause button.pdf",
+          "where": "p. 17"
+        },
+        {
+          "id": "P12",
+          "criterion": "targeting",
+          "quote_words": 22,
+          "file": "Issue Brief: Measuring Training Compute - Frontier Model Forum.pdf",
+          "where": "p. 1"
+        },
+        {
+          "id": "P13",
+          "criterion": "verifiability-and-enforceability",
+          "quote_words": 19,
+          "file": "Website text.md",
+          "where": "Cloud workload metering, Under ideal conditions"
+        },
+        {
+          "id": "P14",
+          "criterion": "verifiability-and-enforceability",
+          "quote_words": 53,
+          "file": "Website text.md",
+          "where": "Cloud workload metering, Under ideal conditions"
+        },
+        {
+          "id": "P15",
+          "criterion": "verifiability-and-enforceability",
+          "quote_words": 26,
+          "file": "2403.08501v2.pdf",
+          "where": "p. 9"
+        },
+        {
+          "id": "P16",
+          "criterion": "verifiability-and-enforceability",
+          "quote_words": 44,
+          "file": "2403.08501v2.pdf",
+          "where": "p. 25"
+        },
+        {
+          "id": "P17",
+          "criterion": "verifiability-and-enforceability",
+          "quote_words": 45,
+          "file": "2403.08501v2.pdf",
+          "where": "p. 38"
+        },
+        {
+          "id": "P18",
+          "criterion": "verifiability-and-enforceability",
+          "quote_words": 58,
+          "file": "2403.08501v2.pdf",
+          "where": "p. 33"
+        },
+        {
+          "id": "P19",
+          "criterion": "verifiability-and-enforceability",
+          "quote_words": 52,
+          "file": "2403.08501v2.pdf",
+          "where": "p. 39"
+        },
+        {
+          "id": "P20",
+          "criterion": "verifiability-and-enforceability",
+          "quote_words": 45,
+          "file": "Scher & Thiergart 2024 — Mechanisms to verify international agreements about AI development.pdf",
+          "where": "p. 83"
+        },
+        {
+          "id": "P21",
+          "criterion": "verifiability-and-enforceability",
+          "quote_words": 39,
+          "file": "Building the Pause button.pdf",
+          "where": "p. 18"
+        },
+        {
+          "id": "P22",
+          "criterion": "verifiability-and-enforceability",
+          "quote_words": 40,
+          "file": "MIRI agreement.pdf",
+          "where": "p. 31"
+        },
+        {
+          "id": "P23",
+          "criterion": "verifiability-and-enforceability",
+          "quote_words": 19,
+          "file": "Hardwired Pause.pdf",
+          "where": "p. 51"
+        },
+        {
+          "id": "P24",
+          "criterion": "verifiability-and-enforceability",
+          "quote_words": 31,
+          "file": "Pacing The Frontier: An Agenda.webarchive",
+          "where": "§4.5"
+        },
+        {
+          "id": "P25",
+          "criterion": "regulatory-burden",
+          "quote_words": 16,
+          "file": "Website text.md",
+          "where": "Cloud workload metering, Introduction"
+        },
+        {
+          "id": "P26",
+          "criterion": "regulatory-burden",
+          "quote_words": 46,
+          "file": "Website text.md",
+          "where": "Cloud workload metering, Regulatory burden"
+        },
+        {
+          "id": "P27",
+          "criterion": "regulatory-burden",
+          "quote_words": 23,
+          "file": "Website text.md",
+          "where": "Cloud workload metering, Regulatory burden"
+        },
+        {
+          "id": "P28",
+          "criterion": "regulatory-burden",
+          "quote_words": 43,
+          "file": "2403.08501v2.pdf",
+          "where": "p. 14"
+        },
+        {
+          "id": "P29",
+          "criterion": "regulatory-burden",
+          "quote_words": 53,
+          "file": "2403.08501v2.pdf",
+          "where": "p. 11"
+        },
+        {
+          "id": "P30",
+          "criterion": "regulatory-burden",
+          "quote_words": 59,
+          "file": "2403.08501v2.pdf",
+          "where": "p. 28"
+        },
+        {
+          "id": "P31",
+          "criterion": "regulatory-burden",
+          "quote_words": 42,
+          "file": "2403.08501v2.pdf",
+          "where": "p. 34"
+        },
+        {
+          "id": "P32",
+          "criterion": "regulatory-burden",
+          "quote_words": 29,
+          "file": "2403.08501v2.pdf",
+          "where": "p. 34"
+        },
+        {
+          "id": "P33",
+          "criterion": "regulatory-burden",
+          "quote_words": 66,
+          "file": "2403.08501v2.pdf",
+          "where": "p. 36"
+        },
+        {
+          "id": "P34",
+          "criterion": "regulatory-burden",
+          "quote_words": 66,
+          "file": "Building the Pause button.pdf",
+          "where": "p. 18"
+        },
+        {
+          "id": "P35",
+          "criterion": "regulatory-burden",
+          "quote_words": 28,
+          "file": "Building the Pause button.pdf",
+          "where": "p. 18"
+        },
+        {
+          "id": "P36",
+          "criterion": "regulatory-burden",
+          "quote_words": 16,
+          "file": "Issue Brief: Measuring Training Compute - Frontier Model Forum.pdf",
+          "where": "p. 1"
+        },
+        {
+          "id": "P37",
+          "criterion": "robustness-and-flexibility",
+          "quote_words": 28,
+          "file": "Website text.md",
+          "where": "Cloud workload metering, Failure scenarios"
+        },
+        {
+          "id": "P38",
+          "criterion": "robustness-and-flexibility",
+          "quote_words": 18,
+          "file": "Website text.md",
+          "where": "Cloud workload metering, Failure scenarios"
+        },
+        {
+          "id": "P39",
+          "criterion": "robustness-and-flexibility",
+          "quote_words": 26,
+          "file": "Website text.md",
+          "where": "Cloud workload metering, Failure scenarios"
+        },
+        {
+          "id": "P40",
+          "criterion": "robustness-and-flexibility",
+          "quote_words": 40,
+          "file": "2403.08501v2.pdf",
+          "where": "p. 33"
+        },
+        {
+          "id": "P41",
+          "criterion": "robustness-and-flexibility",
+          "quote_words": 40,
+          "file": "2403.08501v2.pdf",
+          "where": "p. 37"
+        },
+        {
+          "id": "P42",
+          "criterion": "robustness-and-flexibility",
+          "quote_words": 30,
+          "file": "2403.08501v2.pdf",
+          "where": "p. 38"
+        },
+        {
+          "id": "P43",
+          "criterion": "robustness-and-flexibility",
+          "quote_words": 28,
+          "file": "2403.08501v2.pdf",
+          "where": "p. 36"
+        },
+        {
+          "id": "P44",
+          "criterion": "robustness-and-flexibility",
+          "quote_words": 48,
+          "file": "2403.08501v2.pdf",
+          "where": "p. 40"
+        },
+        {
+          "id": "P45",
+          "criterion": "robustness-and-flexibility",
+          "quote_words": 38,
+          "file": "2402.08797v1.pdf",
+          "where": "p. 60"
+        },
+        {
+          "id": "P46",
+          "criterion": "robustness-and-flexibility",
+          "quote_words": 74,
+          "file": "2402.08797v1.pdf",
+          "where": "p. 71"
+        },
+        {
+          "id": "P47",
+          "criterion": "robustness-and-flexibility",
+          "quote_words": 32,
+          "file": "Pacing The Frontier: An Agenda.webarchive",
+          "where": "§5.1"
+        },
+        {
+          "id": "P48",
+          "criterion": "robustness-and-flexibility",
+          "quote_words": 47,
+          "file": "Verification Plan - AI 2040 Plan A.pdf",
+          "where": "p. 1"
+        },
+        {
+          "id": "P49",
+          "criterion": "invasiveness-for-labs",
+          "quote_words": 16,
+          "file": "Website text.md",
+          "where": "Cloud workload metering, Introduction"
+        },
+        {
+          "id": "P50",
+          "criterion": "invasiveness-for-labs",
+          "quote_words": 12,
+          "file": "Website text.md",
+          "where": "Cloud workload metering, Failure scenarios"
+        },
+        {
+          "id": "P51",
+          "criterion": "invasiveness-for-labs",
+          "quote_words": 29,
+          "file": "2403.08501v2.pdf",
+          "where": "p. 15"
+        },
+        {
+          "id": "P52",
+          "criterion": "invasiveness-for-labs",
+          "quote_words": 35,
+          "file": "2403.08501v2.pdf",
+          "where": "p. 16"
+        },
+        {
+          "id": "P53",
+          "criterion": "invasiveness-for-labs",
+          "quote_words": 51,
+          "file": "2403.08501v2.pdf",
+          "where": "p. 17"
+        },
+        {
+          "id": "P54",
+          "criterion": "invasiveness-for-labs",
+          "quote_words": 32,
+          "file": "2403.08501v2.pdf",
+          "where": "p. 33"
+        },
+        {
+          "id": "P55",
+          "criterion": "invasiveness-for-labs",
+          "quote_words": 52,
+          "file": "2403.08501v2.pdf",
+          "where": "p. 39"
+        },
+        {
+          "id": "P56",
+          "criterion": "invasiveness-for-labs",
+          "quote_words": 51,
+          "file": "2402.08797v1.pdf",
+          "where": "p. 40"
+        },
+        {
+          "id": "P57",
+          "criterion": "invasiveness-for-labs",
+          "quote_words": 43,
+          "file": "2402.08797v1.pdf",
+          "where": "p. 62"
+        },
+        {
+          "id": "P58",
+          "criterion": "invasiveness-for-labs",
+          "quote_words": 64,
+          "file": "2402.08797v1.pdf",
+          "where": "p. 70"
+        },
+        {
+          "id": "P59",
+          "criterion": "invasiveness-for-labs",
+          "quote_words": 32,
+          "file": "MIRI agreement.pdf",
+          "where": "p. 32"
+        }
+      ],
+      "scores": {
+        "targeting": {
+          "level": 3,
+          "confidence": "high",
+          "flagged": false,
+          "flag": "",
+          "runs": [
+            {
+              "run": 1,
+              "level": 3,
+              "passages": [
+                "P1",
+                "P2",
+                "P3",
+                "P5",
+                "P9"
+              ],
+              "justification": "A high compute threshold filters out the vast majority of workloads and individual users, but metering still spills over onto other work because it bites hardest on smaller labs and academics who depend on the cloud and because billing records do not show what the computing power was used for."
+            },
+            {
+              "run": 2,
+              "level": 3,
+              "passages": [
+                "P1",
+                "P2",
+                "P5",
+                "P9"
+              ],
+              "justification": "A high compute threshold leaves out the vast majority of workloads and customers (P5, P9), but above it metering covers every cloud customer, bites hardest on smaller labs and academics rather than leading labs with their own data centres (P1), and cannot reliably tell training from other work (P2), so there is some spillover that is not confined to closely similar work."
+            },
+            {
+              "run": 3,
+              "level": 3,
+              "passages": [
+                "P1",
+                "P2",
+                "P4",
+                "P5",
+                "P9"
+              ],
+              "justification": "A high compute threshold filters out most customers and workloads (P4, P5, P9), but above it metering bites hardest on smaller labs and academics who depend on the cloud, and billing records do not show what the computing was for (P1, P2), so some beneficial work is still caught."
+            },
+            {
+              "run": 4,
+              "level": 3,
+              "passages": [
+                "P1",
+                "P2",
+                "P3",
+                "P5",
+                "P6",
+                "P9"
+              ],
+              "justification": "A compute threshold filters out the vast majority of cloud workloads and small users (P3, P5, P9), but metering still bites hardest on smaller labs and academics who depend on the cloud (P1), and billing records cannot reliably tell training from other large-scale work (P2, P6), so some beneficial work is caught."
+            },
+            {
+              "run": 5,
+              "level": 3,
+              "passages": [
+                "P1",
+                "P2",
+                "P3",
+                "P5",
+                "P9"
+              ],
+              "justification": "A high compute threshold filters out the vast majority of customers and workloads (P3, P5, P9), but some spillover remains because billing records do not show what the compute was used for (P2) and metering bites hardest on smaller labs and academics who depend on the cloud rather than on leading labs with their own data centres (P1)."
+            }
+          ]
+        },
+        "verifiability-and-enforceability": {
+          "level": 2,
+          "confidence": "high",
+          "flagged": false,
+          "flag": "",
+          "runs": [
+            {
+              "run": 1,
+              "level": 2,
+              "passages": [
+                "P13",
+                "P19",
+                "P38"
+              ],
+              "justification": "When a leading lab trains in its own data centre the run falls outside metering unless on-site reporting is added, and provider and developer are then the same entity, so detection rests on the violator's own reports even though a limit can be enforced for customers of independent cloud providers.",
+              "scenario": "Leading labs move frontier training to their own data centres, where provider and developer are the same company."
+            },
+            {
+              "run": 2,
+              "level": 2,
+              "passages": [
+                "P13",
+                "P19",
+                "P38",
+                "P47"
+              ],
+              "justification": "In the easiest failure scenario, a leading lab trains in its own data centres, which fall outside metering unless on-site reporting is added (P13, P38), and any provider report then comes from what is essentially the developer itself, with an incentive to collude (P19), so detection rests on the violator's own reports.",
+              "scenario": "Leading labs move frontier training to their own data centres, where provider and developer are the same company."
+            },
+            {
+              "run": 3,
+              "level": 2,
+              "passages": [
+                "P13",
+                "P19",
+                "P38",
+                "P47"
+              ],
+              "justification": "When a leading lab trains in its own data centre, the work falls outside metering unless on-site reporting is added, and provider and developer are then the same company (P13, P19, P38), so detection rests on the violator's own reports even though limits can be enforced for ordinary cloud customers.",
+              "scenario": "Leading labs move frontier training to their own data centres, where provider and developer are the same company."
+            },
+            {
+              "run": 4,
+              "level": 2,
+              "passages": [
+                "P13",
+                "P19",
+                "P38",
+                "P47"
+              ],
+              "justification": "Once a leading lab trains in its own data centres, the work falls outside metering unless on-site reporting is added (P13), and any report then comes from a provider that is the same company as the developer and may collude with it (P19, P38), so detection rests on the violator's own reports.",
+              "scenario": "Leading labs move frontier training to their own data centres, where provider and developer are the same company (P38)."
+            },
+            {
+              "run": 5,
+              "level": 2,
+              "passages": [
+                "P13",
+                "P19",
+                "P38",
+                "P47"
+              ],
+              "justification": "Training on a lab's own hardware falls outside metering unless on-site reporting is added (P13), and because provider and developer are then essentially the same entity with an incentive to collude (P19, P38), any metering report on that training is in effect the violator's own.",
+              "scenario": "Leading labs move frontier training to their own data centres, where provider and developer are the same company (P38)."
+            }
+          ]
+        },
+        "regulatory-burden": {
+          "level": 4,
+          "confidence": "high",
+          "flagged": false,
+          "flag": "",
+          "runs": [
+            {
+              "run": 1,
+              "level": 4,
+              "passages": [
+                "P26",
+                "P27",
+                "P31",
+                "P33"
+              ],
+              "justification": "National regulators must set common counting rules, receive reports and audit providers, and reconciling reports across countries requires an international body on the model of the Financial Action Task Force, which matches national bodies plus a shared international function rather than a standing inspectorate."
+            },
+            {
+              "run": 2,
+              "level": 4,
+              "passages": [
+                "P26",
+                "P27",
+                "P31",
+                "P33",
+                "P35"
+              ],
+              "justification": "Providers reuse existing billing and customer records, but national regulators must set counting rules, audit and spot-check (P26, P31, P35), and reconciling reports across countries needs an international body such as one modelled on the Financial Action Task Force (P27, P33), which matches national bodies plus a shared international function rather than a standing inspectorate."
+            },
+            {
+              "run": 3,
+              "level": 4,
+              "passages": [
+                "P26",
+                "P27",
+                "P33",
+                "P35"
+              ],
+              "justification": "National regulators set common counting rules, receive reports and audit providers' records (P26, P35), and reconciling reports across countries requires an international body, for example one modelled on the Financial Action Task Force (P27, P33), while nothing in the passages calls for a standing inspectorate or new hardware."
+            },
+            {
+              "run": 4,
+              "level": 4,
+              "passages": [
+                "P26",
+                "P27",
+                "P33"
+              ],
+              "justification": "National regulators set common counting rules, receive providers' reports and audit them (P26), while reconciling reports across countries requires an international body modelled on the Financial Action Task Force to share information and align approaches (P27, P33), which matches national bodies plus a shared international function rather than a standing inspectorate."
+            },
+            {
+              "run": 5,
+              "level": 4,
+              "passages": [
+                "P26",
+                "P27",
+                "P28",
+                "P33"
+              ],
+              "justification": "Providers mostly reuse records they already hold (P26, P28), but national regulators must set common counting rules, receive reports and audit them (P26), and reconciling reports across countries requires a shared international body, for example one modelled on the Financial Action Task Force (P27, P33), with no standing inspectorate or new hardware standard called for."
+            }
+          ]
+        },
+        "robustness-and-flexibility": {
+          "level": 3,
+          "confidence": "high",
+          "flagged": false,
+          "flag": "",
+          "runs": [
+            {
+              "run": 1,
+              "level": 3,
+              "passages": [
+                "P37",
+                "P40",
+                "P41",
+                "P44"
+              ],
+              "justification": "Thresholds and counting rules are easy to update and metering can be lifted without leaving anything behind, but coverage erodes as training moves off the cloud and thresholds and classification techniques must be constantly re-evaluated to keep up with algorithms and hardware."
+            },
+            {
+              "run": 2,
+              "level": 3,
+              "passages": [
+                "P37",
+                "P40",
+                "P41",
+                "P44"
+              ],
+              "justification": "Thresholds and counting rules are easy to update and metering can be lifted without leaving anything behind, but its coverage erodes as training moves off the cloud (P37), and thresholds and classification techniques must be constantly re-evaluated as algorithms and hardware change (P40, P41, P44)."
+            },
+            {
+              "run": 3,
+              "level": 3,
+              "passages": [
+                "P37",
+                "P40",
+                "P41",
+                "P44"
+              ],
+              "justification": "Thresholds are easy to update and metering can be lifted without leaving anything behind, but coverage erodes as training moves off the cloud (P37), and thresholds and classification techniques must be constantly re-evaluated as algorithms and hardware change (P40, P41, P44)."
+            },
+            {
+              "run": 4,
+              "level": 3,
+              "passages": [
+                "P37",
+                "P38",
+                "P40",
+                "P41",
+                "P44"
+              ],
+              "justification": "Thresholds and counting rules are easy to update and metering can be lifted without leaving anything behind (P37), but the threshold and classification techniques must be constantly re-evaluated as algorithms and hardware change (P40, P41), and coverage erodes as frontier training moves off the cloud (P37, P38, P44)."
+            },
+            {
+              "run": 5,
+              "level": 3,
+              "passages": [
+                "P37",
+                "P40",
+                "P41",
+                "P44",
+                "P46"
+              ],
+              "justification": "Thresholds and counting rules are easy to update and metering can be lifted without leaving anything behind (P37), but thresholds date quickly and must be constantly re-evaluated (P40, P46), classification techniques need updating (P41), and coverage erodes as training moves off the cloud or needs less large-scale compute (P37, P44)."
+            }
+          ]
+        },
+        "invasiveness-for-labs": {
+          "level": 2,
+          "confidence": "high",
+          "flagged": false,
+          "flag": "",
+          "runs": [
+            {
+              "run": 1,
+              "level": 2,
+              "passages": [
+                "P49",
+                "P50",
+                "P56",
+                "P58"
+              ],
+              "justification": "The information comes from numbers cloud providers already hold, such as chip hours and chip types, rather than from inside the lab; it is commercially and strategically sensitive but does not include weights, code or training data in readable form, so no adjustment applies."
+            },
+            {
+              "run": 2,
+              "level": 2,
+              "passages": [
+                "P28",
+                "P49",
+                "P56",
+                "P58"
+              ],
+              "justification": "The information comes from usage records that another firm, the compute provider, already holds (P28, P49), such as chip hours and chip types (P58); it is commercially and strategically sensitive (P56), but the passages do not show weights, code or training data being disclosed in readable form, so no upward adjustment applies."
+            },
+            {
+              "run": 3,
+              "level": 2,
+              "passages": [
+                "P28",
+                "P49",
+                "P57",
+                "P58"
+              ],
+              "justification": "The information comes from records that compute providers already hold, such as chip hours and chip types, rather than from access to the lab itself (P28, P49, P58); it can be commercially sensitive (P57), but the passages do not describe disclosure of weights, code or training data, so no adjustment applies."
+            },
+            {
+              "run": 4,
+              "level": 2,
+              "passages": [
+                "P28",
+                "P49",
+                "P57",
+                "P58",
+                "P59"
+              ],
+              "justification": "The information comes from usage and billing records that the cloud provider, another firm, already holds (P28, P49, P58, P59); it can be commercially sensitive (P57), but the passages do not show weights, code or training data being disclosed, nor a privacy-preserving technique limiting disclosure to a compliance answer, so neither adjustment applies."
+            },
+            {
+              "run": 5,
+              "level": 2,
+              "passages": [
+                "P49",
+                "P50",
+                "P56",
+                "P58",
+                "P59"
+              ],
+              "justification": "The information comes from numbers the cloud provider already holds (P49), such as chip hours and chip types (P58), collected through light-touch monitoring outside the lab (P59); the records are commercially and strategically sensitive (P50, P56), but the passages do not describe disclosure of weights, code or training data, nor a privacy-preserving technique that limits disclosure to a compliance answer, so no adjustment applies."
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

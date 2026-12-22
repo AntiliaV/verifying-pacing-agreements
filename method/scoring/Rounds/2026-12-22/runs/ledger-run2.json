@@ -1,0 +1,70 @@
+{
+  "mechanism": "ledger",
+  "run": 2,
+  "model": "claude-opus-5-6",
+  "scores": {
+    "targeting": {
+      "level": 4,
+      "passages": [
+        "P1",
+        "P2",
+        "P5",
+        "P7",
+        "P9",
+        "P10"
+      ],
+      "justification": "AI data-center chips are a small, distinguishable subset of all chips (under 1% of high-end chips in 2022), so other industries and hobbyists are hardly affected, but the ledger covers AI chips whatever they are used for, so its spillover falls on beneficial AI work that uses the same hardware."
+    },
+    "verifiability-and-enforceability": {
+      "level": 3,
+      "passages": [
+        "P14",
+        "P15",
+        "P17",
+        "P20",
+        "P21",
+        "P22",
+        "P38"
+      ],
+      "justification": "Sales and production records can account for declared and large chip flows, but a state that withholds pre-existing chips cannot be forced to register them, and the concealment would show mainly as gaps in the census or circumstantial evidence rather than as a detected violation.",
+      "scenario": "A state requisitions or conceals chips made or diverted before the agreement and does not declare them to the ledger."
+    },
+    "regulatory-burden": {
+      "level": 4,
+      "passages": [
+        "P23",
+        "P24",
+        "P25",
+        "P29",
+        "P31",
+        "P32",
+        "P34"
+      ],
+      "justification": "The ledger needs a registry kept by an international technical body, regular reports from manufacturers and states, and audits by international or national inspectors that can be limited to spot checks of sales data, which goes beyond a national body with audits but does not clearly require a standing international inspectorate."
+    },
+    "robustness-and-flexibility": {
+      "level": 3,
+      "passages": [
+        "P35",
+        "P36",
+        "P37",
+        "P40",
+        "P41",
+        "P42",
+        "P45"
+      ],
+      "justification": "The covert-evasion margin is estimated to survive roughly six-fold training-efficiency gains in the weaker concealment scenario and more with better cooperation, so it erodes gradually, but the chip threshold must be actively lowered and the census completed as efficiency improves, while indigenous supply chains can grow outside the ledger."
+    },
+    "invasiveness-for-labs": {
+      "level": 2,
+      "passages": [
+        "P46",
+        "P47",
+        "P53",
+        "P54",
+        "P56"
+      ],
+      "justification": "The information comes largely from sales, tax and inventory records held by manufacturers, distributors and data-center operators, and it shows chip counts and sites rather than a lab's models, data or workloads, so no adjustment for sensitive assets applies."
+    }
+  }
+}

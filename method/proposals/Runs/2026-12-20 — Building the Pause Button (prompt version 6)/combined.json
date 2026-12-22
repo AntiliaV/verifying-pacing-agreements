@@ -1,0 +1,109 @@
+{
+  "proposal": "Building the Pause Button",
+  "model": "claude-opus-5-5",
+  "runs": 3,
+  "passages": [
+    {
+      "run": "run-1.json",
+      "found": 45,
+      "total": 45
+    },
+    {
+      "run": "run-2.json",
+      "found": 39,
+      "total": 39
+    },
+    {
+      "run": "run-3.json",
+      "found": 44,
+      "total": 44
+    }
+  ],
+  "rules": {
+    "Compute cap": 3,
+    "Training pause": 0,
+    "Approved training": 3,
+    "Release gating": 3,
+    "Limits on AI improving AI": 0,
+    "Chip production cap": 3,
+    "Price-based measures": 0
+  },
+  "main": {
+    "Compute cap": 3,
+    "Training pause": 0,
+    "Approved training": 3,
+    "Release gating": 2,
+    "Limits on AI improving AI": 0,
+    "Chip production cap": 3,
+    "Price-based measures": 0
+  },
+  "main_any_phase": {
+    "Compute cap": 3,
+    "Training pause": 0,
+    "Approved training": 3,
+    "Release gating": 3,
+    "Limits on AI improving AI": 0,
+    "Chip production cap": 3,
+    "Price-based measures": 0
+  },
+  "option": {
+    "Compute cap": 0,
+    "Training pause": 0,
+    "Approved training": 0,
+    "Release gating": 0,
+    "Limits on AI improving AI": 0,
+    "Chip production cap": 0,
+    "Price-based measures": 0
+  },
+  "proposed": {
+    "main": [
+      "Compute cap",
+      "Approved training",
+      "Chip production cap"
+    ],
+    "also": [
+      "Release gating"
+    ]
+  },
+  "text_kind": [
+    "report or study",
+    "report or study",
+    "report or study"
+  ],
+  "classifications": {
+    "physical_compute": [
+      "Kept with restrictions",
+      "Kept with restrictions",
+      "Kept with restrictions"
+    ],
+    "software_progress": [
+      "Not targeted directly",
+      "Not targeted directly",
+      "Not targeted directly"
+    ],
+    "who_it_binds": [
+      "Agreement between states",
+      "Agreement between states",
+      "Agreement between states"
+    ]
+  },
+  "on_site": true,
+  "site_rules": [
+    "Compute cap",
+    "Approved training",
+    "Chip production cap"
+  ],
+  "site_also": [
+    "Release gating"
+  ],
+  "site_classifications": {
+    "physical_compute": "Kept with restrictions",
+    "software_progress": "Not targeted directly",
+    "who_it_binds": "Agreement between states"
+  },
+  "flags": [
+    "run-1.json, O5 (Release gating): marked as adopted, and a passage has a word such as \"could\" or \"may\"",
+    "run-3.json, O5 (Release gating): marked as adopted, and a passage has a word such as \"could\" or \"may\"",
+    "Release gating: found by every run, marked as a main limit by 2 of 3"
+  ]
+}

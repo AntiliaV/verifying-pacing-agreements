@@ -1,0 +1,58 @@
+{
+  "mechanism": "evaluations",
+  "run": 5,
+  "model": "claude-opus-5-6",
+  "scores": {
+    "targeting": {
+      "level": 4,
+      "passages": [
+        "P1",
+        "P2",
+        "P3",
+        "P6"
+      ],
+      "justification": "Evaluations restrict only models that show dangerous capabilities (P1, P2), but a model that passes a dangerous-capability test is not necessarily dangerous (P6) and test quality drives false positives (P3), so the remaining spillover falls on models that closely resemble the dangerous ones."
+    },
+    "verifiability-and-enforceability": {
+      "level": 2,
+      "passages": [
+        "P13",
+        "P15",
+        "P17"
+      ],
+      "justification": "Evaluations act only on models that labs submit and miss those never submitted or used only internally (P13), catching these requires other mechanisms that track computing power (P15), and external evaluations currently rest almost entirely on trust in the developer (P17), so detection depends on what the violator itself reports.",
+      "scenario": "A lab keeps training a model, or uses it internally, without ever submitting it for evaluation."
+    },
+    "regulatory-burden": {
+      "level": 4,
+      "passages": [
+        "P25",
+        "P28",
+        "P30",
+        "P31"
+      ],
+      "justification": "Governments need accredited national evaluators with secure facilities and must agree on evaluation standards and recognise each other's results (P25, P28, P31), with joint testing by national institutes already demonstrated (P30), which matches national bodies plus a shared international function rather than a standing inspectorate."
+    },
+    "robustness-and-flexibility": {
+      "level": 4,
+      "passages": [
+        "P2",
+        "P37",
+        "P38",
+        "P44"
+      ],
+      "justification": "Because evaluations measure capability rather than computing power they still catch gains from better algorithms (P2, P38), and tests can be updated quickly and the gate lifted model by model (P37, P44), but confidence in results weakens as models become more capable (P37), which rules out level 5."
+    },
+    "invasiveness-for-labs": {
+      "level": 3,
+      "passages": [
+        "P49",
+        "P53",
+        "P54",
+        "P55",
+        "P56"
+      ],
+      "justification": "An assessor gets controlled access to a specific model version before a decision (P49), at intervals during development (P54) and possibly through inspectors in a trusted data center (P55), which fits periodic inspection; no net adjustment is made because access may at most extend to weights (P53) while secure set-ups can keep the model with the developer (P56)."
+    }
+  }
+}

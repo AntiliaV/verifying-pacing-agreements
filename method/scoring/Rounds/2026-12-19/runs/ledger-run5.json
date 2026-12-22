@@ -1,0 +1,65 @@
+{
+  "mechanism": "ledger",
+  "run": 5,
+  "model": "claude-opus-5-5",
+  "scores": {
+    "targeting": {
+      "level": 4,
+      "passages": [
+        "P1",
+        "P3",
+        "P8",
+        "P9",
+        "P12",
+        "P6",
+        "P7"
+      ],
+      "justification": "AI chips are easy to tell apart from other chips and small consumers can be exempted (P1, P3, P8, P9, P12), so other industries are hardly affected, but as an upstream control on chips the ledger also covers beneficial AI work that uses the same chips (P6, P7)."
+    },
+    "verifiability-and-enforceability": {
+      "level": 3,
+      "passages": [
+        "P13",
+        "P15",
+        "P16",
+        "P18",
+        "P19",
+        "P22"
+      ],
+      "justification": "Audited transfer records and a census can locate most declared chips (P13, P15), but if a state conceals pre-pause or smuggled chips and will not cooperate, the other party sees at most gaps in the census and cannot force disclosure (P16, P18, P19, P22).",
+      "scenario": "A state conceals pre-pause or smuggled AI chips from the census and the ledger and refuses to cooperate in locating them."
+    },
+    "regulatory-burden": {
+      "level": 4,
+      "passages": [
+        "P25",
+        "P26",
+        "P28",
+        "P29"
+      ],
+      "justification": "The registry is kept by an international technical oversight body that gives shared visibility to national regulators, modelled on the Nuclear Suppliers Group or Wassenaar Arrangement, with regular and surprise audits by inspectors from that body or national regulators (P25, P26), and needs international support to build capacity (P28, P29)."
+    },
+    "robustness-and-flexibility": {
+      "level": 4,
+      "passages": [
+        "P37",
+        "P38",
+        "P39",
+        "P42",
+        "P46"
+      ],
+      "justification": "Algorithmic progress steadily lowers the chip count that matters (P37, P39), but the agreement gives the CTB a built-in power to revise the threshold (P38), and the low-cooperation scenario survives about a tenfold efficiency gain (P42)."
+    },
+    "invasiveness-for-labs": {
+      "level": 3,
+      "passages": [
+        "P49",
+        "P51",
+        "P53",
+        "P56",
+        "P57"
+      ],
+      "justification": "Inspectors and auditors visit facilities to check records and count chips, with routine audits and some surprise inspections (P51, P53, P56, P57), and what is disclosed is chip counts and sites, not models, data or workloads (P49), so no upward adjustment applies."
+    }
+  }
+}

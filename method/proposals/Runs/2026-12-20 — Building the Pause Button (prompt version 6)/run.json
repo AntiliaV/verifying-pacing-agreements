@@ -1,0 +1,10 @@
+{
+  "proposal": "Building the Pause Button",
+  "files": [
+    "Building the Pause button.pdf"
+  ],
+  "model": "claude-opus-5-5",
+  "runs": 3,
+  "prompt_version": 6,
+  "date": "2026-12-20"
+}

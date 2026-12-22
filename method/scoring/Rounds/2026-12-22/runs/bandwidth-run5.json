@@ -1,0 +1,66 @@
+{
+  "mechanism": "bandwidth",
+  "run": 5,
+  "model": "claude-opus-5-6",
+  "scores": {
+    "targeting": {
+      "level": 3,
+      "passages": [
+        "P1",
+        "P2",
+        "P4",
+        "P8",
+        "P9",
+        "P10"
+      ],
+      "justification": "The cap spares most existing AI services, but it can also hit work that does not closely resemble large-scale training, namely some scientific computing, very large models split across servers and, if limits are strict, image and video generation."
+    },
+    "verifiability-and-enforceability": {
+      "level": 2,
+      "passages": [
+        "P15",
+        "P16",
+        "P18",
+        "P13"
+      ],
+      "justification": "In the easiest failure scenario the operator controls the whole measurement and reporting pipeline, so a violation shows up only in the violator's own reports; physical checks would do better, but the rule of use scores the easiest evasion.",
+      "scenario": "The operator fakes the readings of a software-only version, whose reporting software it controls (P15)."
+    },
+    "regulatory-burden": {
+      "level": 3,
+      "passages": [
+        "P25",
+        "P26",
+        "P30",
+        "P31",
+        "P32",
+        "P33"
+      ],
+      "justification": "Regulators must audit facilities, inspect sites at random and employ staff who understand data-centre networks, which goes beyond handling reports, while new hardware standards arise only if caps are built into chips and no passage makes a shared international function a requirement of the cap itself."
+    },
+    "robustness-and-flexibility": {
+      "level": 3,
+      "passages": [
+        "P37",
+        "P38",
+        "P41",
+        "P44",
+        "P46",
+        "P47"
+      ],
+      "justification": "The limits can be changed relatively easily and may stay useful, but they must be actively revised as training methods need less bandwidth, and lifting the cap returns training capacity at once."
+    },
+    "invasiveness-for-labs": {
+      "level": 3,
+      "passages": [
+        "P49",
+        "P51",
+        "P55",
+        "P56",
+        "P57",
+        "P58"
+      ],
+      "justification": "Verification needs physical access to data centres through random or occasional inspections, supplemented by security cameras that point towards level 4, but what is disclosed is limited to traffic volumes and network equipment rather than models, code or data, which keeps it at level 3."
+    }
+  }
+}

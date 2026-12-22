@@ -49,6 +49,10 @@ A design and writing guide is kept with the drafting files, outside this reposit
 2. Copy the change into the matching place in `data/interventions.js` (or `data/method.js` for the appendix, `data/glossary.js` for glossary terms). The data files are plain JSON after `window.… =`, so keep the quotes and commas intact. Text may use `**bold**`, `*italic*` and `[text](url)` links. Links open in a new tab and load nothing until they are clicked.
 3. Run the validator and the self-checks (below).
 
+## The method folder
+
+`method/` holds the documents that describe how the site's contents are produced: the prompts given to the model, the scripts for the mechanical steps, the scoring method, and the record of every round and run. Start with `method/README.md`. The folder is a copy, made by `python3 tools/publish_method.py` from the drafting folder; that script leaves out every passage quoted from a source and stops if a copied file contains wording listed as not to be published. Run it again after the method documents change, then commit.
+
 ## Proposals: one record each
 
 Each proposal is stored once, as one record in `data/interventions.js` under `proposalRecords`: its `id` and `name`, its `description`, its three filter values (`filters`), the pacing rules it imposes as main limits and those it also contains (`rules.main`, `rules.also`, by rule id), what it requires paired with the verification it names (`says`), how central each verification mechanism is to it (`mechanisms`, by mechanism id), its row of the strategic-differences table (`strategic`) and its place on the chart (`chart`).
