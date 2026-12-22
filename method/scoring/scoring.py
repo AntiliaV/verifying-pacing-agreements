@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Scoring rounds for the pacing project: the mechanical steps around the model's runs.
 
-The procedure is in "../Scoring method.md" (Part 2, section 5). This script does
+The procedure is in "../Scoring method.md" (section 5). This script does
 what needs no judgement:
 
   python3 scoring.py new-round 2026-12-20        make Rounds/2026-12-20/ with the scales and prompts as used
@@ -35,9 +35,9 @@ def slug(name):
 
 
 def parse_scales():
-    """The setting, the five scales and the rules of use, word for word from Part 2 of the method."""
+    """The setting, the five scales and the rules of use, word for word from the method."""
     text = METHOD.read_text(encoding="utf-8")
-    draft = text[text.index("## Part 2. Revised method"):]
+    draft = text
     setting = re.search(r"^> (.+)$", draft, flags=re.M).group(1).strip()
     rows = [l for l in draft.splitlines() if l.startswith("| ")]
     start = next(i for i, l in enumerate(rows) if l.startswith("| Criterion | 1 | 2 | 3 | 4 | 5 |"))
@@ -48,7 +48,7 @@ def parse_scales():
             break
         criteria.append({"id": slug(cells[0]), "name": cells[0], "levels": cells[1:], "reverse": slug(cells[0]) in REVERSE})
     block = draft[draft.index("Two rules of use:"):]
-    block = block[:block.index("\n### ")]
+    block = block[:block.index("\n## ")]
     rules = [re.sub(r"\*\*", "", l[2:]).strip() for l in block.splitlines() if l.startswith("- ")]
     if len(criteria) != 5 or len(rules) != 2:
         sys.exit("Could not read five scales and two rules of use from %s" % METHOD.name)
@@ -273,7 +273,7 @@ def for_site(text):
 
 def site_scores(folder):
     """The scores as the site shows them. The justification is that of the first run, in run order, that gave
-    the median level (the method, Part 2, section 5, step 3). A score the human check changed takes the level
+    the median level (the method, section 5, step 3). A score the human check changed takes the level
     and the reason given in the check."""
     folder = Path(folder)
     data = json.loads((folder / "combined.json").read_text(encoding="utf-8"))

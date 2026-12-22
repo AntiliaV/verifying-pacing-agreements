@@ -1047,7 +1047,7 @@
       para(iv.burden, ctx)
     ]));
 
-    // Appendix: how we score (the criteria, what each level means and how a score is produced) and the sources, both closed.
+    // Appendix: how we score (the criteria, what each level means, how a score is produced and how to read it) and the sources, both closed.
     var how = METHOD.howWeScore;
     view.appendChild(h("section", { id: "tool-appendix", class: "tool-appendix", "aria-labelledby": "t-appendix" }, [
       h("h2", { id: "t-appendix" }, T.appendix),
@@ -1055,7 +1055,7 @@
         h("summary", null, [T.howWeScore, h("span", { class: "disclosure-icon", "aria-hidden": "true" })]),
         h("div", { class: "reference-body" }, [
           para(how.intro, ctx), scoreKey(how.table, ctx),
-          para(how.rules, ctx), para(how.procedure, ctx), para(how.checked, ctx),
+          para(how.rules, ctx), para(how.procedure, ctx), para(how.reading, ctx),
           para(how.expected, ctx)
         ])
       ]),

@@ -33,13 +33,13 @@ Only the interface labels (for example "What it achieves", "Learn more →", "Pr
 
 ## How a score is produced
 
-Every score on the site can be traced in three steps, which is also how a new mechanism is scored. The method is in `method/scoring/Scoring method.md`, Part 2, with a worked example.
+Every score on the site can be traced in three steps, which is also how a new mechanism is scored. The method is in `method/scoring/Scoring method.md`, with a worked example.
 
 1. The scales: each criterion has five defined levels. `data/method.js` (`howWeScore.table`) holds them word for word; the same rows appear on the site under "How we score", and every score meter shows the definition of the level scored ("On this scale: 3 means …").
 2. The round: an AI model copies the passages of the mechanism's page and sources that bear on each criterion; separate runs of the model then score the mechanism from those passages alone; a script takes the middle score, with the justification of the first run that gave it and a confidence that says how far the runs agreed. The round's record is in `method/scoring/Rounds/`, and its file `Scores for the site.json` holds the scores as the site shows them.
 3. The check: `tools/validate_data.py` fails if any score, justification, confidence or failure scenario on the site differs from that file, or if a level's definition differs from the round's scales.
 
-The method ends with a check of every score by one person. It is recorded in the round when it is made, and "How we score" on the site says whether the scores shown have had it.
+The method ends with a check of every score by one person. A round's `Scores for the site.json` records how many of its scores have had it.
 
 The package builder uses the scores only through the rules written at the top of `js/builder.js`; nothing in it is hand-tuned per mechanism.
 

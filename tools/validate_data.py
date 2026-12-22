@@ -1210,7 +1210,7 @@ def check_site_text(data, method, glossary, web):
         eq("how we score: table rows", how.get("table", {}).get("rows"), tables[0][1:])
         eq("how we score: the two rules", how.get("rules"), paras[1])
         eq("how we score: how a score is produced", how.get("procedure"), paras[2])
-        eq("how we score: what has been checked", how.get("checked"), paras[3])
+        eq("how we score: how to read a score", how.get("reading"), paras[3])
         eq("how we score: expected behaviours", how.get("expected"), paras[4])
         eq("how we score: our classifications", how.get("classifications"), paras[5])
         labels = [c.get("label") for c in method.get("criteria", [])]
