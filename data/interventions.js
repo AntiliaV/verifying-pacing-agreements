@@ -35,7 +35,7 @@ window.PACING_DATA = {
     "[Chain: Pacing proposal → imposes → Pacing rules → each requires → Verification objectives → are checked by → Verification mechanisms → are combined into → Verification package | Strategic considerations & tradeoffs: last 2]"
   ],
   "methodology": {
-    "opening": "We examine this problem by connecting pacing proposals to the practical requirements of checking them.",
+    "opening": "The analysis proceeds in four steps, one for each arrow of Figure 1: from pacing proposals to pacing rules, from pacing rules to verification objectives, from verification objectives to verification mechanisms, and from verification mechanisms to a verification package.",
     "parts": [
       {
         "title": "Pacing proposal → pacing rules",
