@@ -8,8 +8,8 @@ How the site's contents are produced, with the prompts, scripts and records behi
 
 What the site says about a proposal (its pacing rules, its three filter values, what it requires and the verification it names) is drafted by a model from the proposal's own text.
 
-- `Prompts.md`: the reading prompt, version 6, frozen. Three separate runs read each proposal. A pacing rule is listed for a proposal only when all three runs find it, and counts as in force for everyone from the start only when all three runs say so.
-- `Block prompt.md`: a further prompt, version 1, for one more run that drafts the proposal's description, the pairs of Table 1 and how central each verification mechanism is to the proposal. Tried on two proposals so far.
+- `Prompts.md`: the reading prompt. Three separate runs read each proposal. A pacing rule is listed for a proposal only when all three runs find it, and counts as in force for everyone from the start only when all three runs say so.
+- `Block prompt.md`: a further prompt, for one more run that drafts the proposal's description, the pairs of Table 1 and how central each verification mechanism is to the proposal.
 - `proposals.py`: the steps that need no judgement: preparing a run, checking that every passage a run quotes is in the source word for word, setting the runs side by side, and printing a proposal's entry.
 - `Runs/`: the record of the runs made with the prompt version in force, one folder per proposal, with the prompt as given and every run's answer, and the notes written about each round.
 
@@ -31,7 +31,3 @@ Anyone who holds the sources can check a result: each passage is identified by f
 ## The model
 
 Each record names the model its runs reported. The default model is Claude Opus, and versions 5.5 and 5.6 have been used.
-
-## When something changes
-
-A change to a prompt, to the scales or to the model makes a new version, and what it produced is produced again; the earlier record is kept. The procedures say so themselves (`scoring/Scoring method.md`, section 4, step 6; the note at the top of each `Prompts.md`).
