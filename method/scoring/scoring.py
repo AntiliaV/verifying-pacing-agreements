@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Scoring rounds for the pacing project: the mechanical steps around the model's runs.
 
-The procedure is in "../Scoring method.md" (draft revision, section 4). This script does
+The procedure is in "../Scoring method.md" (Part 2, section 5). This script does
 what needs no judgement:
 
   python3 scoring.py new-round 2026-12-20        make Rounds/2026-12-20/ with the scales and prompts as used
@@ -11,6 +11,8 @@ what needs no judgement:
   python3 scoring.py run-prompt Rounds/2026-12-20 ledger        fill the scoring-run prompt from the frozen evidence sheet
   python3 scoring.py combine Rounds/2026-12-20   combine the runs (median, confidence, flags) and build the page for the human check
   python3 scoring.py apply-check Rounds/2026-12-20 "Human check (2026-12-20).json"   write the final table
+  python3 scoring.py site Rounds/2026-12-20      write "Scores for the site.json": for each score, the level, the confidence
+                                                 and the published justification (and the human changes, once the check is made)
   python3 scoring.py demo                        build "Check tool/Check scores (demo).html" from invented data
 
 It gives no scores and changes none. Needs Python 3 only (pdftotext for PDF sources).
@@ -33,9 +35,9 @@ def slug(name):
 
 
 def parse_scales():
-    """The setting, the five scales and the rules of use, word for word from the draft revision."""
+    """The setting, the five scales and the rules of use, word for word from Part 2 of the method."""
     text = METHOD.read_text(encoding="utf-8")
-    draft = text[text.index("## Proposed revision"):]
+    draft = text[text.index("## Part 2. Revised method"):]
     setting = re.search(r"^> (.+)$", draft, flags=re.M).group(1).strip()
     rows = [l for l in draft.splitlines() if l.startswith("| ")]
     start = next(i for i, l in enumerate(rows) if l.startswith("| Criterion | 1 | 2 | 3 | 4 | 5 |"))
@@ -45,7 +47,8 @@ def parse_scales():
         if len(cells) != 6:
             break
         criteria.append({"id": slug(cells[0]), "name": cells[0], "levels": cells[1:], "reverse": slug(cells[0]) in REVERSE})
-    block = draft[draft.index("Two rules of use:"):draft.index("### 4.")]
+    block = draft[draft.index("Two rules of use:"):]
+    block = block[:block.index("\n### ")]
     rules = [re.sub(r"\*\*", "", l[2:]).strip() for l in block.splitlines() if l.startswith("- ")]
     if len(criteria) != 5 or len(rules) != 2:
         sys.exit("Could not read five scales and two rules of use from %s" % METHOD.name)
@@ -257,6 +260,48 @@ def apply_check(folder, check_path):
     print("Wrote %s" % (folder / "Final scores.md"))
 
 
+# References to passages of the evidence sheet, as "(P1, P2)", are left out of what the site shows.
+PASSAGE_REFS = re.compile(r"\s*\(P\d+(?:(?:,\s*|\s+and\s+)P\d+)*\)")
+
+
+def for_site(text):
+    text = PASSAGE_REFS.sub("", text).strip()
+    if re.search(r"\bP\d+\b", text):
+        sys.exit("A reference to a passage is left in a text for the site; look at it: %s" % text)
+    return text
+
+
+def site_scores(folder):
+    """The scores as the site shows them. The justification is that of the first run, in run order, that gave
+    the median level (the method, Part 2, section 5, step 3). A score the human check changed takes the level
+    and the reason given in the check."""
+    folder = Path(folder)
+    data = json.loads((folder / "combined.json").read_text(encoding="utf-8"))
+    decisions = {}
+    if (folder / "Human check.json").exists():
+        check = json.loads((folder / "Human check.json").read_text(encoding="utf-8"))
+        decisions = {(d["mechanism"], d["criterion"]): d for d in check["decisions"] if d.get("checked")}
+    out = {"round": data["id"], "model": data["model"], "runs": data["runs"],
+           "scores": sum(len(m["scores"]) for m in data["mechanisms"]), "checked_by_a_person": len(decisions), "mechanisms": {}}
+    for m in data["mechanisms"]:
+        entry = {}
+        for cid, s in m["scores"].items():
+            if s["level"] is None:
+                sys.exit("%s, %s: the runs gave no level, so there is nothing to show." % (m["name"], cid))
+            first = next(r for r in s["runs"] if r.get("level") == s["level"])
+            item = {"level": s["level"], "confidence": s["confidence"], "justification": for_site(first["justification"])}
+            if first.get("scenario"):
+                item["scenario"] = for_site(first["scenario"])
+            d = decisions.get((m["id"], cid))
+            if d and d.get("changed"):
+                item.update(level=d["human_level"], model_level=s["level"], justification=d.get("reason", ""))
+            entry[cid] = item
+        out["mechanisms"][m["id"]] = entry
+    target = folder / "Scores for the site.json"
+    target.write_text(json.dumps(out, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    print("Wrote %s: %d scores, %d checked by a person." % (target, out["scores"], out["checked_by_a_person"]))
+
+
 def demo():
     scales = parse_scales()
     passages, scores = [], {}
@@ -283,5 +328,6 @@ if __name__ == "__main__":
     elif args[:1] == ["run-prompt"] and len(args) == 3: run_prompt(args[1], args[2])
     elif args[:1] == ["combine"] and len(args) == 2: combine(args[1])
     elif args[:1] == ["apply-check"] and len(args) == 3: apply_check(args[1], args[2])
+    elif args[:1] == ["site"] and len(args) == 2: site_scores(args[1])
     elif args == ["demo"]: demo()
     else: print(__doc__)

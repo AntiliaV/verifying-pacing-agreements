@@ -152,6 +152,13 @@ window.PACING_GLOSSARY = [
     "definition": "A leading state is ahead in frontier AI, while a trailing state is behind and trying to catch up."
   },
   {
+    "term": "Overhang",
+    "match": [
+      "overhang"
+    ],
+    "definition": "Spare capacity to train AI that builds up while a limit is in force, for example chips that keep being made, and that can be used at once when the limit is lifted."
+  },
+  {
     "term": "Route to capability",
     "match": [
       "routes",

@@ -1,0 +1,149 @@
+{
+  "round": "2026-12-22",
+  "model": "claude-opus-5-6",
+  "runs": 5,
+  "scores": 25,
+  "checked_by_a_person": 0,
+  "mechanisms": {
+    "bandwidth": {
+      "targeting": {
+        "level": 3,
+        "confidence": "high",
+        "justification": "The cap leaves most existing AI services running, but the spillover reaches work that does not closely resemble large-scale training, namely some scientific computing, very large models split across servers and possibly image, audio or video generation."
+      },
+      "verifiability-and-enforceability": {
+        "level": 2,
+        "confidence": "high",
+        "justification": "In the easiest listed failure scenario the operator controls the whole measurement and reporting pipeline, so a violation shows up only in the violator's own reports; physical inspection and cameras would do better but do not remove this scenario for software-only versions.",
+        "scenario": "Software-only versions of the cap are faked by the operator, who controls the reporting software (with bursts between traffic samples as a further gap)."
+      },
+      "regulatory-burden": {
+        "level": 3,
+        "confidence": "high",
+        "justification": "Regulators must audit network maps and cabling, inspect sites at random and employ staff who understand data-centre networks, which fits a new body plus periodic audits; new hardware standards arise only if caps are built into chips, and the passages do not establish a shared international function as a general requirement."
+      },
+      "robustness-and-flexibility": {
+        "level": 3,
+        "confidence": "high",
+        "justification": "The limit can be changed relatively easily and may stay useful for now, but it must be actively revised as distributed training needs less bandwidth, and lifting it returns training capacity at once."
+      },
+      "invasiveness-for-labs": {
+        "level": 3,
+        "confidence": "medium",
+        "justification": "Verification needs physical access through random or occasional inspections; the accompanying cameras and traffic monitoring point towards continuous observation (level 4), but they reveal traffic volumes and equipment state rather than weights, code or data, which supports staying at level 3."
+      }
+    },
+    "evaluations": {
+      "targeting": {
+        "level": 4,
+        "confidence": "high",
+        "justification": "Evaluations restrict only models that show dangerous capabilities and measure capability itself, but a model that passes a dangerous-capability test is not necessarily dangerous and test quality drives false positives, so the remaining spillover falls on models that closely resemble the dangerous ones."
+      },
+      "verifiability-and-enforceability": {
+        "level": 2,
+        "confidence": "high",
+        "justification": "Evaluations act only on models that labs choose to submit, catching an unsubmitted model requires other mechanisms that track computing power, and external evaluations currently rely almost entirely on trust in the developer, so detection by this mechanism alone depends on what the violator itself hands over.",
+        "scenario": "A lab keeps training, or uses a model internally, without submitting it for evaluation."
+      },
+      "regulatory-burden": {
+        "level": 4,
+        "confidence": "high",
+        "justification": "Governments need accredited national evaluators with scarce experts and secure facilities, and must also agree on evaluation standards and recognise each other's evaluators and results, possibly with regional institutes, which matches national bodies plus a shared international function rather than a standing inspectorate."
+      },
+      "robustness-and-flexibility": {
+        "level": 4,
+        "confidence": "medium",
+        "justification": "Because evaluations catch capability gains from every route, including better algorithms, they stay useful if the compute needed falls, and tests can be updated and the gate lifted model by model; they fall short of level 5 because confidence in the results weakens as models become more capable."
+      },
+      "invasiveness-for-labs": {
+        "level": 3,
+        "confidence": "high",
+        "justification": "Assessors get controlled access to a specific model version before a decision, with evaluations at intervals during development, which is closest to periodic inspection; no adjustment is applied because access ranges from black-box to white-box including weights at most, and secure set-ups can keep the model with the developer."
+      }
+    },
+    "inspections": {
+      "targeting": {
+        "level": 3,
+        "confidence": "high",
+        "justification": "Inspections check hardware rather than what it is used for, so they fall on any site with AI chips and can require chips to be temporarily deactivated and removed, but they do not stop chips from being used and disruption to everyday AI use can be kept small, which amounts to some spillover."
+      },
+      "verifiability-and-enforceability": {
+        "level": 3,
+        "confidence": "high",
+        "justification": "Inspections can detect diversion of declared chips with high probability, but they say nothing about sites nobody declared, a state can leave a hidden stockpile out of its declaration, and suspected sites must first be identified by other methods and can be refused to inspectors.",
+        "scenario": "A state keeps chips at an undeclared site and does not declare them, so no inspector visits."
+      },
+      "regulatory-burden": {
+        "level": 5,
+        "confidence": "high",
+        "justification": "Periodic visits to declared sites alone are a moderate effort, but the short-notice inspections and continuous monitoring that other states would need to rely on the result require a standing international body comparable to nuclear safeguards, with a trained, vetted inspectorate and a potentially large standing unit of inspectors."
+      },
+      "robustness-and-flexibility": {
+        "level": 4,
+        "confidence": "high",
+        "justification": "Methods, frequency and scope are easy to adjust and an agreement can build in a procedure for updating them, and visits can stop at once, but restarting after a breakdown is hard and distributed training across small clusters complicates the checks, so it falls short of adapting by design."
+      },
+      "invasiveness-for-labs": {
+        "level": 3,
+        "confidence": "high",
+        "justification": "Inspectors visit data centres to count and authenticate chips, sometimes removing them from racks, which is on-site inspection of declared facilities; they may see layouts, security arrangements and customers, but no passage says they read weights, code or training data, so no adjustment applies."
+      }
+    },
+    "ledger": {
+      "targeting": {
+        "level": 4,
+        "confidence": "high",
+        "justification": "Data-center AI chips are a small, distinct subset of all chips, so other industries and hobbyists are hardly affected, but the ledger covers every AI chip whatever its use, so the spillover falls on civilian and commercial AI computing that uses the same hardware."
+      },
+      "verifiability-and-enforceability": {
+        "level": 3,
+        "confidence": "high",
+        "justification": "Declared chips can be traced through sales and supply-chain records, but a state that hides its own existing stock would show up mainly as gaps in the count or circumstantial evidence, the other state could not force it to register the chips, and auditors could not rule out hidden stock.",
+        "scenario": "A state requisitions or diverts chips made before the agreement, keeps them out of the census and conceals them on its own territory."
+      },
+      "regulatory-burden": {
+        "level": 4,
+        "confidence": "high",
+        "justification": "Manufacturers and states report to a registry kept by an international technical body, with national regulators or international inspectors auditing and spot-checking records, which goes beyond a new body with periodic audits but does not clearly require a standing international inspectorate."
+      },
+      "robustness-and-flexibility": {
+        "level": 3,
+        "confidence": "medium",
+        "justification": "The covert-evasion margin is estimated to survive roughly six-fold training-efficiency gains in the weaker concealment scenario and more with better cooperation, so it erodes gradually, but the chip threshold must be actively lowered and the census completed as efficiency improves, while indigenous supply chains can grow outside the ledger."
+      },
+      "invasiveness-for-labs": {
+        "level": 2,
+        "confidence": "high",
+        "justification": "The ledger shows chip counts and sites rather than models, data or workloads, and draws largely on records held outside the lab, such as manufacturers' and distributors' sales records, so neither adjustment for sensitive disclosure or privacy-preserving techniques applies."
+      }
+    },
+    "metering": {
+      "targeting": {
+        "level": 3,
+        "confidence": "high",
+        "justification": "A high compute threshold filters out the vast majority of workloads and individual users, but metering still spills over onto other work because it bites hardest on smaller labs and academics who depend on the cloud and because billing records do not show what the computing power was used for."
+      },
+      "verifiability-and-enforceability": {
+        "level": 2,
+        "confidence": "high",
+        "justification": "When a leading lab trains in its own data centre the run falls outside metering unless on-site reporting is added, and provider and developer are then the same entity, so detection rests on the violator's own reports even though a limit can be enforced for customers of independent cloud providers.",
+        "scenario": "Leading labs move frontier training to their own data centres, where provider and developer are the same company."
+      },
+      "regulatory-burden": {
+        "level": 4,
+        "confidence": "high",
+        "justification": "National regulators must set common counting rules, receive reports and audit providers, and reconciling reports across countries requires an international body on the model of the Financial Action Task Force, which matches national bodies plus a shared international function rather than a standing inspectorate."
+      },
+      "robustness-and-flexibility": {
+        "level": 3,
+        "confidence": "high",
+        "justification": "Thresholds and counting rules are easy to update and metering can be lifted without leaving anything behind, but coverage erodes as training moves off the cloud and thresholds and classification techniques must be constantly re-evaluated to keep up with algorithms and hardware."
+      },
+      "invasiveness-for-labs": {
+        "level": 2,
+        "confidence": "high",
+        "justification": "The information comes from numbers cloud providers already hold, such as chip hours and chip types, rather than from inside the lab; it is commercially and strategically sensitive but does not include weights, code or training data in readable form, so no adjustment applies."
+      }
+    }
+  }
+}

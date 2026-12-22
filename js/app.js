@@ -159,6 +159,20 @@
     });
   }
 
+  // The key to the scores: one row per criterion, its levels as a numbered list (a column per level
+  // does not fit the page). The levels may hold glossary terms.
+  function scoreKey(key, ctx) {
+    return h("div", { class: "table-scroll", tabindex: "0", role: "region", "aria-label": T.howWeScore }, h("table", { class: "data-table score-key" }, [
+      h("thead", null, h("tr", null, [key.header[0], L.levels].map(function (c) { return h("th", { scope: "col" }, c); }))),
+      h("tbody", null, key.rows.map(function (r) {
+        return h("tr", null, [
+          h("th", { scope: "row", "data-label": key.header[0] }, r[0]),
+          h("td", { "data-label": L.levels }, h("ol", { class: "levels" }, r.slice(1).map(function (c) { return h("li", null, rich(c, ctx)); })))
+        ]);
+      }))
+    ]));
+  }
+
   function table(header, rows, cls, firstColHeader, label) {
     return h("div", { class: "table-scroll", tabindex: "0", role: "region", "aria-label": label }, h("table", { class: "data-table " + cls }, [
       h("thead", null, h("tr", null, header.map(function (c) { return h("th", { scope: "col" }, c); }))),
@@ -283,13 +297,18 @@
     var score = scoreObj.score;
     var pinned = false;
     var rubric = rubricRow(c);
+    var confidence = (METHOD.confidenceWords || {})[scoreObj.confidence];
+    // Under the justification: the failure scenario the score was given for (when the run named one),
+    // the definition of the level scored, and how far the runs agreed.
     var note = h("div", { class: "justification", id: id, hidden: true }, [
       h("p", null, rich(scoreObj.justification, null)),
+      scoreObj.scenario ? h("p", { class: "rubric" }, [h("span", { class: "rubric-lead" }, L.scenario + ": "), scoreObj.scenario]) : null,
       rubric ? h("p", { class: "rubric" }, [
         h("span", { class: "rubric-lead" }, L.onThisScale + ": "),
-        "1 means \u201c" + rubric[1] + "\u201d; 5 means \u201c" + rubric[2] + "\u201d. ",
+        score + " means \u201c" + rubric[score] + "\u201d. ",
         page === "tool" ? h("a", { href: "#" + location.hash.slice(1).split("/")[0] + "/how-we-score" }, T.howWeScore + " \u2193") : null
-      ]) : null
+      ]) : null,
+      confidence ? h("p", { class: "rubric" }, [h("span", { class: "rubric-lead" }, L.confidence + ": "), confidence]) : null
     ]);
     var row = h("button", { type: "button", class: "meter-row", "aria-expanded": "false", "aria-controls": id }, [
       h("span", { class: "meter-label" }, c.label),
@@ -1028,14 +1047,15 @@
       para(iv.burden, ctx)
     ]));
 
-    // Appendix: how we score (the six criteria and what the ends of each scale mean) and the sources, both closed.
+    // Appendix: how we score (the criteria, what each level means and how a score is produced) and the sources, both closed.
     var how = METHOD.howWeScore;
     view.appendChild(h("section", { id: "tool-appendix", class: "tool-appendix", "aria-labelledby": "t-appendix" }, [
       h("h2", { id: "t-appendix" }, T.appendix),
       h("details", { class: "reference", id: "tool-how-we-score" }, [
         h("summary", null, [T.howWeScore, h("span", { class: "disclosure-icon", "aria-hidden": "true" })]),
         h("div", { class: "reference-body" }, [
-          para(how.intro, ctx), table(how.table.header, how.table.rows, "score-key", true, T.howWeScore),
+          para(how.intro, ctx), scoreKey(how.table, ctx),
+          para(how.rules, ctx), para(how.procedure, ctx), para(how.checked, ctx),
           para(how.expected, ctx)
         ])
       ]),

@@ -12,7 +12,7 @@ Double-click `index.html`. It opens in a browser. There is no server to start, n
 - `tool.html`: one page for every mechanism, chosen by the part after `#` in the address. Sections: introduction, overview (what it achieves, what it costs), contribution to pacing, expected behaviours, failure scenarios, regulatory burden, sources. Section links such as `tool.html#ledger/overview` can be bookmarked.
 - `package.html`: the suggested package, opened in a new tab from the main page's form. The rules to verify (`rules=`, with `proposal=` as their name when they are a proposal's rules), the limits (`limit=`, `burden=`), the conditions (`must=`), the priorities and any mechanisms picked by hand (`tools=`) travel in the address, with no browser storage. The page lists the mechanisms, why they were chosen, who would work around it (every actor expected to circumvent or undermine a mechanism in the package, with the reason), what the package asks of AI labs and of government, its blind spots (the routes to more capable AI no mechanism in it reaches), and a "Copy this package as text" button.
 - `data/interventions.js`: all the wording, scores, stances, justifications and sources for the five mechanisms, plus the executive summary (`summary`), the proposals, their strategic-differences table and their chart (`proposals`, `proposals.strategic`, `proposals.map`), the proposals table (`ranking.summary`: each cell item is "rule → verification named", or "rule → ?" when none is named, and an item ending in ":" labels a group), the centrality matrix (`ranking`, one row per mechanism in card order; the page ranks it), the rules table (`rules`, with the proposals that impose each rule; the page orders it by that count), the text above the mechanism cards (`toolsIntro`) and the package section's text (`builder`). Each mechanism carries a `routes` field (which of the four routes to more capable AI it reaches: `yes`, `partly` or `no`) and may carry an optional `article` link (`label`, `url`) to a long-form write-up, shown under its introduction.
-- `data/method.js`: the appendix text, section titles, the six criteria and their display labels, the words (Low … High, Light … Heavy), the colours and the package builder's numbers.
+- `data/method.js`: the appendix text, section titles, the criteria and their display labels, the words (Low … High, Light … Heavy), the colours and the package builder's numbers.
 - `data/glossary.js`: the glossary.
 - `js/app.js` (the pages), `js/builder.js` (the package builder's rules), `css/style.css`.
 - `js/builder.tests.js` and `tests.html`: self-checks for the package builder.
@@ -25,19 +25,21 @@ The site copies its text from drafting files that are kept privately, outside th
 | On the site | Source |
 |---|---|
 | Wording: introduction, executive summary, proposals, the strategic-differences table and the invasiveness paragraph, the proposals table and the ranking, the rules section (text and table), introduction above the mechanism cards, mechanism descriptions, the package section, each mechanism's introduction, expected-behaviour reasons, contribution to pacing, failure scenarios, regulatory burden, the reason for each supporting measure, appendix, glossary | `Website text.md` |
-| Scores and stances | the "Step 1" scores table of each mechanism's background mapping |
-| The sentence shown when a score is clicked | the bullet under that table, without its bold label |
+| Scores, and what opens when a score is clicked (the justification, the failure scenario, the confidence) | `Scores for the site.json` of the scoring round named under `scoring` in `data/interventions.js`; a copy is in `method/scoring/Rounds/` |
+| Stances | the "Step 1" table of each mechanism's background mapping |
 | Sources list on each mechanism page | the "# Sources" list of the mapping, links included |
 
 Only the interface labels (for example "What it achieves", "Learn more →", "Previous", "Needed as a supporting measure") come from neither. The validator does not check them. Four things are classifications rather than copied text, and the appendix says so once: the strategic-differences table, the mechanism lists in the rules table, each proposal's position on the chart (`proposals.map.points`), and each mechanism's `routes`. They are read from the mechanism pages and the proposals; change them in the data when the text changes.
 
 ## How a score is produced
 
-Every score on the site can be traced in three steps, which is also how a new mechanism, or a re-scoring by a person or an AI assistant, should be done:
+Every score on the site can be traced in three steps, which is also how a new mechanism is scored. The method is in `method/scoring/Scoring method.md`, Part 2, with a worked example.
 
-1. The rubric: `data/method.js` (`howWeScore.table`) states, for each of the six criteria, what 1 and what 5 mean. The same rows appear on the site under "How we score", and under every score meter ("On this scale: 1 means …; 5 means …").
-2. The evidence: each mechanism's background mapping (kept privately) scores the mechanism against the rubric in its "Step 1" table and gives a one-paragraph justification per criterion. The justification is what opens when a meter is clicked.
-3. The check: `tools/validate_data.py` fails if any score or justification on the site differs from the mapping.
+1. The scales: each criterion has five defined levels. `data/method.js` (`howWeScore.table`) holds them word for word; the same rows appear on the site under "How we score", and every score meter shows the definition of the level scored ("On this scale: 3 means …").
+2. The round: an AI model copies the passages of the mechanism's page and sources that bear on each criterion; separate runs of the model then score the mechanism from those passages alone; a script takes the middle score, with the justification of the first run that gave it and a confidence that says how far the runs agreed. The round's record is in `method/scoring/Rounds/`, and its file `Scores for the site.json` holds the scores as the site shows them.
+3. The check: `tools/validate_data.py` fails if any score, justification, confidence or failure scenario on the site differs from that file, or if a level's definition differs from the round's scales.
+
+The method ends with a check of every score by one person. It is recorded in the round when it is made, and "How we score" on the site says whether the scores shown have had it.
 
 The package builder uses the scores only through the rules written at the top of `js/builder.js`; nothing in it is hand-tuned per mechanism.
 
@@ -45,7 +47,7 @@ The package builder uses the scores only through the rules written at the top of
 
 A design and writing guide is kept with the drafting files, outside this repository. Read it before changing the pages: it records the layout and wording rules (no hard-coded counts, captions, flat boxes, one legend entry per line, and so on) and why.
 
-1. Change the drafting file first (`Website text.md`, or the mechanism's background mapping for a score, stance or justification).
+1. Change the drafting file first (`Website text.md`, or the mechanism's background mapping for a stance or a source). A score is never changed by hand: it changes through a new scoring round, or through the human check of a round, after which `scoring.py site` writes that round's `Scores for the site.json` again.
 2. Copy the change into the matching place in `data/interventions.js` (or `data/method.js` for the appendix, `data/glossary.js` for glossary terms). The data files are plain JSON after `window.… =`, so keep the quotes and commas intact. Text may use `**bold**`, `*italic*` and `[text](url)` links. Links open in a new tab and load nothing until they are clicked.
 3. Run the validator and the self-checks (below).
 

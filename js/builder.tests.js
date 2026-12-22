@@ -55,24 +55,27 @@
       deps === "ledger> inspections>ledger evaluations> bandwidth>inspections metering>", deps);
   })();
 
+  var BENEFITS = METHOD.criteria.filter(function (c) { return c.kind === "benefit"; }).map(function (c) { return c.id; });
+
   // ---------- (a) no priorities chosen. Real data. ----------
   (function () {
     var r = B.buildPackage(DATA, METHOD, {});
     var allOne = METHOD.criteria.every(function (c) { return r.weights[c.id] === 1; });
     check("(a) no priorities: every weight is 1", allOne);
-    var expected = { ledger: 21, inspections: 15, evaluations: 17, bandwidth: 18, metering: 19 };
+    var expected = { ledger: 16, inspections: 14, evaluations: 15, bandwidth: 14, metering: 14 };
     Object.keys(expected).forEach(function (id) {
       var f = row(r, id).fit;
-      check("(a) no priorities: " + id + " fit is " + expected[id] + "/6", f.num === expected[id] && f.den === 6, f.num + "/" + f.den);
+      check("(a) no priorities: " + id + " fit is " + expected[id] + "/5", f.num === expected[id] && f.den === 5, f.num + "/" + f.den);
     });
-    check("(a) no priorities: ledger, bandwidth cap and metering are selected on fit (the cap at exactly 3.0)",
-      r.selected.join(",") === "ledger,bandwidth,metering" && row(r, "bandwidth").meetsThreshold, r.selected.join(","));
-    check("(a) no priorities: inspections come in as a supporting measure only", layer(r, "inspections") && layer(r, "inspections").role === "supporting");
-    check("(a) no priorities: evaluations are left out on fit",
-      !layer(r, "evaluations") && r.excluded.filter(function (e) { return e.id === "evaluations" && e.reason === "fit"; }).length === 1);
-    check("(a) no priorities: layers run ledger, metering, inspections, bandwidth cap", ids(r.layers).join(",") === "ledger,metering,inspections,bandwidth", ids(r.layers).join(","));
+    check("(a) no priorities: the ledger and evaluations are selected on fit (evaluations at exactly 3.0)",
+      r.selected.join(",") === "ledger,evaluations" && row(r, "evaluations").meetsThreshold, r.selected.join(","));
+    check("(a) no priorities: inspections, the bandwidth cap and metering are left out on fit",
+      ["inspections", "bandwidth", "metering"].every(function (id) {
+        return !layer(r, id) && r.excluded.filter(function (e) { return e.id === id && e.reason === "fit"; }).length === 1;
+      }));
+    check("(a) no priorities: layers run ledger, evaluations", ids(r.layers).join(",") === "ledger,evaluations", ids(r.layers).join(","));
     var labels = B.describeChain(r, DATA).map(function (c) { return c.label; }).join(",");
-    check("(a) no priorities: the chain labels run Supporting measure, Selected, Supporting measure, Selected", labels === "Supporting measure,Selected,Supporting measure,Selected", labels);
+    check("(a) no priorities: the chain labels run Selected, Selected", labels === "Selected,Selected", labels);
     var text = B.explain(r, DATA, METHOD);
     check("(a) no priorities: the explanation says every criterion counts equally", /every criterion counts equally/.test(text.priorities), text.priorities);
   })();
@@ -82,33 +85,38 @@
     var r = B.buildPackage(DATA, METHOD, { priorities: ["invasiveness"], maxInvasiveness: "low" });
     check("(b) light on labs + low limit: invasiveness has weight 3", r.weights.invasiveness === 3);
     check("(b) light on labs + low limit: ledger and metering are selected", r.selected.join(",") === "ledger,metering", r.selected.join(","));
-    var ev = r.excluded.filter(function (e) { return e.id === "evaluations"; })[0];
-    check("(b) light on labs + low limit: evaluations are excluded for invasiveness", ev && ev.reason === "invasiveness" && ids(r.layers).indexOf("evaluations") === -1);
-    var insp = r.excluded.filter(function (e) { return e.id === "inspections"; })[0];
-    check("(b) light on labs + low limit: inspections are excluded for invasiveness and not brought back as a supporting measure",
-      insp && insp.reason === "invasiveness" && !layer(r, "inspections"));
-    var bw = r.excluded.filter(function (e) { return e.id === "bandwidth"; })[0];
-    check("(b) light on labs + low limit: the bandwidth cap is left out because its supporting measure (inspections) is above the limit",
-      bw && bw.reason === "supportingMeasure" && bw.blockedBy.join(",") === "inspections" && row(r, "bandwidth").withinLimit, bw && bw.blockedBy.join(","));
+    ["evaluations", "inspections", "bandwidth"].forEach(function (id) {
+      var ex = r.excluded.filter(function (e) { return e.id === id; })[0];
+      check("(b) light on labs + low limit: " + id + " is excluded for invasiveness and not brought back as a supporting measure",
+        ex && ex.reason === "invasiveness" && !layer(r, id));
+    });
     check("(b) light on labs + low limit: layers run ledger, metering", ids(r.layers).join(",") === "ledger,metering", ids(r.layers).join(","));
     var f = row(r, "ledger").fit;
-    check("(b) light on labs + low limit: ledger fit is 29/8 = 3.625", f.num === 29 && f.den === 8 && approx(f.value, 3.625));
+    check("(b) light on labs + low limit: ledger fit is 24/7", f.num === 24 && f.den === 7 && approx(f.value, 24 / 7));
     var notes = B.explain(r, DATA, METHOD).notes.join(" ");
-    check("(b) light on labs + low limit: the explanation names the supporting measure and its invasiveness word",
-      notes.indexOf("Interconnect bandwidth cap is left out: its supporting measure, Physical chip inspection, is above the invasiveness limit (Heavy).") !== -1, notes);
+    check("(b) light on labs + low limit: the explanation names each mechanism left out and its invasiveness word",
+      notes.indexOf("Interconnect bandwidth cap is left out: its invasiveness for AI labs (Moderate) is above the limit.") !== -1, notes);
   })();
 
-  // ---------- (c) "Relevance to pacing" as the priority ----------
+  // ---------- (c) "Light on AI labs" as the priority, with no limit. Real data. ----------
   (function () {
-    var r = B.buildPackage(DATA, METHOD, { priorities: ["effectiveness"] });
-    check("(c) relevance to pacing: effectiveness has weight 3", r.weights.effectiveness === 3);
-    var f = row(r, "bandwidth");
-    check("(c) relevance to pacing: the bandwidth cap's fit is exactly 3.0 and counts as 'at least 3.0'", f.fit.num === 24 && f.fit.den === 8 && f.meetsThreshold);
-    check("(c) relevance to pacing: evaluations (fit 25/8) are selected", row(r, "evaluations").fit.num === 25 && ids(r.layers).indexOf("evaluations") !== -1);
-    check("(c) relevance to pacing: metering (fit 23/8) is left out on fit",
-      r.excluded.filter(function (e) { return e.id === "metering" && e.reason === "fit"; }).length === 1);
-    check("(c) relevance to pacing: layers run ledger, evaluations, inspections, bandwidth cap", ids(r.layers).join(",") === "ledger,evaluations,inspections,bandwidth", ids(r.layers).join(","));
+    var r = B.buildPackage(DATA, METHOD, { priorities: ["invasiveness"] });
+    check("(c) light on labs: invasiveness has weight 3", r.weights.invasiveness === 3);
+    var f = row(r, "evaluations");
+    check("(c) light on labs: evaluations' fit is exactly 3.0 (21/7) and counts as 'at least 3.0'", f.fit.num === 21 && f.fit.den === 7 && f.meetsThreshold);
+    check("(c) light on labs: metering (fit 22/7) is selected", row(r, "metering").fit.num === 22 && ids(r.layers).indexOf("metering") !== -1);
+    check("(c) light on labs: inspections (fit 20/7) are left out on fit",
+      r.excluded.filter(function (e) { return e.id === "inspections" && e.reason === "fit"; }).length === 1);
+    check("(c) light on labs: the package holds the ledger, evaluations and metering", ids(r.layers).slice().sort().join(",") === "evaluations,ledger,metering", ids(r.layers).join(","));
   })();
+
+  // A copy of the data in which the bandwidth cap detects violations well (5), so that it is selected on fit.
+  // In the real data no choice of priorities selects it, and the rules about its supporting measures would go unchecked.
+  function withStrongCap() {
+    var altered = clone(DATA);
+    tool(altered, "bandwidth").scores.verifiability.score = 5;
+    return altered;
+  }
 
   // ---------- (d) choosing the bandwidth cap pulls in inspections, and through them the ledger ----------
   (function () {
@@ -126,18 +134,21 @@
     var alone = B.resolveDependencies(["metering", "evaluations"], DATA.interventions);
     check("(d) metering and evaluations pull in nothing", alone.ids.join(",") === "metering,evaluations", alone.ids.join(","));
 
-    // Real data, full package: the supporting measures come first.
-    var r = B.buildPackage(DATA, METHOD, { priorities: ["effectiveness", "verifiability"] });
-    check("(d) a package with the bandwidth cap runs ledger, inspections, bandwidth cap", ids(r.layers).join(",") === "ledger,inspections,bandwidth", ids(r.layers).join(","));
-    check("(d) the ledger layer lists inspections among what it supports", layer(r, "ledger").supportFor.indexOf("inspections") !== -1);
-    check("(d) the chain labels the ledger 'Supporting measure'", B.describeChain(r, DATA)[0].label === "Supporting measure");
+    // Synthetic, full package: the supporting measures come first.
+    var strong = withStrongCap();
+    var r = B.buildPackage(strong, METHOD, { priorities: ["verifiability"] });
+    check("(d) synthetic: the bandwidth cap (fit 27/7) is selected, inspections (20/7) are not", row(r, "bandwidth").fit.num === 27 && r.selected.join(",") === "ledger,bandwidth", r.selected.join(","));
+    check("(d) synthetic: a package with the bandwidth cap runs ledger, inspections, bandwidth cap", ids(r.layers).join(",") === "ledger,inspections,bandwidth", ids(r.layers).join(","));
+    check("(d) synthetic: inspections come in as a supporting measure only", layer(r, "inspections") && layer(r, "inspections").role === "supporting");
+    check("(d) synthetic: the ledger layer lists inspections among what it supports", layer(r, "ledger").supportFor.indexOf("inspections") !== -1);
+    check("(d) synthetic: the chain labels the ledger 'Supporting measure'", B.describeChain(r, strong)[0].label === "Supporting measure");
 
     // Synthetic: lower the ledger's scores so that it no longer qualifies on fit.
     // It must still come in, with the role "supporting" and a note saying why.
-    var altered = clone(DATA);
+    var altered = withStrongCap();
     var ledger = tool(altered, "ledger");
-    ["effectiveness", "coverage", "verifiability", "robustness"].forEach(function (k) { ledger.scores[k].score = 1; });
-    var s = B.buildPackage(altered, METHOD, { priorities: ["effectiveness"] });
+    BENEFITS.forEach(function (k) { ledger.scores[k].score = 1; });
+    var s = B.buildPackage(altered, METHOD, { priorities: ["verifiability"] });
     check("(d) synthetic: a ledger that fails on fit is still added, as a supporting measure",
       layer(s, "ledger") && layer(s, "ledger").role === "supporting" && s.selected.indexOf("ledger") === -1);
     var notes = B.explain(s, altered, METHOD).notes.join(" ");
@@ -147,26 +158,29 @@
 
   // ---------- further checks ----------
 
-  // A constraint excludes a mechanism that another mechanism needs. Real data.
+  // A constraint excludes a mechanism that another mechanism needs. Synthetic: the bandwidth cap is
+  // selected on fit and is itself within the low limit (2), while inspections, which it needs, are not.
   (function () {
-    var r = B.buildPackage(DATA, METHOD, { priorities: ["effectiveness"], maxInvasiveness: "medium" });
-    check("(e) medium limit: inspections are above the limit and are not added as a supporting measure", !layer(r, "inspections"));
+    var altered = withStrongCap();
+    tool(altered, "bandwidth").scores.invasiveness.score = 2;
+    var r = B.buildPackage(altered, METHOD, { priorities: ["verifiability"], maxInvasiveness: "low" });
+    check("(e) low limit: inspections are above the limit and are not added as a supporting measure", !layer(r, "inspections"));
     var bw = r.excluded.filter(function (e) { return e.id === "bandwidth"; })[0];
-    check("(e) medium limit: the bandwidth cap (fit exactly 3.0, invasiveness within the limit) is omitted because of inspections",
-      bw && bw.reason === "supportingMeasure" && bw.meetsThreshold && row(r, "bandwidth").withinLimit && !layer(r, "bandwidth"));
-    check("(e) medium limit: evaluations are left out for invasiveness",
+    check("(e) low limit: the bandwidth cap (fit above 3.0, invasiveness within the limit) is omitted because of inspections",
+      bw && bw.reason === "supportingMeasure" && bw.blockedBy.join(",") === "inspections" && bw.meetsThreshold && row(r, "bandwidth").withinLimit && !layer(r, "bandwidth"));
+    check("(e) low limit: evaluations are left out for invasiveness",
       r.excluded.filter(function (e) { return e.id === "evaluations" && e.reason === "invasiveness"; }).length === 1);
-    check("(e) medium limit: the package is the ledger alone", ids(r.layers).join(",") === "ledger", ids(r.layers).join(","));
-    var notes = B.explain(r, DATA, METHOD).notes.join(" ");
-    check("(e) medium limit: the conflict is reported, naming the supporting measure and its invasiveness word",
-      notes.indexOf("Interconnect bandwidth cap is left out: its supporting measure, Physical chip inspection, is above the invasiveness limit (Heavy).") !== -1, notes);
-    check("(e) medium limit: no note says a mechanism above the limit is still needed", !/still needed/.test(notes), notes);
+    check("(e) low limit: the package is the ledger alone", ids(r.layers).join(",") === "ledger", ids(r.layers).join(","));
+    var notes = B.explain(r, altered, METHOD).notes.join(" ");
+    check("(e) low limit: the conflict is reported, naming the supporting measure and its invasiveness word",
+      notes.indexOf("Interconnect bandwidth cap is left out: its supporting measure, Physical chip inspection, is above the invasiveness limit (Moderate).") !== -1, notes);
+    check("(e) low limit: no note says a mechanism above the limit is still needed", !/still needed/.test(notes), notes);
   })();
 
   // The other side's stance: one trailing-state note per mechanism in the package, whatever the choices.
   (function () {
     var plain = B.buildPackage(DATA, METHOD, {});
-    var picky = B.buildPackage(DATA, METHOD, { priorities: ["effectiveness", "verifiability"], maxInvasiveness: "medium" });
+    var picky = B.buildPackage(DATA, METHOD, { priorities: ["targeting", "verifiability"], maxInvasiveness: "medium" });
     [plain, picky].forEach(function (r, i) {
       var which = i === 0 ? "no choices" : "priorities and a medium limit";
       check("(f) " + which + ": one trailing-state note per mechanism in the package",
@@ -184,10 +198,10 @@
   // Orientation and input handling.
   (function () {
     var burden = METHOD.criteria.filter(function (c) { return c.id === "burden"; })[0];
-    var eff = METHOD.criteria.filter(function (c) { return c.id === "effectiveness"; })[0];
-    check("(g) orientation: burden 4 becomes 2, relevance to pacing 4 stays 4", B.orientScore(burden, 4) === 2 && B.orientScore(eff, 4) === 4);
-    var n = B.normaliseChoices({ priorities: ["effectiveness", "coverage", "verifiability", "robustness", "nonsense", "coverage"] }, METHOD);
-    check("(g) at most three priorities are kept, unknown ones dropped", n.priorities.join(",") === "effectiveness,coverage,verifiability", n.priorities.join(","));
+    var benefit = METHOD.criteria.filter(function (c) { return c.id === "verifiability"; })[0];
+    check("(g) orientation: burden 4 becomes 2, detecting violations 4 stays 4", B.orientScore(burden, 4) === 2 && B.orientScore(benefit, 4) === 4);
+    var n = B.normaliseChoices({ priorities: ["targeting", "verifiability", "robustness", "burden", "nonsense", "verifiability"] }, METHOD);
+    check("(g) at most three priorities are kept, unknown ones dropped", n.priorities.join(",") === "targeting,verifiability,robustness", n.priorities.join(","));
   })();
 
   // Synthetic: nothing reaches 3.0, so the single best is shown, with a note that it falls short.
@@ -195,11 +209,11 @@
     var altered = clone(DATA);
     altered.interventions.forEach(function (iv) {
       iv.dependsOn = [];
-      ["effectiveness", "coverage", "verifiability", "robustness"].forEach(function (k) { iv.scores[k].score = 1; });
+      BENEFITS.forEach(function (k) { iv.scores[k].score = 1; });
       iv.scores.burden.score = 5;
       iv.scores.invasiveness.score = 5;
     });
-    altered.interventions[1].scores.coverage.score = 2;
+    altered.interventions[1].scores.targeting.score = 2;
     var r = B.buildPackage(altered, METHOD, {});
     check("(h) synthetic: when none qualifies, only the single best is shown", r.noneQualify && ids(r.layers).join(",") === "inspections", ids(r.layers).join(","));
     check("(h) synthetic: the explanation says no option fits well", /No option fits the priorities well/.test(B.explain(r, altered, METHOD).why.join(" ")));
@@ -283,6 +297,7 @@
   // Synthetic: two supporting measures above the ceiling are both named.
   (function () {
     var altered = clone(DATA);
+    tool(altered, "inspections").scores.invasiveness.score = 4;
     tool(altered, "ledger").scores.invasiveness.score = 5;
     var r = B.buildPackage(altered, METHOD, { maxInvasiveness: "medium" });
     var notes = B.explain(r, altered, METHOD).notes.join(" ");
@@ -294,7 +309,9 @@
   (function () {
     var altered = clone(DATA);
     var bw = tool(altered, "bandwidth");
-    ["effectiveness", "coverage", "verifiability", "robustness"].forEach(function (k) { bw.scores[k].score = 1; });
+    BENEFITS.forEach(function (k) { bw.scores[k].score = 1; });
+    bw.scores.invasiveness.score = 2;
+    tool(altered, "inspections").scores.invasiveness.score = 4;
     var r = B.buildPackage(altered, METHOD, { maxInvasiveness: "low" });
     var notes = B.explain(r, altered, METHOD).notes.join(" ");
     check("(j) synthetic: a blocked candidate below the fit threshold is reported with both reasons",
@@ -344,8 +361,13 @@
       B.normaliseChoices({ rule: "release-gating" }, METHOD).rule === "release-gating" && B.normaliseChoices({}, METHOD).rule === "any");
 
     var r = B.buildPackage(DATA, METHOD, { rule: "release-gating" });
-    check("(k) release gating: evaluations establish part of it and are included whatever their fit; the ledger and metering add evidence",
-      ids(r.layers).join(",") === "ledger,evaluations,metering" && !r.rows.filter(function (row) { return row.id === "evaluations"; })[0].meetsThreshold, ids(r.layers).join(","));
+    check("(k) release gating: evaluations establish part of it; the ledger and metering add evidence",
+      ids(r.layers).join(",") === "ledger,evaluations,metering", ids(r.layers).join(","));
+    var weak = clone(DATA);
+    BENEFITS.forEach(function (k) { tool(weak, "evaluations").scores[k].score = 1; });
+    var w = B.buildPackage(weak, METHOD, { rule: "release-gating", priorities: ["verifiability"] });
+    check("(k) synthetic: a mechanism that establishes part of the chosen rule is included whatever its fit",
+      ids(w.layers).indexOf("evaluations") !== -1 && !w.rows.filter(function (row) { return row.id === "evaluations"; })[0].meetsThreshold, ids(w.layers).join(","));
     check("(k) release gating: the two mechanisms with no bearing are excluded for the rule",
       r.excluded.length === 2 && r.excluded.every(function (ex) { return ex.reason === "rule"; }), JSON.stringify(r.excluded.map(function (ex) { return ex.id + ":" + ex.reason; })));
     var text = B.explain(r, DATA, METHOD);
@@ -366,7 +388,7 @@
       none.noneWithinLimit && none.coverage === null && /No mechanism that bears on the rule/.test(B.explain(none, heavy, METHOD).why[0]), B.explain(none, heavy, METHOD).why[0]);
 
     var unknown = B.buildPackage(DATA, METHOD, { rule: "no-such-rule" });
-    check("(k) an unknown rule id falls back to 'any'", unknown.choices.rule === "any" && ids(unknown.layers).join(",") === "ledger,metering,inspections,bandwidth", ids(unknown.layers).join(","));
+    check("(k) an unknown rule id falls back to 'any'", unknown.choices.rule === "any" && ids(unknown.layers).join(",") === "ledger,evaluations", ids(unknown.layers).join(","));
 
     var pause = B.buildPackage(DATA, METHOD, { rule: "training-pause" });
     check("(k) training pause, no priority: every mechanism bears on it, so every mechanism is in the package", ids(pause.layers).join(",") === "ledger,evaluations,metering,inspections,bandwidth", ids(pause.layers).join(","));
@@ -483,7 +505,9 @@
     check("(m) no mechanism in a package breaks a limit that was set",
       light.layers.every(function (l) { return B.violations(DATA.interventions.filter(function (iv) { return iv.id === l.id; })[0], light.choices, METHOD, DATA).length === 0; }));
     var burdened = clone(DATA);
-    burdened.interventions.forEach(function (iv) { if (iv.id === "ledger") { iv.scores.burden.score = 5; iv.scores.invasiveness.score = 1; } });
+    // Burdens set here: the ledger 5, inspections 4 (both above a medium limit), the others within it.
+    var burdens = { ledger: 5, inspections: 4, evaluations: 3, bandwidth: 3, metering: 2 };
+    burdened.interventions.forEach(function (iv) { iv.scores.burden.score = burdens[iv.id]; if (iv.id === "ledger") { iv.scores.invasiveness.score = 1; } });
     var chain = B.buildPackage(burdened, METHOD, { maxBurden: "medium" });
     var chainEx = chain.excluded.filter(function (ex) { return ex.id === "bandwidth"; })[0];
     check("(m) synthetic: a supporting measure above the burden limit takes the mechanism that needs it out, and the note says so",

@@ -145,8 +145,11 @@ details[open] > summary .disclosure-icon { transform: rotate(225deg) translate(-
 .rank-none { border-color: transparent; color: #7a8780; min-width: 0; }
 .rank-legend { display: flex; flex-wrap: wrap; gap: .65rem 1.3rem; list-style: none; padding: 0; font-size: .72rem; color: var(--muted); }
 .rank-legend .rank { margin-right: .3rem; }
-.score-key { min-width: 38rem; }
-.score-key th:first-child { width: 25%; }
+.score-key { min-width: 0; }
+.score-key th:first-child { width: 24%; }
+.score-key .levels { margin: 0; padding-left: 1.3rem; }
+.score-key .levels li { margin: 0 0 .3rem; padding-left: .2rem; }
+.score-key .levels li:last-child { margin-bottom: 0; }
 
 /* The whole card opens the report; one descriptive link per card is keyboard-focusable. */
 .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; list-style: none; padding: 0; margin: 1.8rem 0 0; }

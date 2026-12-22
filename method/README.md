@@ -15,11 +15,11 @@ What the site says about a proposal (its pacing rules, its three filter values, 
 
 ### 2. Scoring a verification mechanism (`scoring/`)
 
-- `Scoring method.md`: the method. Its first part is the method the scores on the site still follow. Its second part, "Proposed revision", is a draft: five criteria with five defined levels each; one model, fixed in advance, scores each mechanism in five separate runs from a sheet of passages quoted from the sources; one person then checks every score.
+- `Scoring method.md`: the method. Part 1 is the earlier method, kept for the record. Part 2 is the method the scores on the site follow: five criteria with five defined levels each; one model, fixed in advance, scores each mechanism in five separate runs from a sheet of passages quoted from the sources; one person then checks every score. Part 2 is written to be read on its own, and follows one score from its sources to the site as a worked example.
 - `Prompts.md`: the two prompts (preparing the sheet of passages; scoring from it).
-- `scoring.py`: the steps that need no judgement: making a round, filling the prompts, checking every passage against its source, combining the runs, building the page for the human check.
+- `scoring.py`: the steps that need no judgement: making a round, filling the prompts, checking every passage against its source, combining the runs, building the page for the human check, and writing the scores as the site shows them.
 - `Source files.json`: the sources each mechanism's sheet is prepared from.
-- `Rounds/`: the record of every round: the prompts and scales as used, the sheets, every run's answer, the combined scores and notes on what was done.
+- `Rounds/`: the record of every round: the prompts and scales as used, the sheets, every run's answer, the combined scores and notes on what was done. A round's `Scores for the site.json` is the file the site's data is a copy of.
 
 ## What is left out, and why
 

@@ -9,7 +9,11 @@ Standard library only. It reads files and changes none.
 
 Sources it compares against (kept in a private drafting folder, not in this repository):
   - Website text.md                       all wording shown on the site, with its links
-  - Background mapping of ... .md (x5)    scores, stances, justifications and the sources list
+  - Scoring/Rounds/<round>/Scores for the site.json   every score, with its justification, its
+                                          confidence and its failure scenario; the round is the one
+                                          named in data/interventions.js ("scoring"), and its
+                                          scales.json gives the five levels of each criterion
+  - Background mapping of ... .md (x5)    stances and the sources list
 
 Local settings. The validator reads tools/local_settings.json, which is git-ignored
 because it describes the private drafting folder. Its format:
@@ -39,9 +43,10 @@ What it checks
       labels, Low/Medium/High and Light/Moderate/Heavy, stance names,
       "Learn more →", "← All tools", "Sources", "Glossary"). Links are part of the text:
       "[text](url)" in Website text.md must appear unchanged in the data.
-  (b) Every score and stance equals the one in the tool's mapping ("Step 1" scores table).
-      The same goes for each justification (the bullet under the table), after removing
-      the markers listed in "leave_out_of_justifications".
+  (b) Every score, justification, confidence and failure scenario equals the one in the
+      scoring round's "Scores for the site.json", and the key under "How we score" gives each
+      criterion's five levels word for word as that round's scales.json has them. Every
+      stance equals the one in the tool's mapping ("Step 1" table).
   (c) Every tool's sources list equals the mapping's "# Sources" list, links included,
       except the entries listed in "leave_out_of_sources".
   Proposals. Each proposal is one record in data/interventions.js ("proposalRecords") and one
@@ -78,13 +83,8 @@ MAPPINGS = {
     "metering": "Background mapping of cloud workload metering.md",
 }
 
-CRITERIA = ["effectiveness", "coverage", "verifiability", "burden", "robustness", "invasiveness"]
-# Column of the mapping's scores table -> criterion (matched on the header text).
-COLUMN_KEYS = {"effectiveness": "effectiveness", "coverage": "coverage", "verifiability": "verifiab",
-               "burden": "burden", "robustness": "robust", "invasiveness": "invasive"}
-# Label of the bullet under the table -> criterion.
-BULLET_LABELS = {"effectiveness": "Effectiveness", "coverage": "Coverage", "verifiability": "Verifiability",
-                 "burden": "Regulatory burden", "robustness": "Robustness", "invasiveness": "Invasiveness for labs"}
+CRITERIA = ["targeting", "verifiability", "robustness", "burden", "invasiveness"]
+CONFIDENCE = ["high", "medium", "low"]
 ACTORS = ["labs", "chipCloudFirms", "leadingState", "trailingState"]
 ACTOR_WEBSITE = {"labs": "AI labs", "chipCloudFirms": "Chip and cloud firms",
                  "leadingState": "A leading state", "trailingState": "A trailing state"}
@@ -96,7 +96,7 @@ STANCES = ["cooperate", "circumvent", "undermine"]
 TOOL_KEYWORDS = {"ledger": ["ledger"], "inspections": ["inspection"], "evaluations": ["evaluation"],
                  "bandwidth": ["interconnect", "bandwidth"], "metering": ["metering"]}
 # Top-level fields of data/interventions.js (anything else is left over from an older version).
-DATA_KEYS = ["siteTitle", "introduction", "methodology", "summary", "proposals", "proposalRecords", "bibliography", "ranking", "rules", "builder", "strategy", "mechanisms", "requirements", "asks", "objectives", "interventions"]
+DATA_KEYS = ["siteTitle", "introduction", "methodology", "summary", "proposals", "proposalRecords", "bibliography", "ranking", "rules", "builder", "strategy", "mechanisms", "requirements", "asks", "objectives", "interventions", "scoring"]
 # Section titles in data/method.js.
 TITLE_KEYS = ["summary", "methodology", "proposals", "tools", "builder", "appendix", "howWeScore", "glossary"]
 # The four routes to more capable AI (Agenda section 3.2), as the "routes" field of each tool names them,
@@ -742,13 +742,6 @@ def parse_mapping(path):
     return {"header": header, "row": row, "bullets": bullets, "sources": sources}
 
 
-def column_index(header, criterion):
-    for i, cell in enumerate(header):
-        if COLUMN_KEYS[criterion] in cell.lower():
-            return i
-    return None
-
-
 def mapping_stances(cell):
     """{actor: [stance words in the order they appear]} from the Incentive compatibility cell."""
     labels = [ACTOR_MAPPING[a] + ": " for a in ACTORS]
@@ -895,6 +888,8 @@ def check_structure(data, method, glossary):
             if isinstance(s, bool) or not isinstance(s, int) or not 1 <= s <= 5:
                 error("%s.scores.%s.score: must be a whole number from 1 to 5, found %r" % (n, c, s))
             present("%s.scores.%s.justification" % (n, c), e.get("justification"))
+            if e.get("confidence") not in CONFIDENCE:
+                error("%s.scores.%s.confidence: must be one of %s, found %r" % (n, c, CONFIDENCE, e.get("confidence")))
         for a in ACTORS:
             st = iv.get("stances", {}).get(a)
             if not isinstance(st, list) or not st or any(x not in STANCES for x in st):
@@ -1207,16 +1202,19 @@ def check_site_text(data, method, glossary, web):
     blocks = web.get("how_we_score", {}).get("blocks", [])
     paras = [b[1] for b in blocks if b[0] == "p"]
     tables = [b[1] for b in blocks if b[0] == "table"]
-    if len(paras) != 3 or len(tables) != 1:
-        error("Website text.md: 'How we score' should hold three paragraphs and one table; found %d and %d" % (len(paras), len(tables)))
+    if len(paras) != 6 or len(tables) != 1:
+        error("Website text.md: 'How we score' should hold six paragraphs and one table; found %d and %d" % (len(paras), len(tables)))
     else:
         eq("how we score: first paragraph", how.get("intro"), paras[0])
         eq("how we score: table header", how.get("table", {}).get("header"), tables[0][0])
         eq("how we score: table rows", how.get("table", {}).get("rows"), tables[0][1:])
-        eq("how we score: expected behaviours", how.get("expected"), paras[1])
-        eq("how we score: our classifications", how.get("classifications"), paras[2])
+        eq("how we score: the two rules", how.get("rules"), paras[1])
+        eq("how we score: how a score is produced", how.get("procedure"), paras[2])
+        eq("how we score: what has been checked", how.get("checked"), paras[3])
+        eq("how we score: expected behaviours", how.get("expected"), paras[4])
+        eq("how we score: our classifications", how.get("classifications"), paras[5])
         labels = [c.get("label") for c in method.get("criteria", [])]
-        eq("how we score: the 'Shown as' column names the six criteria, in order", [r[0] for r in tables[0][1:]], labels)
+        eq("how we score: the 'Shown as' column names the criteria, in order", [r[0] for r in tables[0][1:]], labels)
 
     # Glossary: the same terms as Website text.md, with word-for-word definitions.
     by_term = {g.get("term"): g for g in glossary}
@@ -1249,6 +1247,7 @@ def check_glossary(glossary, web):
         + web["tool_descriptions"] + web["tools_intro"]
         + web["builder"]["intro"] + [web["builder"]["supportingLead"]] + web["builder"]["supporting"] + web["builder"]["closing"]
         + [b[1] for b in web["how_we_score"]["blocks"] if b[0] == "p"]
+        + [" ".join(r) for b in web["how_we_score"]["blocks"] if b[0] == "table" for r in b[1]]
         + [" ".join(str(v) for v in json.dumps(web["tools"], ensure_ascii=False).split())]
     )
     for g in glossary:
@@ -1260,9 +1259,51 @@ def check_glossary(glossary, web):
         ok("%d terms, all with the definitions of Website text.md" % len(glossary))
 
 
+def slug(name):
+    return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+
+
+def check_scores(data, method, docs):
+    """(b) every score against the scoring round the data names, and the key against that round's scales."""
+    print("\n4. Scores against the scoring round  [check (b)]")
+    before = len(errors)
+    scoring = data.get("scoring") or {}
+    folder = docs / "Scoring" / "Rounds" / str(scoring.get("round"))
+    try:
+        site = json.loads((folder / "Scores for the site.json").read_text(encoding="utf-8"))
+        scales = json.loads((folder / "scales.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        error("could not read the scoring round named in the data (%r): %s" % (scoring.get("round"), exc))
+        return
+    compare("scoring: the round, its model, its number of runs and how many scores a person has checked",
+            scoring, {"round": site["round"], "model": site["model"], "runs": site["runs"], "checkedByAPerson": site["checked_by_a_person"]})
+    levels = {c["id"]: c["levels"] for c in scales["criteria"]}
+    key = {r[0]: r[1:] for r in method.get("howWeScore", {}).get("table", {}).get("rows", [])}
+    for c in method.get("criteria", []):
+        compare("how we score: the five levels of '%s' (site vs the round's scales)" % c.get("label"), key.get(c.get("label")), levels.get(slug(c.get("technical", ""))))
+    for iv in data["interventions"]:
+        n = iv.get("id")
+        source = site["mechanisms"].get(n)
+        if source is None:
+            error("%s: not scored in round %s" % (n, site["round"]))
+            continue
+        for c in method.get("criteria", []):
+            s = source.get(slug(c.get("technical", "")))
+            if s is None:
+                error("%s.%s: no score in round %s" % (n, c["id"], site["round"]))
+                continue
+            want = {"score": s["level"], "justification": s["justification"], "confidence": s["confidence"]}
+            if "scenario" in s:
+                want["scenario"] = s["scenario"]
+            compare("%s.%s (site vs round %s)" % (n, c["id"], site["round"]), iv["scores"].get(c["id"]), want)
+    if len(errors) == before:
+        ok("%d mechanisms: every score, justification, confidence and failure scenario matches round %s (%s, %d runs; %d of %d scores checked by a person)"
+           % (len(data["interventions"]), site["round"], site["model"], site["runs"], site["checked_by_a_person"], site["scores"]))
+
+
 def check_mappings(data, docs):
-    """(b) scores, stances, justifications; (c) sources."""
-    print("\n4. Scores, stances, justifications and sources against the mappings  [checks (b) and (c)]")
+    """Stances; (c) sources."""
+    print("\n5. Stances and sources against the mappings  [checks (b) and (c)]")
     for iv in data["interventions"]:
         n = iv.get("id")
         before = len(errors)
@@ -1284,18 +1325,6 @@ def check_mappings(data, docs):
             continue
         header, row = m["header"], m["row"]
 
-        for c in CRITERIA:
-            idx = column_index(header, c)
-            if idx is None or idx >= len(row) or not re.fullmatch(r"[1-5]", row[idx]):
-                error("%s.%s: no score from 1 to 5 in the mapping's table" % (n, c))
-                continue
-            compare("%s.%s score (site vs %s)" % (n, c, fname), iv["scores"][c]["score"], int(row[idx]))
-            bullet = m["bullets"].get(BULLET_LABELS[c])
-            if bullet is None:
-                error("%s.%s: no bullet '%s' under the table in %s" % (n, c, BULLET_LABELS[c], fname))
-            else:
-                compare("%s.%s justification" % (n, c), iv["scores"][c]["justification"], bullet)
-
         idx = next((i for i, h in enumerate(header) if "incentive" in h.lower()), None)
         stances = mapping_stances(row[idx]) if idx is not None else None
         if stances is None:
@@ -1306,7 +1335,7 @@ def check_mappings(data, docs):
 
         compare("%s: sources list (site vs %s)" % (n, fname), iv["sources"], m["sources"])
         if len(errors) == before:
-            ok("%s: scores, stances, justifications and %d sources match %s" % (n, len(m["sources"]), fname))
+            ok("%s: stances and %d sources match %s" % (n, len(m["sources"]), fname))
 
 
 def main():
@@ -1347,6 +1376,7 @@ def main():
     if not errors:
         check_site_text(data, method, glossary, web)
         check_glossary(glossary, web)
+        check_scores(data, method, DOCS)
         check_mappings(data, DOCS)
     else:
         print("\n  (The other checks are skipped until the structure is fixed.)")

@@ -1,9 +1,12 @@
 // Pacing explorer: the data behind every page.
 //
-// Wording is copied exactly from "Website text.md", links included; scores, stances and
-// justifications are copied from each tool's background mapping, and the sources list too
-// (kept in the project's private drafting folder, not in this repository). Some mapping
-// text is deliberately left out; the validator's local settings list which.
+// Wording is copied exactly from "Website text.md", links included. Each score, with its
+// justification, its confidence and (for detecting violations) its failure scenario, is copied
+// from the scoring round named under "scoring": the file "Scores for the site.json" of that
+// round, a copy of which is in method/scoring/Rounds/. Stances and the sources list are copied
+// from each tool's background mapping (kept in the project's private drafting folder, not in
+// this repository). Some mapping text is deliberately left out; the validator's local settings
+// list which.
 // Do not edit by hand without also changing the source: run
 //     python3 tools/validate_data.py
 // afterwards. It fails if anything here differs from its source.
@@ -956,29 +959,31 @@ window.PACING_DATA = {
       "name": "Chip production ledger",
       "description": "A register of every advanced AI chip, recording who made it, who holds it and where it is. It makes the world's AI computing power countable, so that limits on it can be checked.",
       "scores": {
-        "effectiveness": {
-          "score": 3,
-          "justification": "verifies chip stocks and locations, so that caps on chip stocks or production, and rules on where chips sit, can be checked; respecting these directly limits computing power. Algorithms, post-training and elicitation stay open."
-        },
-        "coverage": {
+        "targeting": {
           "score": 4,
-          "justification": "new production and large holdings well covered; legacy stock, small clusters and non-parties are the gaps."
+          "justification": "Data-center AI chips are a small, distinct subset of all chips, so other industries and hobbyists are hardly affected, but the ledger covers every AI chip whatever its use, so the spillover falls on civilian and commercial AI computing that uses the same hardware.",
+          "confidence": "high"
         },
         "verifiability": {
           "score": 3,
-          "justification": "concentrated supply chain and rich paper trails; weak against state concealment and small clusters."
-        },
-        "burden": {
-          "score": 3,
-          "justification": "reporting, audits and customs checks; serial-level lifecycle tracking of millions of chips a year must be automated [Pause Button]. Consolidation and inspections raise it further."
+          "justification": "Declared chips can be traced through sales and supply-chain records, but a state that hides its own existing stock would show up mainly as gaps in the count or circumstantial evidence, the other state could not force it to register the chips, and auditors could not rule out hidden stock.",
+          "confidence": "high",
+          "scenario": "A state requisitions or diverts chips made before the agreement, keeps them out of the census and conceals them on its own territory."
         },
         "robustness": {
+          "score": 3,
+          "justification": "The covert-evasion margin is estimated to survive roughly six-fold training-efficiency gains in the weaker concealment scenario and more with better cooperation, so it erodes gradually, but the chip threshold must be actively lowered and the census completed as efficiency improves, while indigenous supply chains can grow outside the ledger.",
+          "confidence": "medium"
+        },
+        "burden": {
           "score": 4,
-          "justification": "degrades gracefully if gaps are measured; reusable across regimes; thresholds need continual revision."
+          "justification": "Manufacturers and states report to a registry kept by an international technical body, with national regulators or international inspectors auditing and spot-checking records, which goes beyond a new body with periodic audits but does not clearly require a standing international inspectorate.",
+          "confidence": "high"
         },
         "invasiveness": {
           "score": 2,
-          "justification": "low effort (records they already keep), but reveals compute stock and sites."
+          "justification": "The ledger shows chip counts and sites rather than models, data or workloads, and draws largely on records held outside the lab, such as manufacturers' and distributors' sales records, so neither adjustment for sensitive disclosure or privacy-preserving techniques applies.",
+          "confidence": "high"
         }
       },
       "stances": {
@@ -1079,29 +1084,31 @@ window.PACING_DATA = {
       "name": "Physical chip inspection",
       "description": "Inspectors visit facilities to check that the chips there match what was declared. Inspection keeps the ledger honest and can confirm that chips are switched off or sealed.",
       "scores": {
-        "effectiveness": {
+        "targeting": {
           "score": 3,
-          "justification": "verifies that chips are present, switched off or sealed, and that factories are not producing them; respecting these rules directly limits computing power. It does not verify how chips are used."
-        },
-        "coverage": {
-          "score": 2,
-          "justification": "declared sites only; reach grows with the ledger and intelligence."
+          "justification": "Inspections check hardware rather than what it is used for, so they fall on any site with AI chips and can require chips to be temporarily deactivated and removed, but they do not stop chips from being used and disruption to everyday AI use can be kept small, which amounts to some spillover.",
+          "confidence": "high"
         },
         "verifiability": {
           "score": 3,
-          "justification": "strong snapshot of declared sites; weak between visits and blind to undeclared sites unless continuous monitoring and intelligence are added."
-        },
-        "burden": {
-          "score": 4,
-          "justification": "a trained, vetted inspectorate, access rights, warrants and dispute procedures; proper checks take chips offline to attest them [CSET]. Continuous monitoring and challenge inspections push it to the maximum."
+          "justification": "Inspections can detect diversion of declared chips with high probability, but they say nothing about sites nobody declared, a state can leave a hidden stockpile out of its declaration, and suspected sites must first be identified by other methods and can be refused to inspectors.",
+          "confidence": "high",
+          "scenario": "A state keeps chips at an undeclared site and does not declare them, so no inspector visits."
         },
         "robustness": {
-          "score": 3,
-          "justification": "easy to adjust and lift; fragile to withdrawal of access in a crisis."
+          "score": 4,
+          "justification": "Methods, frequency and scope are easy to adjust and an agreement can build in a procedure for updating them, and visits can stop at once, but restarting after a breakdown is hard and distributed training across small clusters complicates the checks, so it falls short of adapting by design.",
+          "confidence": "high"
+        },
+        "burden": {
+          "score": 5,
+          "justification": "Periodic visits to declared sites alone are a moderate effort, but the short-notice inspections and continuous monitoring that other states would need to rely on the result require a standing international body comparable to nuclear safeguards, with a trained, vetted inspectorate and a potentially large standing unit of inspectors.",
+          "confidence": "high"
         },
         "invasiveness": {
-          "score": 4,
-          "justification": "high: downtime while chips are attested, and inspectors see layouts, security and network topology."
+          "score": 3,
+          "justification": "Inspectors visit data centres to count and authenticate chips, sometimes removing them from racks, which is on-site inspection of declared facilities; they may see layouts, security arrangements and customers, but no passage says they read weights, code or training data, so no adjustment applies.",
+          "confidence": "high"
         }
       },
       "stances": {
@@ -1205,29 +1212,31 @@ window.PACING_DATA = {
       "name": "Independent capability evaluation",
       "description": "Independent experts test new AI models for dangerous capabilities before release or further training. It is the only mechanism here that measures capability itself.",
       "scores": {
-        "effectiveness": {
+        "targeting": {
           "score": 4,
-          "justification": "verifies capability thresholds, which every route feeds into (compute, algorithms, post-training, elicitation), but only at a gate on submitted models."
-        },
-        "coverage": {
-          "score": 3,
-          "justification": "precisely targeted at hazards; misses unsubmitted models, internal use, and risks without tests."
+          "justification": "Evaluations restrict only models that show dangerous capabilities and measure capability itself, but a model that passes a dangerous-capability test is not necessarily dangerous and test quality drives false positives, so the remaining spillover falls on models that closely resemble the dangerous ones.",
+          "confidence": "high"
         },
         "verifiability": {
           "score": 2,
-          "justification": "hard to prove that the tested model is the deployed one, or that elicitation was complete; says nothing about compute."
-        },
-        "burden": {
-          "score": 3,
-          "justification": "accredited evaluators, scarce experts, secure infrastructure, and mutual recognition between states."
+          "justification": "Evaluations act only on models that labs choose to submit, catching an unsubmitted model requires other mechanisms that track computing power, and external evaluations currently rely almost entirely on trust in the developer, so detection by this mechanism alone depends on what the violator itself hands over.",
+          "confidence": "high",
+          "scenario": "A lab keeps training, or uses a model internally, without submitting it for evaluation."
         },
         "robustness": {
-          "score": 3,
-          "justification": "tests can be updated quickly, but they go stale, leak, and get harder as models learn to spot evaluations."
+          "score": 4,
+          "justification": "Because evaluations catch capability gains from every route, including better algorithms, they stay useful if the compute needed falls, and tests can be updated and the gate lifted model by model; they fall short of level 5 because confidence in the results weakens as models become more capable.",
+          "confidence": "medium"
+        },
+        "burden": {
+          "score": 4,
+          "justification": "Governments need accredited national evaluators with scarce experts and secure facilities, and must also agree on evaluation standards and recognise each other's evaluators and results, possibly with regional institutes, which matches national bodies plus a shared international function rather than a standing inspectorate.",
+          "confidence": "high"
         },
         "invasiveness": {
-          "score": 4,
-          "justification": "model access, release delays, and an outside veto over specific models."
+          "score": 3,
+          "justification": "Assessors get controlled access to a specific model version before a decision, with evaluations at intervals during development, which is closest to periodic inspection; no adjustment is applied because access ranges from black-box to white-box including weights at most, and secure set-ups can keep the model with the developer.",
+          "confidence": "high"
         }
       },
       "stances": {
@@ -1324,29 +1333,31 @@ window.PACING_DATA = {
       "name": "Interconnect bandwidth cap",
       "description": "A limit on how fast AI chips can exchange data, so that training large models becomes impractically slow while existing AI services keep running.",
       "scores": {
-        "effectiveness": {
+        "targeting": {
           "score": 3,
-          "justification": "verifies, and enforces, that no training is spread across servers, which directly closes the compute route for such training; developers can substitute training within pods and low-communication methods."
-        },
-        "coverage": {
-          "score": 3,
-          "justification": "well targeted at training; reaches only capped sites."
+          "justification": "The cap leaves most existing AI services running, but the spillover reaches work that does not closely resemble large-scale training, namely some scientific computing, very large models split across servers and possibly image, audio or video generation.",
+          "confidence": "high"
         },
         "verifiability": {
+          "score": 2,
+          "justification": "In the easiest listed failure scenario the operator controls the whole measurement and reporting pipeline, so a violation shows up only in the violator's own reports; physical inspection and cameras would do better but do not remove this scenario for software-only versions.",
+          "confidence": "high",
+          "scenario": "Software-only versions of the cap are faked by the operator, who controls the reporting software (with bursts between traffic samples as a further gap)."
+        },
+        "robustness": {
           "score": 3,
-          "justification": "physical caps can be inspected without secrets; software-only versions can be spoofed; every pathway must be covered."
+          "justification": "The limit can be changed relatively easily and may stay useful for now, but it must be actively revised as distributed training needs less bandwidth, and lifting it returns training capacity at once.",
+          "confidence": "high"
         },
         "burden": {
           "score": 3,
-          "justification": "facility audits, inspections and topology reviews."
-        },
-        "robustness": {
-          "score": 2,
-          "justification": "a fixed cap becomes obsolete as methods change, and lifting it restores capacity at once."
+          "justification": "Regulators must audit network maps and cabling, inspect sites at random and employ staff who understand data-centre networks, which fits a new body plus periodic audits; new hardware standards arise only if caps are built into chips, and the passages do not establish a shared international function as a general requirement.",
+          "confidence": "high"
         },
         "invasiveness": {
-          "score": 2,
-          "justification": "metadata only, but it constrains how clusters are built and used."
+          "score": 3,
+          "justification": "Verification needs physical access through random or occasional inspections; the accompanying cameras and traffic monitoring point towards continuous observation (level 4), but they reveal traffic volumes and equipment state rather than weights, code or data, which supports staying at level 3.",
+          "confidence": "medium"
         }
       },
       "stances": {
@@ -1455,29 +1466,31 @@ window.PACING_DATA = {
       "name": "Cloud workload metering",
       "description": "Cloud providers check who their customers are and report when a project's use of computing power nears a limit. It is quick to set up, but blind to labs' own data centres.",
       "scores": {
-        "effectiveness": {
-          "score": 2,
-          "justification": "verifies computing power used in the cloud, so a limit on it partly closes the compute route, for cloud compute only; own data centres and the other routes stay open."
-        },
-        "coverage": {
+        "targeting": {
           "score": 3,
-          "justification": "all cloud customers above a threshold; blind to own data centres."
+          "justification": "A high compute threshold filters out the vast majority of workloads and individual users, but metering still spills over onto other work because it bites hardest on smaller labs and academics who depend on the cloud and because billing records do not show what the computing power was used for.",
+          "confidence": "high"
         },
         "verifiability": {
-          "score": 3,
-          "justification": "accurate records and easy account-level enforcement; cannot see what a workload does, or compute outside the cloud."
-        },
-        "burden": {
           "score": 2,
-          "justification": "builds on billing and existing know-your-customer practice; rises if an international body is added."
+          "justification": "When a leading lab trains in its own data centre the run falls outside metering unless on-site reporting is added, and provider and developer are then the same entity, so detection rests on the violator's own reports even though a limit can be enforced for customers of independent cloud providers.",
+          "confidence": "high",
+          "scenario": "Leading labs move frontier training to their own data centres, where provider and developer are the same company."
         },
         "robustness": {
           "score": 3,
-          "justification": "easy to update and to lift, but coverage erodes as training moves in-house."
+          "justification": "Thresholds and counting rules are easy to update and metering can be lifted without leaving anything behind, but coverage erodes as training moves off the cloud and thresholds and classification techniques must be constantly re-evaluated to keep up with algorithms and hardware.",
+          "confidence": "high"
+        },
+        "burden": {
+          "score": 4,
+          "justification": "National regulators must set common counting rules, receive reports and audit providers, and reconciling reports across countries requires an international body on the model of the Financial Action Task Force, which matches national bodies plus a shared international function rather than a standing inspectorate.",
+          "confidence": "high"
         },
         "invasiveness": {
           "score": 2,
-          "justification": "identity, compute volumes and project labels; no weights, code or data."
+          "justification": "The information comes from numbers cloud providers already hold, such as chip hours and chip types, rather than from inside the lab; it is commercially and strategically sensitive but does not include weights, code or training data in readable form, so no adjustment applies.",
+          "confidence": "high"
         }
       },
       "stances": {
@@ -1581,6 +1594,12 @@ window.PACING_DATA = {
       ]
     }
   ],
+  "scoring": {
+    "round": "2026-12-22",
+    "model": "claude-opus-5-6",
+    "runs": 5,
+    "checkedByAPerson": 0
+  },
   "mechanisms": {
     "opening": "The next question is how the required evidence could be obtained. We examine verification mechanisms in terms of what they establish, where they reach, the access and effort they require, and how the parties involved can be expected to respond. These assessments provide the basis for considering mechanisms together in a verification package.",
     "exploreIntro": "The filters connect the pacing rule being checked to the evidence needed to check it. They distinguish which rule a verification mechanism helps verify, which kind of verification objective it establishes, and where in AI development or use it acts."
