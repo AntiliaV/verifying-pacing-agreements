@@ -29,7 +29,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 INPUTS = HERE.parent.parent / "0. Inputs"
 WEBSITE_TEXT = HERE.parent / "Website text.md"
-MODEL = "claude-opus-5-5"
+MODEL = "claude-opus-5-6"
 RUNS = 3
 MARKER = "===== page %d of %s ====="
 CLASSES = [("physical_compute", "How it handles physical compute"),

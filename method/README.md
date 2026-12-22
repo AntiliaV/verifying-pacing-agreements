@@ -33,7 +33,7 @@ Anyone who holds the sources can check a result: each passage is identified by f
 
 ## The model
 
-Each record names the model its runs reported. A run is asked which model it is, and the name is the model's own report; it is not confirmed in any other way. The proposal runs of 20 December 2026 and the scoring rounds of 19 and 20 December reported `claude-opus-5-5`. The scoring round of 22 December reported `claude-opus-5-6`, and the scoring method was changed that day to name that model.
+Each record names the model its runs reported. A run is asked which model it is, and the name is the model's own report; it is not confirmed in any other way. The proposal runs of 20 December 2026 and the scoring rounds of 19 and 20 December reported `claude-opus-5-5`. The scoring round of 22 December reported `claude-opus-5-6`, and both procedures were changed that day to name that model for the runs that follow.
 
 ## When something changes
 
