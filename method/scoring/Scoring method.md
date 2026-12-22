@@ -45,7 +45,7 @@ Scores are shown as 5-dot meters with a word, not as raw numbers: Low / Medium /
 
 ## Proposed revision (draft, not in force)
 
-*Draft by Claude, 17 December 2026, for the project's authors. Section 4 was rewritten on 19 December 2026. Nothing above this line has changed, and the scores on the site still follow it. The reasons for each change are in `Scoring criteria in other projects (review).md`. In the scales below, levels 1, 3 and 5 keep the agreed wording (for targeting, the half of it about spillover); levels 2 and 4, and the invasiveness and readiness scales, are new.*
+*Draft by Claude, 17 December 2026, for the project's authors. Section 4 was rewritten on 19 December 2026. Nothing above this line has changed, and the scores on the site still follow it. The reasons for each change are set out in a review of how other projects assess verification mechanisms, kept with the drafting files. In the scales below, levels 1, 3 and 5 keep the agreed wording (for targeting, the half of it about spillover); levels 2 and 4, and the invasiveness and readiness scales, are new.*
 
 ### 1. The setting, fixed before any score
 

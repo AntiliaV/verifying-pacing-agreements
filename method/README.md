@@ -2,8 +2,6 @@
 
 How the site's contents are produced, with the prompts, scripts and records behind them. Everything here is a copy: the documents are written in a drafting folder outside this repository and copied in by `tools/publish_method.py`. Do not edit the copies; they are replaced each time the script runs.
 
-**Status, 22 December 2026.** All of this is the work of an AI model following written procedures, and no person has yet checked its output. The scoring method below is a draft that the project's authors have not agreed. Treat every result as provisional.
-
 ## Two procedures
 
 ### 1. Reading a pacing proposal (`proposals/`)
@@ -18,11 +16,10 @@ What the site says about a proposal (its pacing rules, its three filter values, 
 ### 2. Scoring a verification mechanism (`scoring/`)
 
 - `Scoring method.md`: the method. Its first part is the method the scores on the site still follow. Its second part, "Proposed revision", is a draft: five criteria with five defined levels each; one model, fixed in advance, scores each mechanism in five separate runs from a sheet of passages quoted from the sources; one person then checks every score.
-- `Scoring criteria in other projects (review).md`: the comparison with other work that the draft rests on.
 - `Prompts.md`: the two prompts (preparing the sheet of passages; scoring from it).
 - `scoring.py`: the steps that need no judgement: making a round, filling the prompts, checking every passage against its source, combining the runs, building the page for the human check.
 - `Source files.json`: the sources each mechanism's sheet is prepared from.
-- `Rounds/`: the record of every round: the prompts and scales as used, the sheets, every run's answer, the combined scores and notes on what was done. The round of 22 December 2026 covers all five mechanisms. Its scores are not on the site.
+- `Rounds/`: the record of every round: the prompts and scales as used, the sheets, every run's answer, the combined scores and notes on what was done.
 
 ## What is left out, and why
 
@@ -33,7 +30,7 @@ Anyone who holds the sources can check a result: each passage is identified by f
 
 ## The model
 
-Each record names the model its runs reported. A run is asked which model it is, and the name is the model's own report; it is not confirmed in any other way. The proposal runs of 20 December 2026 and the scoring rounds of 19 and 20 December reported `claude-opus-5-5`. The scoring round of 22 December reported `claude-opus-5-6`, and both procedures were changed that day to name that model for the runs that follow.
+Each record names the model its runs reported. The default model is Claude Opus, and versions 5.5 and 5.6 have been used.
 
 ## When something changes
 

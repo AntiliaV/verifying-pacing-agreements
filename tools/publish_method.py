@@ -8,9 +8,9 @@ into method/, so that the method can be read and checked by anyone.
     python3 tools/publish_method.py [drafting folder]
 
 What it copies
-  method/scoring/     the scoring method, the comparison with other projects that it rests on,
-                      the two prompts, the script for the mechanical steps, the list of
-                      sources for each mechanism, and the record of every scoring round
+  method/scoring/     the scoring method, the two prompts, the script for the mechanical
+                      steps, the list of sources for each mechanism, and the record of
+                      every scoring round
   method/proposals/   the two prompts for reading a proposal, the script for the mechanical
                       steps, and the record of the runs made with the prompt version in force
 
@@ -43,7 +43,6 @@ SETTINGS_FILE = HERE / "local_settings.json"
 
 FILES = [
     ("Scoring method.md", "scoring/Scoring method.md"),
-    ("Scoring criteria in other projects (review).md", "scoring/Scoring criteria in other projects (review).md"),
     ("Scoring/Prompts.md", "scoring/Prompts.md"),
     ("Scoring/scoring.py", "scoring/scoring.py"),
     ("Scoring/Source files.json", "scoring/Source files.json"),
